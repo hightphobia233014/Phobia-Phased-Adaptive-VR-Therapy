@@ -1,0 +1,74 @@
+SKYLINE FIXES - how to apply (2 minutes)
+=========================================
+
+1. Open Unity, let it compile (Console must show no red errors).
+2. Open Assets/Scenes/Game-01/Level-01.unity
+3. Menu:  Level 1 > Skyline Fixes > 0. RUN ALL FIXES
+   (or run steps 1-8 one at a time). Everything is Undo-able (Ctrl+Z) and the project is in git.
+   The scene is saved at the end. Report: Assets/Generated/Skyline/SkylineFixReport.txt
+4. Window > Rendering > Lighting > Generate Lighting (once, for baked light/AO).
+5. Press Play.
+
+WHAT WAS WRONG -> WHAT FIXES IT
+--------------------------------
+Walk through floor-50 glass ("mirrors") and fall,   XR Origin > Locomotion > XR Body Transformer had
+fall through the ground below the plane              "Use Character Controller If Exists" = OFF, so the
+                                                     player had NO collisions. -> ON (scene + PlayerRig.cs
+                                                     forces it at runtime). Capsule radius 0.1 -> 0.2.
+
+Blocked at the big window on floor 50                F50_Terrace had a CONVEX collider = a solid 4 m invisible
+                                                     box filling the terrace. -> exact mesh collider.
+                                                     Hidden "F50_FloorSlab (1)" (invisible floor 52 m out
+                                                     into the air past the railing) -> disabled.
+
+No collider in ground-floor lobby (and floor 25)     Old tool only added colliders between Y 195 and 425.
+                                                     -> colliders on every floor + invisible 40 cm thick
+                                                     "standing planes" under every slab ([Collision] root)
+                                                     + 4 km SafetyGround. Building parts marked Static.
+
+UI does not float with you when looking up/down      FollowPanel only followed left/right at eye height.
+                                                     -> follows pitch too (lazy follow, dead zones).
+
+Elevator buttons only work when the UI says so       Steps switched buttons on/off. -> buttons are
+                                                     "Always Interactable"; all floors G/25/50/75/R work,
+                                                     up and down, queued.
+
+Button press opens/closes doors by itself            Proximity press re-fired every 0.6 s while a hand or
+                                                     the HEAD was near; 22 cm radius on 12 cm spaced keys.
+                                                     -> edge-triggered, head press off, 6 cm radius.
+                                                     + OPEN / CLOSE buttons, doors re-open on the player.
+
+Doors don't open at 25/50/75/100                     Only the 50 and roof doors were wired; the 50 landing
+                                                     doors were CHILDREN OF THE CAB (rode away with it);
+                                                     roof doors were switched OFF; cab doors were left at
+                                                     ground level. -> all fixed, cab has its own doors.
+
+No view / no free look in the elevator               The cab is inside a closed concrete core, and the
+                                                     whole Locomotion object was switched off while riding
+                                                     (no turning). -> glass back wall + building behind it
+                                                     hidden only while riding; turning stays on.
+
+Fall penalty = death, choose 25 / 50 / 75            FallDeath.cs: >3.5 m drop = death -> fade -> panel
+                                                     "Floor 25 / Floor 50 / Floor 75" (ray + trigger, or
+                                                     keys 1/2/3 in the editor). Logged as a slip.
+
+Feet not visible                                     VRFeet.cs: shoes + lower legs that step and ride the
+                                                     elevator. Custom shoe prefabs can be assigned.
+
+Surrounding buildings should be 3D                   ~250 procedural towers in 8 rings (190-960 m), many
+                                                     taller than floor 50, using your facade materials,
+                                                     1 draw call per material + ground ring + distance fog.
+
+Environment looks worse than in Blender              (a) Quality level "Low" was active: no shadows, render
+                                                     scale 0.8, no MSAA, aniso 1 -> fixed.
+                                                     (b) Envirnment.gltf is only ~82k triangles: Blender
+                                                     modifiers were NOT applied on export. Re-export with
+                                                     glTF > Mesh > "Apply Modifiers" ON (see report).
+
+v2 - IMMERSION PASS (from the 360 reference video)  -> menu step 10 (included in RUN ALL)
+The game was SILENT (no AudioSource had a clip). Now: generated wind that reacts to height + how open the space is,
+gusts with controller buzz, city far below, room tone, elevator hum/ding, doors, clicks, plank creaks, distant horns;
+golden-hour sun + warm haze + cinematic grade (PC/Link); birds + eagle fly-by; guide rails streaming past the
+elevator glass; roof beam/plank tagged for creaks. 10b = bright day lighting (design doc), 10c = golden hour.
+
+Also found: Comfort Return (hold both grips) teleported to the ROOFTOP from any floor -> same-floor spot now.

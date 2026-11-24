@@ -66,7 +66,7 @@ namespace FearExposure.Level1
             if (spot != null)
             {
                 if (fade != null) yield return fade.StartFade(1f, 0.4f);
-                rig.PlaceFeetAt(spot.position, spot.eulerAngles.y);
+                rig.TeleportFeetTo(spot.position, spot.eulerAngles.y);
                 Level1Director director = Level1Director.Current;
                 if (director != null && director.Instructions != null) director.Instructions.Show(returnMessage, 8f);
                 yield return new WaitForSeconds(0.4f);
@@ -76,19 +76,28 @@ namespace FearExposure.Level1
             _busy = false;
         }
 
+        /// <summary>
+        /// Nearest safe spot ON THE SAME FLOOR. The old version ignored height, so holding the grips on
+        /// floor 50 teleported the player to the rooftop rest area (200 m up) and skipped the story.
+        /// If no spot is on this floor, the fall-respawn point for this floor is used instead.
+        /// </summary>
         private Transform NearestSpot(Vector3 from)
         {
             Transform best = null;
             float bestSqr = float.MaxValue;
-            if (safeSpots == null) return null;
-            for (int i = 0; i < safeSpots.Length; i++)
+            if (safeSpots != null)
             {
-                if (safeSpots[i] == null) continue;
-                Vector3 d = safeSpots[i].position - from;
-                d.y = 0f;
-                float sqr = d.sqrMagnitude;
-                if (sqr < bestSqr) { bestSqr = sqr; best = safeSpots[i]; }
+                for (int i = 0; i < safeSpots.Length; i++)
+                {
+                    if (safeSpots[i] == null) continue;
+                    Vector3 d = safeSpots[i].position - from;
+                    if (Mathf.Abs(d.y) > 3f) continue;
+                    d.y = 0f;
+                    float sqr = d.sqrMagnitude;
+                    if (sqr < bestSqr) { bestSqr = sqr; best = safeSpots[i]; }
+                }
             }
+            if (best == null && FallDeath.Instance != null) best = FallDeath.Instance.RespawnPointNear(from.y);
             return best;
         }
 

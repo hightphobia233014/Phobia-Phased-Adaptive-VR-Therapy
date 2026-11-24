@@ -4,20 +4,23 @@ namespace FearExposure.Level1
 {
     /// <summary>
     /// STEP 4 - Elevator Exposure (4-5 min).
-    /// The player enters the cab and presses the glowing rooftop button (the other floor buttons stay
-    /// locked in Level 1). The elevator rises slowly; the player may look through the glass or face
-    /// the door. The step ends when the doors open at the destination.
+    /// The player enters the cab; the rooftop (R) button glows. EVERY floor button keeps working - the
+    /// player may visit 25 / 75 / G first if they like (agency). The step completes when the player
+    /// arrives at the destination floor (rooftop) inside the cab. While riding, the player can look out
+    /// through the glass or face the door, and can still turn.
     /// </summary>
     public class ElevatorRideStep : LevelStep
     {
         [Header("Scene references")]
         [SerializeField] private ElevatorController elevator;
-        [Tooltip("Zone covering the floor inside the cab.")]
+        [Tooltip("Zone covering the floor inside the cab (used only for the 'press the button' hint).")]
         [SerializeField] private ZoneVolume cabZone;
         [Tooltip("ALL floor buttons on the cab panel, in any order. Each needs a WorldButton component.")]
         [SerializeField] private WorldButton[] panelButtons;
-        [Tooltip("Which entry of Panel Buttons is the rooftop / Sky Terrace button (first entry = 0).")]
+        [Tooltip("Which entry of Panel Buttons is the destination (used only if Destination Label is not found).")]
         [SerializeField] private int destinationButtonIndex = 2;
+        [Tooltip("Label of the destination floor in the elevator's Floors list.")]
+        [SerializeField] private string destinationLabel = "R";
 
         [Header("Reward")]
         [SerializeField] private int courageReward = 10;
@@ -28,89 +31,97 @@ namespace FearExposure.Level1
         [SerializeField, TextArea] private string stepInsideMessage = "Step fully inside the elevator first.";
         [SerializeField, TextArea] private string rideMessage = "The elevator will rise slowly. You can look out through the glass, or face the door - your choice.";
         [SerializeField, TextArea] private string arrivedMessage = "You have arrived. Take a slow breath.";
+        [SerializeField, TextArea] private string otherFloorMessage = "You are on floor {0}. Explore if you like - press R in the elevator when you are ready for the rooftop.";
 
         private WorldButton _destination;
-        private bool _inside;
-        private bool _riding;
+        private bool _done;
 
         protected override void OnBegin()
         {
-            _inside = false;
-            _riding = false;
+            _done = false;
+            _destination = FindDestinationButton();
 
-            for (int i = 0; i < panelButtons.Length; i++)
-                if (panelButtons[i] != null) panelButtons[i].SetInteractable(false);
-
-            _destination = panelButtons[destinationButtonIndex];
+            // Buttons are NOT locked any more - only highlighted.
+            if (_destination != null) _destination.SetAttention(true);
             Say(enterMessage);
 
-            cabZone.Entered += OnCabEntered;
-            _destination.Pressed += OnDestinationPressed;
-            elevator.RideFinished += OnRideFinished;
+            if (cabZone != null) cabZone.Entered += OnCabEntered;
+            elevator.Departed += OnDeparted;
+            elevator.Arrived += OnArrived;
+
+            // The player may already be at the destination (they rode there early).
+            ElevatorController.Floor here = elevator.CurrentFloor;
+            if (!elevator.IsMoving && here != null && IsDestination(here)
+                && elevator.PlayerFloorIndex() == elevator.CurrentFloorIndex)
+            {
+                Complete();
+            }
+        }
+
+        private WorldButton FindDestinationButton()
+        {
+            int idx = elevator != null ? elevator.IndexOf(destinationLabel) : -1;
+            if (idx >= 0 && elevator.Floors[idx].cabButton != null) return elevator.Floors[idx].cabButton;
+            if (panelButtons != null && destinationButtonIndex >= 0 && destinationButtonIndex < panelButtons.Length)
+                return panelButtons[destinationButtonIndex];
+            return null;
+        }
+
+        private bool IsDestination(ElevatorController.Floor f)
+        {
+            return f != null && string.Equals(f.label, destinationLabel, System.StringComparison.OrdinalIgnoreCase);
         }
 
         private void OnCabEntered()
         {
-            if (_inside || _riding) return;
-            _inside = true;
-            Say(pressMessage);
-            _destination.SetInteractable(true);
-            _destination.SetAttention(true);
+            if (_done || elevator.IsMoving) return;
+            Say(elevator.IsPlayerInsideCab() ? pressMessage : stepInsideMessage);
         }
 
-        private void OnDestinationPressed()
+        private void OnDeparted(ElevatorController.Floor from, bool rider)
         {
-            if (_riding || !_inside) return;
-            if (!cabZone.PlayerInside)
-            {
-                Say(stepInsideMessage);
-                return;
-            }
-            _riding = true;
-            _destination.SetAttention(false);
-            _destination.SetInteractable(false);
+            if (_done || !rider) return;
             Say(rideMessage);
-            elevator.StartRide();
         }
 
-        private void OnRideFinished()
+        private void OnArrived(ElevatorController.Floor floor, bool rider)
         {
-            if (!_riding) return;
+            if (_done || !rider) return;
+            if (IsDestination(floor)) Complete();
+            else Say(string.Format(otherFloorMessage, floor.label), 8f);
+        }
+
+        private void Complete()
+        {
+            if (_done) return;
+            _done = true;
             Award(courageReward, "Rode the elevator to the rooftop");
             Say(arrivedMessage, 6f);
             Finish();
         }
 
+        protected override void OnSkip()
+        {
+            if (elevator != null) elevator.RequestFloor(destinationLabel);
+        }
+
         protected override void OnFinished()
         {
             if (cabZone != null) cabZone.Entered -= OnCabEntered;
-            if (_destination != null)
+            if (_destination != null) _destination.SetAttention(false);
+            if (elevator != null)
             {
-                _destination.Pressed -= OnDestinationPressed;
-                _destination.SetAttention(false);
-                _destination.SetInteractable(false);
+                elevator.Departed -= OnDeparted;
+                elevator.Arrived -= OnArrived;
             }
-            if (elevator != null) elevator.RideFinished -= OnRideFinished;
         }
 
         public override void Validate(ValidationReport report)
         {
             report.Require(elevator, "Elevator", this);
-            report.Require(cabZone, "Cab Zone", this);
             if (elevator != null) elevator.Validate(report);
-
-            if (panelButtons == null || panelButtons.Length == 0)
-            {
-                report.Error("Panel Buttons is empty.", this);
-                return;
-            }
-            for (int i = 0; i < panelButtons.Length; i++)
-            {
-                if (panelButtons[i] == null) report.Error("Panel Buttons[" + i + "] is empty.", this);
-                else panelButtons[i].Validate(report);
-            }
-            if (destinationButtonIndex < 0 || destinationButtonIndex >= panelButtons.Length)
-                report.Error("Destination Button Index (" + destinationButtonIndex + ") is outside the Panel Buttons list.", this);
+            if (elevator != null && elevator.IndexOf(destinationLabel) < 0 && elevator.Floors.Count > 0)
+                report.Warn("No elevator floor is labelled '" + destinationLabel + "'.", this);
         }
     }
 }

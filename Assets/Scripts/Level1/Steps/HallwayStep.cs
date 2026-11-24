@@ -48,6 +48,15 @@ namespace FearExposure.Level1
 
             if (elevatorLobbyZone != null) elevatorLobbyZone.Entered += OnLobbyEntered;
             if (callButton != null) callButton.Pressed += OnCallPressed;
+            if (elevator != null) elevator.Arrived += OnElevatorArrived;
+        }
+
+        // The elevator is free to use at any time now. If the player already got in and rode it
+        // (or opened it from inside), the hallway step is done.
+        private void OnElevatorArrived(ElevatorController.Floor floor, bool rider)
+        {
+            if (_pressed) return;
+            if (rider || elevator.CabDoorOpen) OnCallPressed();
         }
 
         private void OnLobbyEntered()
@@ -98,6 +107,7 @@ namespace FearExposure.Level1
         protected override void OnFinished()
         {
             if (elevatorLobbyZone != null) elevatorLobbyZone.Entered -= OnLobbyEntered;
+            if (elevator != null) elevator.Arrived -= OnElevatorArrived;
             if (callButton != null)
             {
                 callButton.Pressed -= OnCallPressed;

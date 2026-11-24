@@ -33,6 +33,10 @@ namespace FearExposure.Level1
         [Header("Behaviour")]
         [Tooltip("Leave OFF: a step switches the button on at the right moment.")]
         [SerializeField] private bool startInteractable = false;
+        [Tooltip("Elevator buttons: ON = always pressable. Steps can highlight it but can never switch it off.")]
+        [SerializeField] private bool alwaysInteractable = false;
+        [Tooltip("Old behaviour: pressing by moving your HEAD near the button. OFF by default - it caused buttons to fire by themselves when standing next to a panel.")]
+        [SerializeField] private bool pressWithHead = false;
         [SerializeField] private float cooldownSeconds = 0.6f;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip pressClip;
@@ -56,6 +60,7 @@ namespace FearExposure.Level1
         private float _lockUntil;
         private float _pressVisualUntil;
         private Vector3 _restLocalPos;
+        private bool _touchArmed = true;
 
         private void Awake()
         {
@@ -114,6 +119,7 @@ namespace FearExposure.Level1
         /// <summary>Switch the button on (pressable, coloured) or off (greyed out, ignored).</summary>
         public void SetInteractable(bool on)
         {
+            if (alwaysInteractable) on = true;
             _stateChosen = true;
             IsInteractable = on;
             if (_interactable != null) _interactable.enabled = on;
@@ -125,6 +131,29 @@ namespace FearExposure.Level1
             }
             RefreshVisual();
         }
+
+        /// <summary>Give the button a click if it has none (ImmersionDirector calls this).</summary>
+        public void SetPressSoundIfMissing(AudioClip clip)
+        {
+            if (pressClip == null) pressClip = clip;
+            if (audioSource == null)
+            {
+                audioSource = gameObject.AddComponent<AudioSource>();
+                audioSource.playOnAwake = false;
+                audioSource.spatialBlend = 1f;
+                audioSource.minDistance = 0.5f;
+                audioSource.maxDistance = 10f;
+            }
+        }
+
+        /// <summary>Make this button pressable forever (elevator panels).</summary>
+        public void SetAlwaysInteractable(bool on)
+        {
+            alwaysInteractable = on;
+            if (on) SetInteractable(true);
+        }
+
+        public bool AlwaysInteractable { get { return alwaysInteractable; } }
 
         /// <summary>Makes the button pulse gently so the player notices it.</summary>
         public void SetAttention(bool on)
@@ -178,7 +207,7 @@ namespace FearExposure.Level1
 
         private void TryHandlePhysicalContact(GameObject hitObj)
         {
-            if (!IsInteractable || Time.time < _lockUntil) return;
+            if (!IsInteractable || Time.time < _lockUntil || !_touchArmed) return;
             if (hitObj == null) return;
 
             // Check if collider belongs to player rig or hands
@@ -186,19 +215,35 @@ namespace FearExposure.Level1
                 hitObj.GetComponentInParent<UnityEngine.XR.Interaction.Toolkit.Interactors.XRBaseInteractor>() != null ||
                 hitObj.name.Contains("Hand") || hitObj.name.Contains("Controller") || hitObj.name.Contains("Poke"))
             {
+                // The CharacterController capsule also belongs to the PlayerRig: ignore it, only hands press.
+                if (hitObj.GetComponent<CharacterController>() != null) return;
+                _touchArmed = false;
                 HandleSelect();
             }
         }
 
         private void Update()
         {
-            // Continuous proximity touch detection for hand slamming in VR or simulator
-            if (IsInteractable && Time.time >= _lockUntil)
+            // Proximity touch for hands. EDGE-triggered: the hand must leave the button (re-arm) before it
+            // can press again. The old version re-pressed every 0.6 s while a hand or the head rested near
+            // the panel, which made the elevator doors open/close/open by themselves.
+            if (IsInteractable)
             {
                 PlayerRig rig = PlayerRig.Instance;
-                if (rig != null && rig.IsWithinReach(transform.position, 0.35f, touchRadius))
+                if (rig != null)
                 {
-                    HandleSelect();
+                    float headR = pressWithHead ? 0.35f : 0f;
+                    bool near = rig.IsWithinReach(transform.position, headR, touchRadius);
+                    bool far = !rig.IsWithinReach(transform.position, headR * 1.5f, touchRadius * 1.6f);
+                    if (near && _touchArmed && Time.time >= _lockUntil)
+                    {
+                        _touchArmed = false;
+                        HandleSelect();
+                    }
+                    else if (far)
+                    {
+                        _touchArmed = true;
+                    }
                 }
             }
 

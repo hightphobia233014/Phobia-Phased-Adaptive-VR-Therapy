@@ -1,0 +1,79 @@
+=== Skyline: run all fixes  (11/24/2026 3:30:07 PM) ===
+
+--- 1. PLAYER COLLISIONS ---
+OK     XR Body Transformer on 'Locomotion' uses the Character Controller.
+OK     Main Camera has a Tracked Pose Driver (head tracking).
+
+--- 2. BUILDING COLLIDERS, STATIC FLAGS, STANDING PLANES ---
+FIXED  Added 0 mesh colliders (lobby, floor 25, cores, shells... every floor, not only 50+).
+FIXED  Static flags set on 0 objects (batching, GI, occlusion). Moving parts (cab, doors, buttons) are left dynamic.
+OK     No convex hull colliders on the building.
+INFO   2 renderers are disabled (invisible helpers).
+FIXED  7 invisible standing planes under the slabs (Lobby_Floor <- the lobby had NO collider, F25, F50, F75, roof, plaza).
+
+--- 3. ELEVATOR ---
+OK     Floor G: stop at cab Y 0.00, doors + call button + cab button wired (always pressable).
+OK     Floor 25: stop at cab Y 98.80, doors + call button + cab button wired (always pressable).
+OK     Floor 50: stop at cab Y 198.82, doors + call button + cab button wired (always pressable).
+OK     Floor 75: stop at cab Y 298.80, doors + call button + cab button wired (always pressable).
+OK     Floor R: stop at cab Y 398.80, doors + call button + cab button wired (always pressable).
+FIXED  CarDoor_L/R were left at the GROUND floor (y=2.3) while the cab was at floor 50. Moved into the cab front and parented to the cab, so the cab has its own doors.
+FIXED  Added OPEN / CLOSE door buttons to the cab panel.
+OK     Cab back wall is already glass.
+FIXED  95 building parts behind the cab's glass wall are hidden ONLY while the player rides, so the elevator has a real city view (it ran inside a closed concrete core).
+FIXED  ElevatorController now serves 5 floors. Every button works at any time; turning/looking stays ON while riding.
+
+--- 4. FALL = DEATH + RESPAWN (25 / 50 / 75) ---
+OK     Respawn point Floor 25 at (8.7, 100.0, 0.0)
+OK     Respawn point Floor 50 at (8.7, 200.0, 0.0)
+OK     Respawn point Floor 75 at (8.7, 300.0, 0.0)
+FIXED  FallDeath added: a fall of more than 3.5 m (or below the city) = death -> fade -> 'Where would you like to continue? Floor 25 / 50 / 75'.
+NOTE   The design doc (3.1) says the player should never die; this follows your request. The panel wording is calm and every death is logged as a 'slip'.
+
+--- 5. UI (head follow + VR UI rules) ---
+FIXED  'ObjectivePanel' now follows the head up/down as well as left/right.
+FIXED  'InstructionPanel' now follows the head up/down as well as left/right.
+INFO   Canvas '[Level1]/Systems/InstructionPanel' scale 0.01 (VR rule: 0.001, i.e. 1 unit = 1 mm). Text size below is judged at this scale.
+INFO   Canvas '[Level1]/Systems/CompletionScreen' scale 1 (VR rule: 0.001, i.e. 1 unit = 1 mm). Text size below is judged at this scale.
+INFO   Canvas 'Teleport Area Setup/Teleport Anchor/Canvas' scale 0.01 (VR rule: 0.001, i.e. 1 unit = 1 mm). Text size below is judged at this scale.
+INFO   Canvas '[Level1]/Systems/CompletionScreen/CompletionCanvas' scale 1 (VR rule: 0.001, i.e. 1 unit = 1 mm). Text size below is judged at this scale.
+
+--- 6. FEET ---
+FIXED  VRFeet added: shoes and lower legs under the player, stepping when moving, riding the elevator correctly.
+NOTE   'Assets/VR Body' has a Mixamo body (Ch32) + IK scripts. A full body was NOT used on purpose: a body that does not match the real one breaks presence and costs ~40k tris + skinning on Quest.
+
+--- 7. 3D CITY SKYLINE ---
+FIXED  Built 144 3D towers in 8 rings (190 m - 960 m out), 61 of them taller than the 200 m floor 50. 4366 triangles in 8 draw calls (one per material) - cheap enough for Quest.
+INFO   Re-run this step to regenerate. Seed is fixed (1977), so the layout is stable.
+
+--- 8. RENDERING (why Unity looked worse than Blender) ---
+FIXED  0 environment textures: anisotropic x8 + trilinear (they were aniso 1 = blurry floors and facades when looking down).
+FIXED  Linear distance fog 350-1450 m (aerial perspective = sense of scale). Tweak in Window > Rendering > Lighting > Environment.
+FOUND  'Envirnment' (Envirnment.gltf from Blender) = 83190 triangles in 301 meshes.
+       That is LOW for a whole skyscraper + city. The Blender file looks denser because the glTF was exported
+       with modifiers NOT applied (Subdivision / Bevel / Solidify / Array / Geometry Nodes are dropped) and Blender's
+       viewport adds AgX colour, AO, shadows and bloom. Re-export: File > Export > glTF 2.0 > Data > Mesh > [x] Apply Modifiers,
+       [x] UVs [x] Normals [x] Tangents; Shading: Smooth/Auto Smooth set per object; bake procedural node materials to images first.
+NEXT   Bake lighting once: Window > Rendering > Lighting > Generate Lighting (all building parts are now Contribute GI static).
+
+--- 10. IMMERSION (matching the 360 Fear-of-Heights reference) ---
+FOUND  15 AudioSources in the scene have NO clip (elevator rumble, ding, city bed, room tone, music) - the game was silent.
+FIXED  ImmersionDirector: generated wind (height + openness + gusts, wide stereo), city traffic far below, room tone indoors,
+       elevator hum + ding, door slides, button clicks, plank creaks, distant car horns, plus your recorded 'wind by freesound_community- Royalty-free Music'.
+       Gust peaks buzz the controllers when you are outside. Heartbeat near edges is available (off in Level 1, per design doc).
+FIXED  BirdFlock: 16 birds circling at 120-430 m and a large bird gliding past you at eye level every 35-80 s (the reference's eagle moment).
+FIXED  Golden-hour light like the reference: low warm sun (16 deg) toward the elevator's glass side, long shadows, warm haze, trilight ambient.
+NEXT   Re-bake: Window > Rendering > Lighting > Generate Lighting.
+FIXED  Cinematic grade (ACES tonemapping, warm colour, soft bloom, light vignette) on the Global Volume for PC / Link.
+       PlatformPostFX switches it OFF on a standalone Quest build (tick 'Enable On Quest' to keep it, ~2-4 ms cost).
+FIXED  Guide rails, a bracket every 4 m and hoist cables right behind the cab glass, 403 m tall. They stream past while riding - the near-field motion that sells height and speed in the reference's lift.
+FIXED  Tagged the roof's existing beam + plank ('Beam_Narrow_IBeam', 'Ledge_FinalPlank' off the north edge, like the reference plank) as NarrowPath: creaks + haptics underfoot.
+       With FallDeath on, stepping off it is a real fall. It is not part of the Level 1 steps yet - ideal as Level 2/3's plank task or an optional bold route.
+
+--- 9. AUDIT (other problems found) ---
+OK     No missing / pink materials.
+WARN   'XR Device Simulator' is in the scene. It is for the editor only - disable it before building for Quest (or use Project Settings > XR Interaction Toolkit > 'Use XR Device Simulator in scenes' instead).
+INFO   Zone_Stand (window step) is on the floor-50 terrace at (-33.6, 200.0, 0.0). The window opening (5.6 m wide) is now walkable; walk through it onto the terrace.
+FIXED  ComfortReturn (hold both grips) used to teleport to the ROOFTOP rest area from any floor (it ignored height). It now picks a safe spot on the current floor.
+CHECK  Build for Quest: Player Settings > Android > Texture compression ASTC, Graphics API Vulkan, target 72 Hz;
+       keep visible triangles < ~750k and draw calls < ~150 (Window > Analysis > Frame Debugger / Profiler on device).

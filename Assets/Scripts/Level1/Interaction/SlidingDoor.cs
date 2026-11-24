@@ -69,6 +69,33 @@ namespace FearExposure.Level1
             Play(closeClip);
         }
 
+        /// <summary>Give the door a sound if the scene left it silent (ImmersionDirector calls this).</summary>
+        public void SetSoundsIfMissing(AudioClip open, AudioClip close)
+        {
+            if (openClip == null) openClip = open;
+            if (closeClip == null) closeClip = close;
+            if (audioSource == null && panels != null && panels.Length > 0 && panels[0] != null)
+            {
+                audioSource = panels[0].gameObject.AddComponent<AudioSource>();
+                audioSource.playOnAwake = false;
+                audioSource.spatialBlend = 1f;
+                audioSource.minDistance = 1.5f;
+                audioSource.maxDistance = 25f;
+                audioSource.volume = 0.6f;
+            }
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Used by the Skyline Fixes editor tool.</summary>
+        public void EditorConfigure(Transform[] newPanels, Vector3[] newOpenOffsets, float seconds)
+        {
+            panels = newPanels;
+            openOffsets = newOpenOffsets;
+            openSeconds = seconds;
+            _ready = false;
+        }
+#endif
+
         /// <summary>Play Mode testing: right-click this component > "Test Open" / "Test Close" to check the offsets.</summary>
         [ContextMenu("Test Open")]
         private void TestOpen() { Open(); }

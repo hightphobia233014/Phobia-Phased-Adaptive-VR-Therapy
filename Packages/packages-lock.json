@@ -7,6 +7,17 @@
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
+    "com.ivanmurzak.unity.mcp": {
+      "version": "1.10.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.test-framework": "1.1.33",
+        "com.unity.modules.uielements": "1.0.0",
+        "extensions.unity.playerprefsex": "2.1.5"
+      },
+      "url": "https://package.openupm.com"
+    },
     "com.meta.xr.mrutilitykit": {
       "version": "205.0.0",
       "depth": 1,
@@ -546,10 +557,17 @@
       },
       "url": "https://packages.unity.com"
     },
+    "extensions.unity.playerprefsex": {
+      "version": "2.1.5",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://package.openupm.com"
+    },
     "org.khronos.unitygltf": {
-      "version": "file:D:/Unity/UnityGLTF-release-2.24.0/UnityGLTF-release-2.24.0",
+      "version": "https://github.com/KhronosGroup/UnityGLTF.git#release/2.24.0",
       "depth": 0,
-      "source": "local",
+      "source": "git",
       "dependencies": {
         "com.unity.nuget.newtonsoft-json": "2.0.0",
         "com.unity.modules.audio": "1.0.0",
@@ -558,7 +576,8 @@
         "com.unity.shadergraph": "10.0.0",
         "com.unity.mathematics": "1.0.0",
         "com.unity.collections": "1.0.0"
-      }
+      },
+      "hash": "a3e65d428bd59ac9f9355448c011292aa1744865"
     },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",

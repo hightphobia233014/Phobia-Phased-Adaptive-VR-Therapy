@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 
 namespace FearExposure.Level1
 {
@@ -31,13 +32,26 @@ namespace FearExposure.Level1
         [Tooltip("XR Origin > Camera Offset > Right Controller (optional).")]
         [SerializeField] private Transform rightHand;
 
+        [Header("Collision (stops walking through glass, walls and floors)")]
+        [Tooltip("Forces XR Body Transformer > 'Use Character Controller If Exists' ON at runtime. It was OFF in the scene, so the player had NO collisions: walked through the floor-50 glass and fell, and tunnelled through the ground.")]
+        [SerializeField] private bool forceCharacterControllerCollisions = true;
+        [Tooltip("Capsule radius. The prefab uses 0.1 m, which squeezes through gaps; 0.2 m is a real body.")]
+        [SerializeField] private float minCapsuleRadius = 0.2f;
+        [Tooltip("ON = while movement is locked (elevator, menus) the player can still snap/smooth turn and look around.")]
+        [SerializeField] private bool keepTurningWhenLocked = true;
+
         private static readonly List<InputDevice> s_Devices = new List<InputDevice>(4);
+        private readonly List<Behaviour> _pausedProviders = new List<Behaviour>();
         private Transform _originalParent;
 
         public Transform RigRoot { get { return rigRoot; } }
         public Transform Head { get { return headCamera != null ? headCamera.transform : null; } }
         public Transform LeftHand { get { return leftHand; } }
         public Transform RightHand { get { return rightHand; } }
+        public CharacterController Controller { get { return characterController; } }
+
+        /// <summary>True while the rig is parented to a moving object (elevator cab).</summary>
+        public bool IsAttached { get; private set; }
 
         /// <summary>True while a script (the elevator) has taken movement away from the player.</summary>
         public bool InputLocked { get; private set; }
@@ -99,9 +113,59 @@ namespace FearExposure.Level1
             }
         }
 
+        private void Start()
+        {
+            EnsureCollisions();
+            CheckHeadTracking();
+        }
+
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+        /// <summary>
+        /// Turns real collisions on: a CharacterController on the XR Origin and every XR Body Transformer told
+        /// to use it. The transformer only picks the controller up in OnEnable, so it is toggled once.
+        /// </summary>
+        public void EnsureCollisions()
+        {
+            if (!forceCharacterControllerCollisions || rigRoot == null) return;
+
+            if (characterController == null) characterController = rigRoot.GetComponent<CharacterController>();
+            if (characterController == null)
+            {
+                characterController = rigRoot.gameObject.AddComponent<CharacterController>();
+                characterController.height = 1.6f;
+                characterController.center = new Vector3(0f, 0.8f, 0f);
+                characterController.stepOffset = 0.3f;
+                characterController.skinWidth = 0.04f;
+                characterController.slopeLimit = 45f;
+            }
+            if (characterController.radius < minCapsuleRadius) characterController.radius = minCapsuleRadius;
+            if (characterController.stepOffset > characterController.height * 0.5f) characterController.stepOffset = 0.3f;
+
+            XRBodyTransformer[] bodies = rigRoot.GetComponentsInChildren<XRBodyTransformer>(true);
+            for (int i = 0; i < bodies.Length; i++)
+            {
+                XRBodyTransformer b = bodies[i];
+                if (b.useCharacterControllerIfExists) continue;
+                bool wasEnabled = b.enabled;
+                b.enabled = false;
+                b.useCharacterControllerIfExists = true;
+                b.enabled = wasEnabled;
+                Debug.Log("[PlayerRig] Collisions ON: 'Use Character Controller If Exists' was OFF on " + b.name + ".", b);
+            }
+            Physics.SyncTransforms();
+        }
+
+        private void CheckHeadTracking()
+        {
+            if (headCamera == null) return;
+            MonoBehaviour[] all = headCamera.GetComponents<MonoBehaviour>();
+            for (int i = 0; i < all.Length; i++)
+                if (all[i] != null && all[i].GetType().Name.Contains("TrackedPoseDriver") && all[i].enabled) return;
+            Debug.LogError("[PlayerRig] The Main Camera has no enabled Tracked Pose Driver - the view will NOT follow the headset. Add 'Tracked Pose Driver (Input System)' to the Main Camera.", headCamera);
         }
 
         private void OnDisable()
@@ -114,8 +178,43 @@ namespace FearExposure.Level1
 
         public void SetLocomotionEnabled(bool on)
         {
+            SetMovementEnabled(on, keepTurningWhenLocked);
+        }
+
+        /// <summary>
+        /// Pause / resume walking, teleporting, climbing and gravity. With keepTurning ON the turn providers
+        /// stay active, so the player can still turn and look around (free look in the elevator).
+        /// </summary>
+        public void SetMovementEnabled(bool on, bool keepTurning)
+        {
             InputLocked = !on;
-            if (locomotionRoot != null) locomotionRoot.SetActive(on);
+            if (locomotionRoot == null) return;
+
+            if (!keepTurning)
+            {
+                locomotionRoot.SetActive(on);
+                return;
+            }
+
+            if (!locomotionRoot.activeSelf) locomotionRoot.SetActive(true);
+            if (!on)
+            {
+                LocomotionProvider[] providers = locomotionRoot.GetComponentsInChildren<LocomotionProvider>(true);
+                for (int i = 0; i < providers.Length; i++)
+                {
+                    LocomotionProvider p = providers[i];
+                    if (p == null || !p.enabled) continue;
+                    if (p.GetType().Name.Contains("Turn")) continue;
+                    p.enabled = false;
+                    _pausedProviders.Add(p);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < _pausedProviders.Count; i++)
+                    if (_pausedProviders[i] != null) _pausedProviders[i].enabled = true;
+                _pausedProviders.Clear();
+            }
         }
 
         /// <summary>Parent the whole rig to a moving object (physical elevator).</summary>
@@ -123,13 +222,28 @@ namespace FearExposure.Level1
         {
             SetCharacterControllerEnabled(false);
             rigRoot.SetParent(parent, true);
+            IsAttached = true;
         }
 
         /// <summary>Undo AttachTo.</summary>
         public void Detach()
         {
             rigRoot.SetParent(_originalParent, true);
+            IsAttached = false;
             SetCharacterControllerEnabled(true);
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>
+        /// Safe teleport: switches the CharacterController off while moving (otherwise it can snap the rig
+        /// back), places the feet, then switches it back on.
+        /// </summary>
+        public void TeleportFeetTo(Vector3 floorPoint, float yawDegrees)
+        {
+            bool cc = characterController != null && characterController.enabled;
+            SetCharacterControllerEnabled(false);
+            PlaceFeetAt(floorPoint, yawDegrees);
+            if (cc) SetCharacterControllerEnabled(true);
             Physics.SyncTransforms();
         }
 
@@ -155,6 +269,24 @@ namespace FearExposure.Level1
                 floorPoint.z - headPos.z);
 
             Physics.SyncTransforms();
+        }
+
+        private static readonly RaycastHit[] s_Hits = new RaycastHit[16];
+
+        /// <summary>Downward ray that ignores the player's own colliders (capsule, hands, feet).</summary>
+        public bool RaycastGround(Vector3 from, float distance, out RaycastHit ground)
+        {
+            ground = new RaycastHit();
+            int n = Physics.RaycastNonAlloc(from, Vector3.down, s_Hits, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = s_Hits[i].collider;
+                if (c == null || c.transform.IsChildOf(rigRoot)) continue;
+                if (s_Hits[i].distance < best) { best = s_Hits[i].distance; ground = s_Hits[i]; found = true; }
+            }
+            return found;
         }
 
         // ---------------------------------------------------------------- reach + haptics
