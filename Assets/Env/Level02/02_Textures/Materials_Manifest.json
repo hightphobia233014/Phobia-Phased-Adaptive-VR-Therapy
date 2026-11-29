@@ -1,0 +1,1449 @@
+{
+ "note": "One folder per material. Unity URP Lit: BaseColor + Normal_GL + MetallicSmoothness. Unreal: BaseColor + Normal_DX + ORM. Roughness is also given on its own. Light materials also have an Emission map (use emission_strength as the intensity).",
+ "materials": [
+  {
+   "material": "M_BlackPlastic",
+   "folder": "BlackPlastic",
+   "maps": {
+    "BaseColor": "T_BlackPlastic_BaseColor.png",
+    "Normal_GL": "T_BlackPlastic_Normal_GL.png",
+    "Normal_DX": "T_BlackPlastic_Normal_DX.png",
+    "Roughness": "T_BlackPlastic_Roughness.png",
+    "MetallicSmoothness": "T_BlackPlastic_MetallicSmoothness.png",
+    "ORM": "T_BlackPlastic_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 24
+  },
+  {
+   "material": "M_BoardConcrete",
+   "folder": "BoardConcrete",
+   "maps": {
+    "BaseColor": "T_BoardConcrete_BaseColor.png",
+    "Normal_GL": "T_BoardConcrete_Normal_GL.png",
+    "Normal_DX": "T_BoardConcrete_Normal_DX.png",
+    "Roughness": "T_BoardConcrete_Roughness.png",
+    "MetallicSmoothness": "T_BoardConcrete_MetallicSmoothness.png",
+    "ORM": "T_BoardConcrete_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.88,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_BoardConcrete_A.png",
+   "source_normal": "T_BoardConcrete_N.png",
+   "used_by_objects": 35
+  },
+  {
+   "material": "M_Bronze",
+   "folder": "Bronze",
+   "maps": {
+    "BaseColor": "T_Bronze_BaseColor.png",
+    "Normal_GL": "T_Bronze_Normal_GL.png",
+    "Normal_DX": "T_Bronze_Normal_DX.png",
+    "Roughness": "T_Bronze_Roughness.png",
+    "MetallicSmoothness": "T_Bronze_MetallicSmoothness.png",
+    "ORM": "T_Bronze_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.35,
+   "metallic": 1.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_Bronze_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 11
+  },
+  {
+   "material": "M_BrushedSteel",
+   "folder": "BrushedSteel",
+   "maps": {
+    "BaseColor": "T_BrushedSteel_BaseColor.png",
+    "Normal_GL": "T_BrushedSteel_Normal_GL.png",
+    "Normal_DX": "T_BrushedSteel_Normal_DX.png",
+    "Roughness": "T_BrushedSteel_Roughness.png",
+    "MetallicSmoothness": "T_BrushedSteel_MetallicSmoothness.png",
+    "ORM": "T_BrushedSteel_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.3,
+   "metallic": 1.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_BrushedSteel_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 51
+  },
+  {
+   "material": "M_Cable",
+   "folder": "Cable",
+   "maps": {
+    "BaseColor": "T_Cable_BaseColor.png",
+    "Normal_GL": "T_Cable_Normal_GL.png",
+    "Normal_DX": "T_Cable_Normal_DX.png",
+    "Roughness": "T_Cable_Roughness.png",
+    "MetallicSmoothness": "T_Cable_MetallicSmoothness.png",
+    "ORM": "T_Cable_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.5,
+   "metallic": 0.6,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 16
+  },
+  {
+   "material": "M_CarPalette",
+   "folder": "CarPalette",
+   "maps": {
+    "BaseColor": "T_CarPalette_BaseColor.png",
+    "Normal_GL": "T_CarPalette_Normal_GL.png",
+    "Normal_DX": "T_CarPalette_Normal_DX.png",
+    "Roughness": "T_CarPalette_Roughness.png",
+    "MetallicSmoothness": "T_CarPalette_MetallicSmoothness.png",
+    "ORM": "T_CarPalette_ORM.png"
+   },
+   "resolution": [
+    64,
+    64
+   ],
+   "roughness": 0.3,
+   "metallic": 0.5,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_CarPalette_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_CityGround",
+   "folder": "CityGround",
+   "maps": {
+    "BaseColor": "T_CityGround_BaseColor.png",
+    "Normal_GL": "T_CityGround_Normal_GL.png",
+    "Normal_DX": "T_CityGround_Normal_DX.png",
+    "Roughness": "T_CityGround_Roughness.png",
+    "MetallicSmoothness": "T_CityGround_MetallicSmoothness.png",
+    "ORM": "T_CityGround_ORM.png"
+   },
+   "resolution": [
+    2048,
+    2048
+   ],
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_CityGround_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 2
+  },
+  {
+   "material": "M_Concrete",
+   "folder": "Concrete",
+   "maps": {
+    "BaseColor": "T_Concrete_BaseColor.png",
+    "Normal_GL": "T_Concrete_Normal_GL.png",
+    "Normal_DX": "T_Concrete_Normal_DX.png",
+    "Roughness": "T_Concrete_Roughness.png",
+    "MetallicSmoothness": "T_Concrete_MetallicSmoothness.png",
+    "ORM": "T_Concrete_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_Concrete_A.png",
+   "source_normal": "T_Concrete_N.png",
+   "used_by_objects": 53
+  },
+  {
+   "material": "M_ConcreteWall",
+   "folder": "ConcreteWall",
+   "maps": {
+    "BaseColor": "T_ConcreteWall_BaseColor.png",
+    "Normal_GL": "T_ConcreteWall_Normal_GL.png",
+    "Normal_DX": "T_ConcreteWall_Normal_DX.png",
+    "Roughness": "T_ConcreteWall_Roughness.png",
+    "MetallicSmoothness": "T_ConcreteWall_MetallicSmoothness.png",
+    "ORM": "T_ConcreteWall_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_ConcreteWall_A.png",
+   "source_normal": "T_ConcreteWall_N.png",
+   "used_by_objects": 68
+  },
+  {
+   "material": "M_ElevatorWall",
+   "folder": "ElevatorWall",
+   "maps": {
+    "BaseColor": "T_ElevatorWall_BaseColor.png",
+    "Normal_GL": "T_ElevatorWall_Normal_GL.png",
+    "Normal_DX": "T_ElevatorWall_Normal_DX.png",
+    "Roughness": "T_ElevatorWall_Roughness.png",
+    "MetallicSmoothness": "T_ElevatorWall_MetallicSmoothness.png",
+    "ORM": "T_ElevatorWall_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.45,
+   "metallic": 0.8,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_ElevatorWall_A.png",
+   "source_normal": "T_ElevatorWall_N.png",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_Facade_Blue",
+   "folder": "Facade_Blue",
+   "maps": {
+    "BaseColor": "T_Facade_Blue_BaseColor.png",
+    "Normal_GL": "T_Facade_Blue_Normal_GL.png",
+    "Normal_DX": "T_Facade_Blue_Normal_DX.png",
+    "Roughness": "T_Facade_Blue_Roughness.png",
+    "MetallicSmoothness": "T_Facade_Blue_MetallicSmoothness.png",
+    "ORM": "T_Facade_Blue_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.15,
+   "metallic": 0.4,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FacadeBlue_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 32
+  },
+  {
+   "material": "M_Facade_Brick",
+   "folder": "Facade_Brick",
+   "maps": {
+    "BaseColor": "T_Facade_Brick_BaseColor.png",
+    "Normal_GL": "T_Facade_Brick_Normal_GL.png",
+    "Normal_DX": "T_Facade_Brick_Normal_DX.png",
+    "Roughness": "T_Facade_Brick_Roughness.png",
+    "MetallicSmoothness": "T_Facade_Brick_MetallicSmoothness.png",
+    "ORM": "T_Facade_Brick_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FacadeBrick_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 18
+  },
+  {
+   "material": "M_Facade_Brutal",
+   "folder": "Facade_Brutal",
+   "maps": {
+    "BaseColor": "T_Facade_Brutal_BaseColor.png",
+    "Normal_GL": "T_Facade_Brutal_Normal_GL.png",
+    "Normal_DX": "T_Facade_Brutal_Normal_DX.png",
+    "Roughness": "T_Facade_Brutal_Roughness.png",
+    "MetallicSmoothness": "T_Facade_Brutal_MetallicSmoothness.png",
+    "ORM": "T_Facade_Brutal_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_FacadeBrutal_A.png",
+   "source_normal": "T_FacadeBrutal_N.png",
+   "used_by_objects": 6
+  },
+  {
+   "material": "M_Facade_Concrete",
+   "folder": "Facade_Concrete",
+   "maps": {
+    "BaseColor": "T_Facade_Concrete_BaseColor.png",
+    "Normal_GL": "T_Facade_Concrete_Normal_GL.png",
+    "Normal_DX": "T_Facade_Concrete_Normal_DX.png",
+    "Roughness": "T_Facade_Concrete_Roughness.png",
+    "MetallicSmoothness": "T_Facade_Concrete_MetallicSmoothness.png",
+    "ORM": "T_Facade_Concrete_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FacadeConcrete_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 25
+  },
+  {
+   "material": "M_Facade_Dark",
+   "folder": "Facade_Dark",
+   "maps": {
+    "BaseColor": "T_Facade_Dark_BaseColor.png",
+    "Normal_GL": "T_Facade_Dark_Normal_GL.png",
+    "Normal_DX": "T_Facade_Dark_Normal_DX.png",
+    "Roughness": "T_Facade_Dark_Roughness.png",
+    "MetallicSmoothness": "T_Facade_Dark_MetallicSmoothness.png",
+    "ORM": "T_Facade_Dark_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.15,
+   "metallic": 0.4,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FacadeDark_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 26
+  },
+  {
+   "material": "M_Facade_Office",
+   "folder": "Facade_Office",
+   "maps": {
+    "BaseColor": "T_Facade_Office_BaseColor.png",
+    "Normal_GL": "T_Facade_Office_Normal_GL.png",
+    "Normal_DX": "T_Facade_Office_Normal_DX.png",
+    "Roughness": "T_Facade_Office_Roughness.png",
+    "MetallicSmoothness": "T_Facade_Office_MetallicSmoothness.png",
+    "ORM": "T_Facade_Office_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.4,
+   "metallic": 0.1,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FacadeOffice_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 29
+  },
+  {
+   "material": "M_Facade_Teal",
+   "folder": "Facade_Teal",
+   "maps": {
+    "BaseColor": "T_Facade_Teal_BaseColor.png",
+    "Normal_GL": "T_Facade_Teal_Normal_GL.png",
+    "Normal_DX": "T_Facade_Teal_Normal_DX.png",
+    "Roughness": "T_Facade_Teal_Roughness.png",
+    "MetallicSmoothness": "T_Facade_Teal_MetallicSmoothness.png",
+    "ORM": "T_Facade_Teal_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.15,
+   "metallic": 0.4,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FacadeTeal_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 30
+  },
+  {
+   "material": "M_FloorSign_25",
+   "folder": "FloorSign_25",
+   "maps": {
+    "BaseColor": "T_FloorSign_25_BaseColor.png",
+    "Normal_GL": "T_FloorSign_25_Normal_GL.png",
+    "Normal_DX": "T_FloorSign_25_Normal_DX.png",
+    "Roughness": "T_FloorSign_25_Roughness.png",
+    "MetallicSmoothness": "T_FloorSign_25_MetallicSmoothness.png",
+    "ORM": "T_FloorSign_25_ORM.png"
+   },
+   "resolution": [
+    1024,
+    512
+   ],
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FloorSign_25_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_FloorSign_50",
+   "folder": "FloorSign_50",
+   "maps": {
+    "BaseColor": "T_FloorSign_50_BaseColor.png",
+    "Normal_GL": "T_FloorSign_50_Normal_GL.png",
+    "Normal_DX": "T_FloorSign_50_Normal_DX.png",
+    "Roughness": "T_FloorSign_50_Roughness.png",
+    "MetallicSmoothness": "T_FloorSign_50_MetallicSmoothness.png",
+    "ORM": "T_FloorSign_50_ORM.png"
+   },
+   "resolution": [
+    1024,
+    512
+   ],
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FloorSign_50_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_FloorSign_75",
+   "folder": "FloorSign_75",
+   "maps": {
+    "BaseColor": "T_FloorSign_75_BaseColor.png",
+    "Normal_GL": "T_FloorSign_75_Normal_GL.png",
+    "Normal_DX": "T_FloorSign_75_Normal_DX.png",
+    "Roughness": "T_FloorSign_75_Roughness.png",
+    "MetallicSmoothness": "T_FloorSign_75_MetallicSmoothness.png",
+    "ORM": "T_FloorSign_75_ORM.png"
+   },
+   "resolution": [
+    1024,
+    512
+   ],
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FloorSign_75_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_FloorSign_G",
+   "folder": "FloorSign_G",
+   "maps": {
+    "BaseColor": "T_FloorSign_G_BaseColor.png",
+    "Normal_GL": "T_FloorSign_G_Normal_GL.png",
+    "Normal_DX": "T_FloorSign_G_Normal_DX.png",
+    "Roughness": "T_FloorSign_G_Roughness.png",
+    "MetallicSmoothness": "T_FloorSign_G_MetallicSmoothness.png",
+    "ORM": "T_FloorSign_G_ORM.png"
+   },
+   "resolution": [
+    1024,
+    512
+   ],
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_FloorSign_G_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_Foliage",
+   "folder": "Foliage",
+   "maps": {
+    "BaseColor": "T_Foliage_BaseColor.png",
+    "Normal_GL": "T_Foliage_Normal_GL.png",
+    "Normal_DX": "T_Foliage_Normal_DX.png",
+    "Roughness": "T_Foliage_Roughness.png",
+    "MetallicSmoothness": "T_Foliage_MetallicSmoothness.png",
+    "ORM": "T_Foliage_ORM.png"
+   },
+   "resolution": [
+    256,
+    256
+   ],
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_Foliage_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 6
+  },
+  {
+   "material": "M_Frame_DarkSteel",
+   "folder": "Frame_DarkSteel",
+   "maps": {
+    "BaseColor": "T_Frame_DarkSteel_BaseColor.png",
+    "Normal_GL": "T_Frame_DarkSteel_Normal_GL.png",
+    "Normal_DX": "T_Frame_DarkSteel_Normal_DX.png",
+    "Roughness": "T_Frame_DarkSteel_Roughness.png",
+    "MetallicSmoothness": "T_Frame_DarkSteel_MetallicSmoothness.png",
+    "ORM": "T_Frame_DarkSteel_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.4,
+   "metallic": 0.8,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 21
+  },
+  {
+   "material": "M_Galvanized",
+   "folder": "Galvanized",
+   "maps": {
+    "BaseColor": "T_Galvanized_BaseColor.png",
+    "Normal_GL": "T_Galvanized_Normal_GL.png",
+    "Normal_DX": "T_Galvanized_Normal_DX.png",
+    "Roughness": "T_Galvanized_Roughness.png",
+    "MetallicSmoothness": "T_Galvanized_MetallicSmoothness.png",
+    "ORM": "T_Galvanized_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.45,
+   "metallic": 0.9,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_Galvanized_A.png",
+   "source_normal": "T_Galvanized_N.png",
+   "used_by_objects": 80
+  },
+  {
+   "material": "M_Glass_Clear",
+   "folder": "Glass_Clear",
+   "maps": {
+    "BaseColor": "T_Glass_Clear_BaseColor.png",
+    "Normal_GL": "T_Glass_Clear_Normal_GL.png",
+    "Normal_DX": "T_Glass_Clear_Normal_DX.png",
+    "Roughness": "T_Glass_Clear_Roughness.png",
+    "MetallicSmoothness": "T_Glass_Clear_MetallicSmoothness.png",
+    "ORM": "T_Glass_Clear_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.05,
+   "metallic": 0.1,
+   "alpha": 0.18,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 22
+  },
+  {
+   "material": "M_Glass_Wired",
+   "folder": "Glass_Wired",
+   "maps": {
+    "BaseColor": "T_Glass_Wired_BaseColor.png",
+    "Normal_GL": "T_Glass_Wired_Normal_GL.png",
+    "Normal_DX": "T_Glass_Wired_Normal_DX.png",
+    "Roughness": "T_Glass_Wired_Roughness.png",
+    "MetallicSmoothness": "T_Glass_Wired_MetallicSmoothness.png",
+    "ORM": "T_Glass_Wired_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.1,
+   "metallic": 0.3,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 2
+  },
+  {
+   "material": "M_Grass",
+   "folder": "Grass",
+   "maps": {
+    "BaseColor": "T_Grass_BaseColor.png",
+    "Normal_GL": "T_Grass_Normal_GL.png",
+    "Normal_DX": "T_Grass_Normal_DX.png",
+    "Roughness": "T_Grass_Roughness.png",
+    "MetallicSmoothness": "T_Grass_MetallicSmoothness.png",
+    "ORM": "T_Grass_ORM.png"
+   },
+   "resolution": [
+    256,
+    256
+   ],
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_Grass_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_Grating",
+   "folder": "Grating",
+   "maps": {
+    "BaseColor": "T_Grating_BaseColor.png",
+    "Normal_GL": "T_Grating_Normal_GL.png",
+    "Normal_DX": "T_Grating_Normal_DX.png",
+    "Roughness": "T_Grating_Roughness.png",
+    "MetallicSmoothness": "T_Grating_MetallicSmoothness.png",
+    "ORM": "T_Grating_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.6,
+   "metallic": 0.8,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_Grating_A.png",
+   "source_normal": "T_Grating_N.png",
+   "used_by_objects": 20
+  },
+  {
+   "material": "M_Hazard",
+   "folder": "Hazard",
+   "maps": {
+    "BaseColor": "T_Hazard_BaseColor.png",
+    "Normal_GL": "T_Hazard_Normal_GL.png",
+    "Normal_DX": "T_Hazard_Normal_DX.png",
+    "Roughness": "T_Hazard_Roughness.png",
+    "MetallicSmoothness": "T_Hazard_MetallicSmoothness.png",
+    "ORM": "T_Hazard_ORM.png"
+   },
+   "resolution": [
+    1024,
+    256
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_Hazard_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 13
+  },
+  {
+   "material": "M_LiftPanel",
+   "folder": "LiftPanel",
+   "maps": {
+    "BaseColor": "T_LiftPanel_BaseColor.png",
+    "Normal_GL": "T_LiftPanel_Normal_GL.png",
+    "Normal_DX": "T_LiftPanel_Normal_DX.png",
+    "Roughness": "T_LiftPanel_Roughness.png",
+    "MetallicSmoothness": "T_LiftPanel_MetallicSmoothness.png",
+    "ORM": "T_LiftPanel_ORM.png"
+   },
+   "resolution": [
+    512,
+    1024
+   ],
+   "roughness": 0.3,
+   "metallic": 0.8,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_LiftPanel_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_Light_Cool",
+   "folder": "Light_Cool",
+   "maps": {
+    "BaseColor": "T_Light_Cool_BaseColor.png",
+    "Normal_GL": "T_Light_Cool_Normal_GL.png",
+    "Normal_DX": "T_Light_Cool_Normal_DX.png",
+    "Roughness": "T_Light_Cool_Roughness.png",
+    "MetallicSmoothness": "T_Light_Cool_MetallicSmoothness.png",
+    "ORM": "T_Light_Cool_ORM.png",
+    "Emission": "T_Light_Cool_Emission.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": 6.0,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 7
+  },
+  {
+   "material": "M_Light_Red",
+   "folder": "Light_Red",
+   "maps": {
+    "BaseColor": "T_Light_Red_BaseColor.png",
+    "Normal_GL": "T_Light_Red_Normal_GL.png",
+    "Normal_DX": "T_Light_Red_Normal_DX.png",
+    "Roughness": "T_Light_Red_Roughness.png",
+    "MetallicSmoothness": "T_Light_Red_MetallicSmoothness.png",
+    "ORM": "T_Light_Red_ORM.png",
+    "Emission": "T_Light_Red_Emission.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": 12.0,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 17
+  },
+  {
+   "material": "M_Light_Warm",
+   "folder": "Light_Warm",
+   "maps": {
+    "BaseColor": "T_Light_Warm_BaseColor.png",
+    "Normal_GL": "T_Light_Warm_Normal_GL.png",
+    "Normal_DX": "T_Light_Warm_Normal_DX.png",
+    "Roughness": "T_Light_Warm_Roughness.png",
+    "MetallicSmoothness": "T_Light_Warm_MetallicSmoothness.png",
+    "ORM": "T_Light_Warm_ORM.png",
+    "Emission": "T_Light_Warm_Emission.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": 8.0,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 7
+  },
+  {
+   "material": "M_Light_WarmPanel",
+   "folder": "Light_WarmPanel",
+   "maps": {
+    "BaseColor": "T_Light_WarmPanel_BaseColor.png",
+    "Normal_GL": "T_Light_WarmPanel_Normal_GL.png",
+    "Normal_DX": "T_Light_WarmPanel_Normal_DX.png",
+    "Roughness": "T_Light_WarmPanel_Roughness.png",
+    "MetallicSmoothness": "T_Light_WarmPanel_MetallicSmoothness.png",
+    "ORM": "T_Light_WarmPanel_ORM.png",
+    "Emission": "T_Light_WarmPanel_Emission.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": 5.0,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 3
+  },
+  {
+   "material": "M_Metal_Cabinet",
+   "folder": "Metal_Cabinet",
+   "maps": {
+    "BaseColor": "T_Metal_Cabinet_BaseColor.png",
+    "Normal_GL": "T_Metal_Cabinet_Normal_GL.png",
+    "Normal_DX": "T_Metal_Cabinet_Normal_DX.png",
+    "Roughness": "T_Metal_Cabinet_Roughness.png",
+    "MetallicSmoothness": "T_Metal_Cabinet_MetallicSmoothness.png",
+    "ORM": "T_Metal_Cabinet_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.5,
+   "metallic": 0.6,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_MetalCabinet_A.png",
+   "source_normal": "T_MetalCabinet_N.png",
+   "used_by_objects": 14
+  },
+  {
+   "material": "M_Metal_Door",
+   "folder": "Metal_Door",
+   "maps": {
+    "BaseColor": "T_Metal_Door_BaseColor.png",
+    "Normal_GL": "T_Metal_Door_Normal_GL.png",
+    "Normal_DX": "T_Metal_Door_Normal_DX.png",
+    "Roughness": "T_Metal_Door_Roughness.png",
+    "MetallicSmoothness": "T_Metal_Door_MetallicSmoothness.png",
+    "ORM": "T_Metal_Door_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.55,
+   "metallic": 0.6,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_MetalDoor_A.png",
+   "source_normal": "T_MetalDoor_N.png",
+   "used_by_objects": 7
+  },
+  {
+   "material": "M_Metal_HVAC",
+   "folder": "Metal_HVAC",
+   "maps": {
+    "BaseColor": "T_Metal_HVAC_BaseColor.png",
+    "Normal_GL": "T_Metal_HVAC_Normal_GL.png",
+    "Normal_DX": "T_Metal_HVAC_Normal_DX.png",
+    "Roughness": "T_Metal_HVAC_Roughness.png",
+    "MetallicSmoothness": "T_Metal_HVAC_MetallicSmoothness.png",
+    "ORM": "T_Metal_HVAC_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.55,
+   "metallic": 0.6,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_MetalHVAC_A.png",
+   "source_normal": "T_MetalHVAC_N.png",
+   "used_by_objects": 54
+  },
+  {
+   "material": "M_Paint_Task1_Yellow",
+   "folder": "Paint_Task1_Yellow",
+   "maps": {
+    "BaseColor": "T_Paint_Task1_Yellow_BaseColor.png",
+    "Normal_GL": "T_Paint_Task1_Yellow_Normal_GL.png",
+    "Normal_DX": "T_Paint_Task1_Yellow_Normal_DX.png",
+    "Roughness": "T_Paint_Task1_Yellow_Roughness.png",
+    "MetallicSmoothness": "T_Paint_Task1_Yellow_MetallicSmoothness.png",
+    "ORM": "T_Paint_Task1_Yellow_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 12
+  },
+  {
+   "material": "M_Paint_Task2_Red",
+   "folder": "Paint_Task2_Red",
+   "maps": {
+    "BaseColor": "T_Paint_Task2_Red_BaseColor.png",
+    "Normal_GL": "T_Paint_Task2_Red_Normal_GL.png",
+    "Normal_DX": "T_Paint_Task2_Red_Normal_DX.png",
+    "Roughness": "T_Paint_Task2_Red_Roughness.png",
+    "MetallicSmoothness": "T_Paint_Task2_Red_MetallicSmoothness.png",
+    "ORM": "T_Paint_Task2_Red_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 44
+  },
+  {
+   "material": "M_PaintWhite",
+   "folder": "PaintWhite",
+   "maps": {
+    "BaseColor": "T_PaintWhite_BaseColor.png",
+    "Normal_GL": "T_PaintWhite_Normal_GL.png",
+    "Normal_DX": "T_PaintWhite_Normal_DX.png",
+    "Roughness": "T_PaintWhite_Roughness.png",
+    "MetallicSmoothness": "T_PaintWhite_MetallicSmoothness.png",
+    "ORM": "T_PaintWhite_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 15
+  },
+  {
+   "material": "M_Pavers",
+   "folder": "Pavers",
+   "maps": {
+    "BaseColor": "T_Pavers_BaseColor.png",
+    "Normal_GL": "T_Pavers_Normal_GL.png",
+    "Normal_DX": "T_Pavers_Normal_DX.png",
+    "Roughness": "T_Pavers_Roughness.png",
+    "MetallicSmoothness": "T_Pavers_MetallicSmoothness.png",
+    "ORM": "T_Pavers_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_Pavers_A.png",
+   "source_normal": "T_Pavers_N.png",
+   "used_by_objects": 9
+  },
+  {
+   "material": "M_Pipe_Green",
+   "folder": "Pipe_Green",
+   "maps": {
+    "BaseColor": "T_Pipe_Green_BaseColor.png",
+    "Normal_GL": "T_Pipe_Green_Normal_GL.png",
+    "Normal_DX": "T_Pipe_Green_Normal_DX.png",
+    "Roughness": "T_Pipe_Green_Roughness.png",
+    "MetallicSmoothness": "T_Pipe_Green_MetallicSmoothness.png",
+    "ORM": "T_Pipe_Green_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.55,
+   "metallic": 0.3,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 3
+  },
+  {
+   "material": "M_Pipe_Insulation",
+   "folder": "Pipe_Insulation",
+   "maps": {
+    "BaseColor": "T_Pipe_Insulation_BaseColor.png",
+    "Normal_GL": "T_Pipe_Insulation_Normal_GL.png",
+    "Normal_DX": "T_Pipe_Insulation_Normal_DX.png",
+    "Roughness": "T_Pipe_Insulation_Roughness.png",
+    "MetallicSmoothness": "T_Pipe_Insulation_MetallicSmoothness.png",
+    "ORM": "T_Pipe_Insulation_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.35,
+   "metallic": 0.9,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 4
+  },
+  {
+   "material": "M_Pipe_Red",
+   "folder": "Pipe_Red",
+   "maps": {
+    "BaseColor": "T_Pipe_Red_BaseColor.png",
+    "Normal_GL": "T_Pipe_Red_Normal_GL.png",
+    "Normal_DX": "T_Pipe_Red_Normal_DX.png",
+    "Roughness": "T_Pipe_Red_Roughness.png",
+    "MetallicSmoothness": "T_Pipe_Red_MetallicSmoothness.png",
+    "ORM": "T_Pipe_Red_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.5,
+   "metallic": 0.3,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 6
+  },
+  {
+   "material": "M_Pipe_Yellow",
+   "folder": "Pipe_Yellow",
+   "maps": {
+    "BaseColor": "T_Pipe_Yellow_BaseColor.png",
+    "Normal_GL": "T_Pipe_Yellow_Normal_GL.png",
+    "Normal_DX": "T_Pipe_Yellow_Normal_DX.png",
+    "Roughness": "T_Pipe_Yellow_Roughness.png",
+    "MetallicSmoothness": "T_Pipe_Yellow_MetallicSmoothness.png",
+    "ORM": "T_Pipe_Yellow_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.5,
+   "metallic": 0.3,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 6
+  },
+  {
+   "material": "M_PolishedConcrete",
+   "folder": "PolishedConcrete",
+   "maps": {
+    "BaseColor": "T_PolishedConcrete_BaseColor.png",
+    "Normal_GL": "T_PolishedConcrete_Normal_GL.png",
+    "Normal_DX": "T_PolishedConcrete_Normal_DX.png",
+    "Roughness": "T_PolishedConcrete_Roughness.png",
+    "MetallicSmoothness": "T_PolishedConcrete_MetallicSmoothness.png",
+    "ORM": "T_PolishedConcrete_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.25,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_PolishedConcrete_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 3
+  },
+  {
+   "material": "M_RoofGravel",
+   "folder": "RoofGravel",
+   "maps": {
+    "BaseColor": "T_RoofGravel_BaseColor.png",
+    "Normal_GL": "T_RoofGravel_Normal_GL.png",
+    "Normal_DX": "T_RoofGravel_Normal_DX.png",
+    "Roughness": "T_RoofGravel_Roughness.png",
+    "MetallicSmoothness": "T_RoofGravel_MetallicSmoothness.png",
+    "ORM": "T_RoofGravel_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_Gravel_A.png",
+   "source_normal": "T_Gravel_N.png",
+   "used_by_objects": 8
+  },
+  {
+   "material": "M_Roofing",
+   "folder": "Roofing",
+   "maps": {
+    "BaseColor": "T_Roofing_BaseColor.png",
+    "Normal_GL": "T_Roofing_Normal_GL.png",
+    "Normal_DX": "T_Roofing_Normal_DX.png",
+    "Roughness": "T_Roofing_Roughness.png",
+    "MetallicSmoothness": "T_Roofing_MetallicSmoothness.png",
+    "ORM": "T_Roofing_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.92,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_Roofing_A.png",
+   "source_normal": "T_Roofing_N.png",
+   "used_by_objects": 83
+  },
+  {
+   "material": "M_Rubber",
+   "folder": "Rubber",
+   "maps": {
+    "BaseColor": "T_Rubber_BaseColor.png",
+    "Normal_GL": "T_Rubber_Normal_GL.png",
+    "Normal_DX": "T_Rubber_Normal_DX.png",
+    "Roughness": "T_Rubber_Roughness.png",
+    "MetallicSmoothness": "T_Rubber_MetallicSmoothness.png",
+    "ORM": "T_Rubber_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_Rubber_A.png",
+   "source_normal": "T_Rubber_N.png",
+   "used_by_objects": 4
+  },
+  {
+   "material": "M_RustPaint",
+   "folder": "RustPaint",
+   "maps": {
+    "BaseColor": "T_RustPaint_BaseColor.png",
+    "Normal_GL": "T_RustPaint_Normal_GL.png",
+    "Normal_DX": "T_RustPaint_Normal_DX.png",
+    "Roughness": "T_RustPaint_Roughness.png",
+    "MetallicSmoothness": "T_RustPaint_MetallicSmoothness.png",
+    "ORM": "T_RustPaint_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.7,
+   "metallic": 0.373,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_RustPaint_A.png",
+   "source_normal": "T_RustPaint_N.png",
+   "used_by_objects": 10
+  },
+  {
+   "material": "M_Sign_Caution",
+   "folder": "Sign_Caution",
+   "maps": {
+    "BaseColor": "T_Sign_Caution_BaseColor.png",
+    "Normal_GL": "T_Sign_Caution_Normal_GL.png",
+    "Normal_DX": "T_Sign_Caution_Normal_DX.png",
+    "Roughness": "T_Sign_Caution_Roughness.png",
+    "MetallicSmoothness": "T_Sign_Caution_MetallicSmoothness.png",
+    "ORM": "T_Sign_Caution_ORM.png"
+   },
+   "resolution": [
+    1024,
+    512
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_SignCaution_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 2
+  },
+  {
+   "material": "M_Sign_Danger",
+   "folder": "Sign_Danger",
+   "maps": {
+    "BaseColor": "T_Sign_Danger_BaseColor.png",
+    "Normal_GL": "T_Sign_Danger_Normal_GL.png",
+    "Normal_DX": "T_Sign_Danger_Normal_DX.png",
+    "Roughness": "T_Sign_Danger_Roughness.png",
+    "MetallicSmoothness": "T_Sign_Danger_MetallicSmoothness.png",
+    "ORM": "T_Sign_Danger_ORM.png"
+   },
+   "resolution": [
+    1024,
+    512
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_SignDanger_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 6
+  },
+  {
+   "material": "M_Sign_LiftGuide",
+   "folder": "Sign_LiftGuide",
+   "maps": {
+    "BaseColor": "T_Sign_LiftGuide_BaseColor.png",
+    "Normal_GL": "T_Sign_LiftGuide_Normal_GL.png",
+    "Normal_DX": "T_Sign_LiftGuide_Normal_DX.png",
+    "Roughness": "T_Sign_LiftGuide_Roughness.png",
+    "MetallicSmoothness": "T_Sign_LiftGuide_MetallicSmoothness.png",
+    "ORM": "T_Sign_LiftGuide_ORM.png"
+   },
+   "resolution": [
+    1024,
+    768
+   ],
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_LiftGuide_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_Sign_LobbyDirectory",
+   "folder": "Sign_LobbyDirectory",
+   "maps": {
+    "BaseColor": "T_Sign_LobbyDirectory_BaseColor.png",
+    "Normal_GL": "T_Sign_LobbyDirectory_Normal_GL.png",
+    "Normal_DX": "T_Sign_LobbyDirectory_Normal_DX.png",
+    "Roughness": "T_Sign_LobbyDirectory_Roughness.png",
+    "MetallicSmoothness": "T_Sign_LobbyDirectory_MetallicSmoothness.png",
+    "ORM": "T_Sign_LobbyDirectory_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_LobbyDirectory_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_Sign_Roof",
+   "folder": "Sign_Roof",
+   "maps": {
+    "BaseColor": "T_Sign_Roof_BaseColor.png",
+    "Normal_GL": "T_Sign_Roof_Normal_GL.png",
+    "Normal_DX": "T_Sign_Roof_Normal_DX.png",
+    "Roughness": "T_Sign_Roof_Roughness.png",
+    "MetallicSmoothness": "T_Sign_Roof_MetallicSmoothness.png",
+    "ORM": "T_Sign_Roof_ORM.png"
+   },
+   "resolution": [
+    1024,
+    512
+   ],
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "T_SignRoof_A.png",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_SteelBeam",
+   "folder": "SteelBeam",
+   "maps": {
+    "BaseColor": "T_SteelBeam_BaseColor.png",
+    "Normal_GL": "T_SteelBeam_Normal_GL.png",
+    "Normal_DX": "T_SteelBeam_Normal_DX.png",
+    "Roughness": "T_SteelBeam_Roughness.png",
+    "MetallicSmoothness": "T_SteelBeam_MetallicSmoothness.png",
+    "ORM": "T_SteelBeam_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.6,
+   "metallic": 0.7,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_SteelBeam_A.png",
+   "source_normal": "T_SteelBeam_N.png",
+   "used_by_objects": 29
+  },
+  {
+   "material": "M_Tarp_Blue",
+   "folder": "Tarp_Blue",
+   "maps": {
+    "BaseColor": "T_Tarp_Blue_BaseColor.png",
+    "Normal_GL": "T_Tarp_Blue_Normal_GL.png",
+    "Normal_DX": "T_Tarp_Blue_Normal_DX.png",
+    "Roughness": "T_Tarp_Blue_Roughness.png",
+    "MetallicSmoothness": "T_Tarp_Blue_MetallicSmoothness.png",
+    "ORM": "T_Tarp_Blue_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": null,
+   "source_base_color": "solid colour (no image)",
+   "source_normal": "flat (no normal map)",
+   "used_by_objects": 3
+  },
+  {
+   "material": "M_TreadPlate",
+   "folder": "TreadPlate",
+   "maps": {
+    "BaseColor": "T_TreadPlate_BaseColor.png",
+    "Normal_GL": "T_TreadPlate_Normal_GL.png",
+    "Normal_DX": "T_TreadPlate_Normal_DX.png",
+    "Roughness": "T_TreadPlate_Roughness.png",
+    "MetallicSmoothness": "T_TreadPlate_MetallicSmoothness.png",
+    "ORM": "T_TreadPlate_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.5,
+   "metallic": 0.85,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_TreadPlate_A.png",
+   "source_normal": "T_TreadPlate_N.png",
+   "used_by_objects": 5
+  },
+  {
+   "material": "M_Water",
+   "folder": "Water",
+   "maps": {
+    "BaseColor": "T_Water_BaseColor.png",
+    "Normal_GL": "T_Water_Normal_GL.png",
+    "Normal_DX": "T_Water_Normal_DX.png",
+    "Roughness": "T_Water_Roughness.png",
+    "MetallicSmoothness": "T_Water_MetallicSmoothness.png",
+    "ORM": "T_Water_ORM.png"
+   },
+   "resolution": [
+    512,
+    512
+   ],
+   "roughness": 0.05,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_Water_A.png",
+   "source_normal": "T_Water_N.png",
+   "used_by_objects": 1
+  },
+  {
+   "material": "M_WoodWeathered",
+   "folder": "WoodWeathered",
+   "maps": {
+    "BaseColor": "T_WoodWeathered_BaseColor.png",
+    "Normal_GL": "T_WoodWeathered_Normal_GL.png",
+    "Normal_DX": "T_WoodWeathered_Normal_DX.png",
+    "Roughness": "T_WoodWeathered_Roughness.png",
+    "MetallicSmoothness": "T_WoodWeathered_MetallicSmoothness.png",
+    "ORM": "T_WoodWeathered_ORM.png"
+   },
+   "resolution": [
+    1024,
+    1024
+   ],
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "alpha": 1.0,
+   "emission_strength": null,
+   "normal_strength": 1.0,
+   "source_base_color": "T_WoodWeathered_A.png",
+   "source_normal": "T_WoodWeathered_N.png",
+   "used_by_objects": 211
+  }
+ ]
+}

@@ -143,13 +143,6 @@
       },
       "url": "https://packages.unity.com"
     },
-    "com.unity.collab-proxy": {
-      "version": "2.13.6",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {},
-      "url": "https://packages.unity.com"
-    },
     "com.unity.collections": {
       "version": "6.5.0",
       "depth": 1,
@@ -547,9 +540,9 @@
       "url": "https://packages.unity.com"
     },
     "org.khronos.unitygltf": {
-      "version": "https://github.com/KhronosGroup/UnityGLTF.git#release/2.24.0",
+      "version": "file:org.khronos.unitygltf",
       "depth": 0,
-      "source": "git",
+      "source": "embedded",
       "dependencies": {
         "com.unity.nuget.newtonsoft-json": "2.0.0",
         "com.unity.modules.audio": "1.0.0",
@@ -558,8 +551,7 @@
         "com.unity.shadergraph": "10.0.0",
         "com.unity.mathematics": "1.0.0",
         "com.unity.collections": "1.0.0"
-      },
-      "hash": "a3e65d428bd59ac9f9355448c011292aa1744865"
+      }
     },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",
