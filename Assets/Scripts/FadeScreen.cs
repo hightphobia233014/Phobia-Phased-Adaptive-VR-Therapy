@@ -15,7 +15,7 @@ public class FadeScreen : MonoBehaviour
     void Start()
     {
         rend = GetComponent<Renderer>();
-        rend.enabled = false;
+        if (rend != null) rend.enabled = false;
 
         if (fadeOnStart)
             FadeIn();
@@ -33,20 +33,25 @@ public class FadeScreen : MonoBehaviour
 
     public void Fade(float alphaIn, float alphaOut)
     {
-        StartCoroutine(FadeRoutine(alphaIn,alphaOut));
+        if (rend == null) rend = GetComponent<Renderer>();
+        if (rend == null) return;
+        StartCoroutine(FadeRoutine(alphaIn, alphaOut));
     }
 
-    public IEnumerator FadeRoutine(float alphaIn,float alphaOut)
+    public IEnumerator FadeRoutine(float alphaIn, float alphaOut)
     {
+        if (rend == null) yield break;
         rend.enabled = true;
 
-        float timer = 0;
-        while(timer <= fadeDuration)
+        float dur = Mathf.Max(0.01f, fadeDuration);
+        float timer = 0f;
+        while (timer <= dur)
         {
             Color newColor = fadeColor;
-            newColor.a = Mathf.Lerp(alphaIn, alphaOut, fadeCurve.Evaluate(timer / fadeDuration));
+            float t = fadeCurve != null && fadeCurve.length > 0 ? fadeCurve.Evaluate(timer / dur) : (timer / dur);
+            newColor.a = Mathf.Lerp(alphaIn, alphaOut, t);
 
-            rend.material.SetColor(colorPropertyName, newColor);
+            ApplyColor(newColor);
 
             timer += Time.deltaTime;
             yield return null;
@@ -54,9 +59,17 @@ public class FadeScreen : MonoBehaviour
 
         Color newColor2 = fadeColor;
         newColor2.a = alphaOut;
-        rend.material.SetColor(colorPropertyName, newColor2);
+        ApplyColor(newColor2);
 
-        if(alphaOut == 0)
+        if (alphaOut <= 0.001f)
             rend.enabled = false;
+    }
+
+    private void ApplyColor(Color c)
+    {
+        if (rend == null || rend.material == null) return;
+        if (rend.material.HasProperty(colorPropertyName)) rend.material.SetColor(colorPropertyName, c);
+        if (rend.material.HasProperty("_BaseColor")) rend.material.SetColor("_BaseColor", c);
+        if (rend.material.HasProperty("_Color")) rend.material.SetColor("_Color", c);
     }
 }

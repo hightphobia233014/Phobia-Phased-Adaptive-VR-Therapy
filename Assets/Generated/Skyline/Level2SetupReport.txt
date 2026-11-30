@@ -1,0 +1,31 @@
+=== Level 2: Setup & Fix All (12/1/2026 1:55:13 AM) ===
+OK      Found HeightExposureConfig at Assets/ScriptableObjects/HeightExposureConfig.asset
+
+--- PLAYER HEIGHT, COLLISIONS & CAMERA ---
+OK     CharacterController height=1.78m, radius=0.20m, stepOffset=0.30m
+OK     XROrigin.CameraYOffset = 1.72m
+OK     Camera clip=[0.05, 3000m] + GazeReticle attached.
+
+--- HIERARCHY CLEANUP (REMOVE STALE LEVEL-01 LEFTOVERS) ---
+OK     Hierarchy clean — no stale Level-01 leftovers found.
+
+--- ENVIRONMENT COLLIDER & STATIC RULES (SPEC 1 P.7-8) ---
+OK     Paint/Decals stripped=27, Plank BoxColliders=3, Bridge Slats=199, Static MeshColliders=287, Teleport Decks=18
+
+--- THICK STANDING PLANES (ANTI-TUNNEL) ---
+OK     Created/synced 14 thick anti-tunnel standing planes + 4 smooth step-over ramps.
+
+--- TASK 1-3 SPEC MARKERS (EMPTY GAMEOBJECTS) ---
+OK     Ensured all 16 Task 1-3 empty markers under [Level2_Markers].
+
+--- WIRING [Level2] SYSTEMS & TASKS ---
+OK     Wired Level2Director, ElevatorShaftSync, Task1PlankMaze, Task2CrumblingBridge, Task3Zipline, SafetyHarnessSystem, SafeRoomButton, TherapyAudioController, SessionDataLogger.
+
+--- BIRDS, LEVEL-1 WIND AUDIO & SKY DOME ---
+OK     Added ImmersionDirector (WindLow + WindHigh + gusts + city bed + 'wind by freesound_community- Royalty-free Music') and BirdFlock (18 orbiting birds at 130-445m + close eagle fly-bys).
+
+--- LIGHTING, SKY & POST-PROCESSING ---
+FIXED  SKY dome: ShadowCastingMode.Off, Layer 0, colliders removed.
+OK     Normalized 14 indoor/spot lights for Quest 72 Hz comfort.
+OK     Applied Level 1 Golden-Hour lighting (16 deg sun, warm trilight ambient, atmospheric distance fog).
+OK     Global Volume wired with ACES Tonemapping, ColorAdjustments, Bloom, comfort Vignette, and MainCamera PostProcessing.

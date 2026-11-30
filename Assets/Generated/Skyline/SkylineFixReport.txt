@@ -1,8 +1,12 @@
-=== Skyline: run all fixes  (11/24/2026 3:30:07 PM) ===
+=== Skyline: run all fixes  (12/1/2026 1:13:42 AM) ===
 
 --- 1. PLAYER COLLISIONS ---
 OK     XR Body Transformer on 'Locomotion' uses the Character Controller.
 OK     Main Camera has a Tracked Pose Driver (head tracking).
+
+--- 1b. GAZE MECHANIC & LEVEL-02 TRANSITION ---
+FIXED  BuildingTarget verticalSpan -> 150 m (matches BuildingBeacon yellow beam height).
+OK     EditorBuildSettings updated with Start Scene, Level-01, and Level-02.
 
 --- 2. BUILDING COLLIDERS, STATIC FLAGS, STANDING PLANES ---
 FIXED  Added 0 mesh colliders (lobby, floor 25, cores, shells... every floor, not only 50+).
@@ -31,12 +35,12 @@ FIXED  FallDeath added: a fall of more than 3.5 m (or below the city) = death ->
 NOTE   The design doc (3.1) says the player should never die; this follows your request. The panel wording is calm and every death is logged as a 'slip'.
 
 --- 5. UI (head follow + VR UI rules) ---
-FIXED  'ObjectivePanel' now follows the head up/down as well as left/right.
 FIXED  'InstructionPanel' now follows the head up/down as well as left/right.
+FIXED  'ObjectivePanel' now follows the head up/down as well as left/right.
+INFO   Canvas '[Level1]/Systems/CompletionScreen/CompletionCanvas' scale 1 (VR rule: 0.001, i.e. 1 unit = 1 mm). Text size below is judged at this scale.
 INFO   Canvas '[Level1]/Systems/InstructionPanel' scale 0.01 (VR rule: 0.001, i.e. 1 unit = 1 mm). Text size below is judged at this scale.
 INFO   Canvas '[Level1]/Systems/CompletionScreen' scale 1 (VR rule: 0.001, i.e. 1 unit = 1 mm). Text size below is judged at this scale.
 INFO   Canvas 'Teleport Area Setup/Teleport Anchor/Canvas' scale 0.01 (VR rule: 0.001, i.e. 1 unit = 1 mm). Text size below is judged at this scale.
-INFO   Canvas '[Level1]/Systems/CompletionScreen/CompletionCanvas' scale 1 (VR rule: 0.001, i.e. 1 unit = 1 mm). Text size below is judged at this scale.
 
 --- 6. FEET ---
 FIXED  VRFeet added: shoes and lower legs under the player, stepping when moving, riding the elevator correctly.
@@ -72,7 +76,6 @@ FIXED  Tagged the roof's existing beam + plank ('Beam_Narrow_IBeam', 'Ledge_Fina
 
 --- 9. AUDIT (other problems found) ---
 OK     No missing / pink materials.
-WARN   'XR Device Simulator' is in the scene. It is for the editor only - disable it before building for Quest (or use Project Settings > XR Interaction Toolkit > 'Use XR Device Simulator in scenes' instead).
 INFO   Zone_Stand (window step) is on the floor-50 terrace at (-33.6, 200.0, 0.0). The window opening (5.6 m wide) is now walkable; walk through it onto the terrace.
 FIXED  ComfortReturn (hold both grips) used to teleport to the ROOFTOP rest area from any floor (it ignored height). It now picks a safe spot on the current floor.
 CHECK  Build for Quest: Player Settings > Android > Texture compression ASTC, Graphics API Vulkan, target 72 Hz;

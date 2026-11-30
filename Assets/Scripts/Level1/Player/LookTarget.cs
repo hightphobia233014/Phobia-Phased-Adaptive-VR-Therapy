@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -6,18 +7,23 @@ namespace FearExposure.Level1
 {
     /// <summary>
     /// Something the player must LOOK at for a moment ("identify the building", "find the red object").
-    /// Counts time while the head points within Cone Angle of the target, then fires Completed.
+    /// Counts time while the head points within Cone Angle of the target (or vertical beam segment), then fires Completed.
     /// A step arms the target when it wants it to count. Optional Gate Zone: only counts
     /// while the player stands inside that zone.
     /// </summary>
     public class LookTarget : MonoBehaviour
     {
+        private static readonly List<LookTarget> s_ActiveTargets = new List<LookTarget>(16);
+        public static IReadOnlyList<LookTarget> ActiveTargets => s_ActiveTargets;
+
         [Tooltip("Point to look at. Empty = this object.")]
         [SerializeField] private Transform aimPoint;
         [SerializeField] private float dwellSeconds = 1.5f;
         [Tooltip("How far (degrees) the head direction may be from the target. Bigger = easier.")]
-        [SerializeField] private float coneAngle = 6f;
+        [SerializeField] private float coneAngle = 10f;
         [SerializeField] private float maxDistance = 1000f;
+        [Tooltip("Vertical span (m) above Aim Point for tall beam targets so looking anywhere along the beam registers.")]
+        [SerializeField] private float verticalSpan = 0f;
         [Tooltip("Optional: the target only counts while the player stands in this zone.")]
         [SerializeField] private ZoneVolume gateZone;
         [Tooltip("Off = progress drains slowly when looking away (forgiving). On = progress resets.")]
@@ -35,22 +41,51 @@ namespace FearExposure.Level1
         public float DwellSeconds => dwellSeconds;
         public float ConeAngle => coneAngle;
         public float MaxDistance => maxDistance;
+        public float VerticalSpan => verticalSpan;
         public ZoneVolume GateZone => gateZone;
         public float CurrentSeconds => _seconds;
         public float CurrentAngle { get; private set; }
+        public Vector3 ClosestAimPoint { get; private set; }
         public bool IsCurrentlyGazed { get; private set; }
         public bool IsInGateZone => gateZone == null || gateZone.PlayerInside;
 
         private float _seconds;
 
+        public void SetVerticalSpan(float span)
+        {
+            verticalSpan = Mathf.Max(0f, span);
+        }
+
+        public void SetGateZone(ZoneVolume zone)
+        {
+            gateZone = zone;
+        }
+
+        private void RegisterActive(bool active)
+        {
+            if (active)
+            {
+                if (!s_ActiveTargets.Contains(this)) s_ActiveTargets.Add(this);
+            }
+            else
+            {
+                s_ActiveTargets.Remove(this);
+            }
+        }
+
         public void Arm()
         {
-            if (!IsCompleted) IsArmed = true;
+            if (!IsCompleted)
+            {
+                IsArmed = true;
+                RegisterActive(true);
+            }
         }
 
         public void Disarm()
         {
             IsArmed = false;
+            RegisterActive(false);
             SetGazed(false);
         }
 
@@ -60,12 +95,14 @@ namespace FearExposure.Level1
             IsCompleted = false;
             Progress = 0f;
             _seconds = 0f;
+            RegisterActive(false);
             SetGazed(false);
         }
 
         private void OnDisable()
         {
             IsArmed = false;
+            RegisterActive(false);
             SetGazed(false);
         }
 
@@ -94,7 +131,9 @@ namespace FearExposure.Level1
 
             Transform head = rig.Head;
             Transform aim = aimPoint != null ? aimPoint : transform;
-            Vector3 to = aim.position - head.position;
+            Vector3 basePos = aim.position;
+            ClosestAimPoint = ComputeClosestPoint(head.position, head.forward, basePos);
+            Vector3 to = ClosestAimPoint - head.position;
             CurrentAngle = Vector3.Angle(head.forward, to);
 
             bool gazed = IsLookedAt(rig);
@@ -115,10 +154,29 @@ namespace FearExposure.Level1
             {
                 IsCompleted = true;
                 IsArmed = false;
+                RegisterActive(false);
                 SetGazed(false);
                 Completed?.Invoke(this);
                 onCompleted?.Invoke();
             }
+        }
+
+        private Vector3 ComputeClosestPoint(Vector3 eyePos, Vector3 gazeDir, Vector3 basePos)
+        {
+            if (verticalSpan <= 0.05f) return basePos;
+
+            float horizLenSq = gazeDir.x * gazeDir.x + gazeDir.z * gazeDir.z;
+            if (horizLenSq < 1e-4f)
+            {
+                float uVert = gazeDir.y >= 0f ? verticalSpan : 0f;
+                return basePos + Vector3.up * uVert;
+            }
+
+            float dotHoriz = gazeDir.x * (basePos.x - eyePos.x) + gazeDir.z * (basePos.z - eyePos.z);
+            float tRay = Mathf.Max(0.1f, dotHoriz / horizLenSq);
+            float idealY = eyePos.y + gazeDir.y * tRay;
+            float u = Mathf.Clamp(idealY - basePos.y, 0f, verticalSpan);
+            return basePos + Vector3.up * u;
         }
 
         public bool IsLookedAt(PlayerRig rig)
@@ -126,7 +184,8 @@ namespace FearExposure.Level1
             if (gateZone != null && !gateZone.PlayerInside) return false;
             Transform head = rig.Head;
             Transform aim = aimPoint != null ? aimPoint : transform;
-            Vector3 to = aim.position - head.position;
+            ClosestAimPoint = ComputeClosestPoint(head.position, head.forward, aim.position);
+            Vector3 to = ClosestAimPoint - head.position;
             float dist = to.magnitude;
             if (dist < 0.01f || dist > maxDistance) return false;
             return Vector3.Angle(head.forward, to) <= coneAngle;
@@ -137,6 +196,12 @@ namespace FearExposure.Level1
             Transform aim = aimPoint != null ? aimPoint : transform;
             Gizmos.color = IsCompleted ? Color.green : new Color(1f, 0.85f, 0.1f, 1f);
             Gizmos.DrawWireSphere(aim.position, 0.6f);
+            if (verticalSpan > 0.1f)
+            {
+                Vector3 top = aim.position + Vector3.up * verticalSpan;
+                Gizmos.DrawLine(aim.position, top);
+                Gizmos.DrawWireSphere(top, 0.6f);
+            }
         }
     }
 }

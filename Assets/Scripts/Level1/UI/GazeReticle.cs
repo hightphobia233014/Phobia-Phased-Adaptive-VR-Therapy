@@ -18,11 +18,12 @@ namespace FearExposure.Level1
         public static GazeReticle Instance { get; private set; }
 
         [Header("Settings")]
-        [SerializeField] private float reticleDistance = 1.8f;
-        [SerializeField] private bool showOnGuiDebug = true;
+        [SerializeField] private float reticleDistance = 1.6f;
+        [SerializeField] private bool showOnGuiDebug = false;
         [SerializeField] private Color idleColor = new Color(1f, 1f, 1f, 0.35f);
-        [SerializeField] private Color activeGazeColor = new Color(0.2f, 1f, 0.5f, 0.95f);
-        [SerializeField] private Color completedColor = new Color(0.1f, 1f, 0.3f, 1f);
+        [SerializeField] private Color warmupColor = new Color(1f, 0.8f, 0.25f, 0.78f);
+        [SerializeField] private Color activeGazeColor = new Color(0.2f, 1f, 0.55f, 0.96f);
+        [SerializeField] private Color completedColor = new Color(0.15f, 1f, 0.35f, 1f);
 
         private Canvas _canvas;
         private RectTransform _canvasRt;
@@ -30,6 +31,12 @@ namespace FearExposure.Level1
         private Image _progressRing;
         private TMP_Text _timerText;
         private LookTarget _activeTarget;
+        private Sprite _dotSprite;
+        private Sprite _ringSprite;
+        private Material _overlayMat;
+        private Texture2D _dotTex;
+        private Texture2D _ringTex;
+        private bool _wasGazingLastFrame;
 
         private void Awake()
         {
@@ -40,28 +47,48 @@ namespace FearExposure.Level1
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if (_overlayMat != null) Destroy(_overlayMat);
+            if (_dotSprite != null) Destroy(_dotSprite);
+            if (_ringSprite != null) Destroy(_ringSprite);
+            if (_dotTex != null) Destroy(_dotTex);
+            if (_ringTex != null) Destroy(_ringTex);
         }
 
         private void BuildUI()
         {
             if (_canvas != null) return;
 
-            // Create local WorldSpace canvas in front of camera
+            _dotTex = CreateCircleTexture(64, 0f, 0.92f);
+            _ringTex = CreateCircleTexture(128, 0.70f, 0.94f);
+            _dotSprite = Sprite.Create(_dotTex, new Rect(0, 0, _dotTex.width, _dotTex.height), new Vector2(0.5f, 0.5f), 100f);
+            _ringSprite = Sprite.Create(_ringTex, new Rect(0, 0, _ringTex.width, _ringTex.height), new Vector2(0.5f, 0.5f), 100f);
+
+            Material baseMat = Graphic.defaultGraphicMaterial;
+            if (baseMat != null && baseMat.HasProperty("unity_GUIZTestMode"))
+            {
+                _overlayMat = new Material(baseMat);
+                _overlayMat.SetInt("unity_GUIZTestMode", (int)UnityEngine.Rendering.CompareFunction.Always);
+            }
+
+            // Create local WorldSpace canvas in front of camera (VR-friendly 0.0012 scale)
             GameObject canvasGo = new GameObject("GazeReticle_Canvas");
             canvasGo.transform.SetParent(transform, false);
             canvasGo.transform.localPosition = new Vector3(0, 0, reticleDistance);
             canvasGo.transform.localRotation = Quaternion.identity;
-            canvasGo.transform.localScale = Vector3.one * 0.0015f;
+            canvasGo.transform.localScale = Vector3.one * 0.0012f;
 
             _canvas = canvasGo.AddComponent<Canvas>();
             _canvas.renderMode = RenderMode.WorldSpace;
+            _canvas.sortingOrder = 1000;
             _canvasRt = canvasGo.GetComponent<RectTransform>();
-            _canvasRt.sizeDelta = new Vector2(200, 200);
+            _canvasRt.sizeDelta = new Vector2(220, 220);
 
             // 1. Center Dot
             GameObject dotGo = new GameObject("CenterDot");
             dotGo.transform.SetParent(canvasGo.transform, false);
             _centerDot = dotGo.AddComponent<Image>();
+            _centerDot.sprite = _dotSprite;
+            if (_overlayMat != null) _centerDot.material = _overlayMat;
             _centerDot.color = idleColor;
             _centerDot.raycastTarget = false;
             RectTransform dotRt = dotGo.GetComponent<RectTransform>();
@@ -71,14 +98,17 @@ namespace FearExposure.Level1
             GameObject ringGo = new GameObject("ProgressRing");
             ringGo.transform.SetParent(canvasGo.transform, false);
             _progressRing = ringGo.AddComponent<Image>();
+            _progressRing.sprite = _ringSprite;
+            if (_overlayMat != null) _progressRing.material = _overlayMat;
             _progressRing.color = activeGazeColor;
             _progressRing.type = Image.Type.Filled;
             _progressRing.fillMethod = Image.FillMethod.Radial360;
             _progressRing.fillOrigin = (int)Image.Origin360.Top;
+            _progressRing.fillClockwise = true;
             _progressRing.fillAmount = 0f;
             _progressRing.raycastTarget = false;
             RectTransform ringRt = ringGo.GetComponent<RectTransform>();
-            ringRt.sizeDelta = new Vector2(36, 36);
+            ringRt.sizeDelta = new Vector2(44, 44);
 
             // 3. Timer Text (e.g. "0.8s / 1.5s")
             GameObject textGo = new GameObject("TimerText");
@@ -96,7 +126,6 @@ namespace FearExposure.Level1
 
         private void LateUpdate()
         {
-            // Find currently armed LookTarget in scene
             FindCurrentLookTarget();
 
             if (_activeTarget != null && _activeTarget.IsArmed && !_activeTarget.IsCompleted)
@@ -106,35 +135,44 @@ namespace FearExposure.Level1
                 float currentSec = _activeTarget.CurrentSeconds;
                 float dwellSec = _activeTarget.DwellSeconds;
 
-                // Animate progress ring
+                if (gazing && !_wasGazingLastFrame && PlayerRig.Instance != null)
+                    PlayerRig.Instance.Pulse(0.12f, 0.04f);
+                _wasGazingLastFrame = gazing;
+
                 _progressRing.fillAmount = progress;
 
                 if (gazing)
                 {
+                    float pulse = 1f + Mathf.Sin(Time.time * 8f) * 0.08f;
                     _centerDot.color = activeGazeColor;
-                    _centerDot.rectTransform.sizeDelta = new Vector2(14, 14);
+                    _centerDot.rectTransform.sizeDelta = new Vector2(14f * pulse, 14f * pulse);
                     _progressRing.color = activeGazeColor;
+                    _progressRing.rectTransform.sizeDelta = new Vector2(46f, 46f);
                     _timerText.text = $"{currentSec:F1}s / {dwellSec:F1}s";
                     _timerText.color = activeGazeColor;
                 }
                 else if (progress > 0.01f)
                 {
-                    _centerDot.color = new Color(1f, 0.8f, 0.2f, 0.7f);
-                    _progressRing.color = new Color(1f, 0.8f, 0.2f, 0.5f);
+                    _centerDot.color = warmupColor;
+                    _centerDot.rectTransform.sizeDelta = new Vector2(11f, 11f);
+                    _progressRing.color = warmupColor;
+                    _progressRing.rectTransform.sizeDelta = new Vector2(44f, 44f);
                     _timerText.text = $"{currentSec:F1}s / {dwellSec:F1}s";
-                    _timerText.color = new Color(1f, 0.8f, 0.2f, 0.8f);
+                    _timerText.color = warmupColor;
                 }
                 else
                 {
                     _centerDot.color = idleColor;
-                    _centerDot.rectTransform.sizeDelta = new Vector2(8, 8);
+                    _centerDot.rectTransform.sizeDelta = new Vector2(8f, 8f);
                     _progressRing.fillAmount = 0f;
                     _timerText.text = "";
                 }
             }
             else if (_activeTarget != null && _activeTarget.IsCompleted)
             {
+                _wasGazingLastFrame = false;
                 _centerDot.color = completedColor;
+                _centerDot.rectTransform.sizeDelta = new Vector2(12f, 12f);
                 _progressRing.fillAmount = 1f;
                 _progressRing.color = completedColor;
                 _timerText.text = "Target Identified!";
@@ -142,8 +180,9 @@ namespace FearExposure.Level1
             }
             else
             {
+                _wasGazingLastFrame = false;
                 _centerDot.color = idleColor;
-                _centerDot.rectTransform.sizeDelta = new Vector2(8, 8);
+                _centerDot.rectTransform.sizeDelta = new Vector2(8f, 8f);
                 _progressRing.fillAmount = 0f;
                 _timerText.text = "";
             }
@@ -151,19 +190,67 @@ namespace FearExposure.Level1
 
         private void FindCurrentLookTarget()
         {
-            // If current target is still armed and valid, keep it
-            if (_activeTarget != null && _activeTarget.IsArmed && !_activeTarget.IsCompleted) return;
+            IReadOnlyList<LookTarget> active = LookTarget.ActiveTargets;
+            LookTarget best = null;
+            float bestAngle = float.MaxValue;
 
-            // Otherwise scan for any armed LookTarget
-            var all = Object.FindObjectsByType<LookTarget>();
-            foreach (var lt in all)
+            for (int i = 0; i < active.Count; i++)
             {
-                if (lt.gameObject.activeInHierarchy && lt.IsArmed && !lt.IsCompleted)
+                LookTarget lt = active[i];
+                if (lt == null || !lt.gameObject.activeInHierarchy || !lt.IsArmed || lt.IsCompleted) continue;
+
+                // Prioritize actively gazed targets, otherwise pick the nearest-to-gaze active target in zone.
+                if (lt.IsCurrentlyGazed)
                 {
                     _activeTarget = lt;
                     return;
                 }
+
+                float weight = lt.IsInGateZone ? lt.CurrentAngle : lt.CurrentAngle + 360f;
+                if (weight < bestAngle)
+                {
+                    bestAngle = weight;
+                    best = lt;
+                }
             }
+
+            if (best != null)
+            {
+                _activeTarget = best;
+            }
+            else if (_activeTarget != null && (!_activeTarget.IsArmed && !_activeTarget.IsCompleted))
+            {
+                _activeTarget = null;
+            }
+        }
+
+        private static Texture2D CreateCircleTexture(int size, float innerRadiusNorm, float outerRadiusNorm)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            float half = (size - 1) * 0.5f;
+            float aa = 2.0f / size;
+
+            Color32[] pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float dy = (y - half) / half;
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x - half) / half;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float outerAlpha = 1f - Mathf.SmoothStep(outerRadiusNorm - aa, outerRadiusNorm + aa, r);
+                    float innerAlpha = innerRadiusNorm <= 0.001f
+                        ? 1f
+                        : Mathf.SmoothStep(innerRadiusNorm - aa, innerRadiusNorm + aa, r);
+                    byte a = (byte)Mathf.Clamp(Mathf.RoundToInt(outerAlpha * innerAlpha * 255f), 0, 255);
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            return tex;
         }
 
         private void OnGUI()

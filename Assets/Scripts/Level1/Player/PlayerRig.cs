@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
@@ -40,9 +41,28 @@ namespace FearExposure.Level1
         [Tooltip("ON = while movement is locked (elevator, menus) the player can still snap/smooth turn and look around.")]
         [SerializeField] private bool keepTurningWhenLocked = true;
 
+        [Header("Standing Height (Balcony & Exposure Visibility)")]
+        [Tooltip("Target standing eye height above the floor (m). Prefab defaults to ~1.36 m which makes the 1.15 m railing block the view; 1.72 m gives clear visibility.")]
+        [SerializeField] private float targetEyeHeight = 1.72f;
+        [Tooltip("Minimum CharacterController capsule height (m), applied even on existing prefab controllers.")]
+        [SerializeField] private float minCharacterHeight = 1.78f;
+        [Tooltip("Ensures Floor tracking / seated / XR Simulator viewpoints start at a comfortable standing eye height.")]
+        [SerializeField] private bool enforceMinimumEyeHeight = true;
+        [SerializeField] private float minStandingEyeHeight = 1.65f;
+
         private static readonly List<InputDevice> s_Devices = new List<InputDevice>(4);
         private readonly List<Behaviour> _pausedProviders = new List<Behaviour>();
+        private readonly List<Behaviour> _pausedTeleportBehaviours = new List<Behaviour>();
         private Transform _originalParent;
+        private XROrigin _xrOrigin;
+        private Transform _cameraOffsetTransform;
+        private float _floorHeightBoost;
+        private bool _floorHeightCalibrated;
+        private float _heightCalibElapsed;
+
+        public float TargetEyeHeight => targetEyeHeight;
+        public float CurrentEyeHeight => headCamera != null && rigRoot != null ? headCamera.transform.position.y - rigRoot.position.y : targetEyeHeight;
+        public bool SuppressHeightCalibration { get; set; }
 
         public Transform RigRoot { get { return rigRoot; } }
         public Transform Head { get { return headCamera != null ? headCamera.transform : null; } }
@@ -106,17 +126,94 @@ namespace FearExposure.Level1
                 if (rc != null) rightHand = rc;
             }
             _originalParent = rigRoot.parent;
+            _xrOrigin = rigRoot.GetComponent<XROrigin>();
+            if (_xrOrigin != null && _xrOrigin.CameraFloorOffsetObject != null)
+                _cameraOffsetTransform = _xrOrigin.CameraFloorOffsetObject.transform;
+            else
+                _cameraOffsetTransform = rigRoot.Find("Camera Offset");
 
-            if (headCamera != null && headCamera.GetComponent<GazeReticle>() == null)
+            if (headCamera != null)
             {
-                headCamera.gameObject.AddComponent<GazeReticle>();
+                if (headCamera.farClipPlane < 2500f) headCamera.farClipPlane = 2500f;
+                if (headCamera.GetComponent<GazeReticle>() == null)
+                    headCamera.gameObject.AddComponent<GazeReticle>();
             }
         }
 
         private void Start()
         {
+            ApplyStandingHeightConfig();
             EnsureCollisions();
             CheckHeadTracking();
+        }
+
+        private void LateUpdate()
+        {
+            if (!enforceMinimumEyeHeight || IsAttached || SuppressHeightCalibration) return;
+            if (headCamera == null || _cameraOffsetTransform == null || rigRoot == null) return;
+
+            // Keep Floor tracking / seated / XR Simulator viewpoints tall enough to see cleanly over 1.15m railings.
+            // Wait until valid head pose appears or recalibrate during the first ~2.5s, then freeze boost so physical crouching still works.
+            if (!_floorHeightCalibrated)
+            {
+                _heightCalibElapsed += Time.unscaledDeltaTime;
+                float camLocalY = headCamera.transform.localPosition.y;
+                float currentOffsetY = _cameraOffsetTransform.localPosition.y;
+
+                if (camLocalY <= 0.05f)
+                {
+                    // Device / Simulator mode without floor head Y: ensure Camera Offset sits at targetEyeHeight.
+                    if (currentOffsetY < targetEyeHeight - 0.02f)
+                    {
+                        Vector3 lp = _cameraOffsetTransform.localPosition;
+                        lp.y = targetEyeHeight;
+                        _cameraOffsetTransform.localPosition = lp;
+                        if (_xrOrigin != null) _xrOrigin.CameraYOffset = targetEyeHeight;
+                    }
+                    if (_heightCalibElapsed >= 1.0f) _floorHeightCalibrated = true;
+                }
+                else
+                {
+                    float eyeHeight = headCamera.transform.position.y - rigRoot.position.y;
+                    if (eyeHeight < minStandingEyeHeight)
+                    {
+                        float neededBoost = Mathf.Clamp(targetEyeHeight - camLocalY, 0f, 0.85f);
+                        _floorHeightBoost = Mathf.Max(_floorHeightBoost, neededBoost);
+                        Vector3 lp = _cameraOffsetTransform.localPosition;
+                        if (lp.y < _floorHeightBoost - 0.01f)
+                        {
+                            lp.y = _floorHeightBoost;
+                            _cameraOffsetTransform.localPosition = lp;
+                        }
+                    }
+                    if (_heightCalibElapsed >= 2.5f) _floorHeightCalibrated = true;
+                }
+            }
+        }
+
+        /// <summary>Recalibrates standing eye height (e.g., if the player changes posture or re-centers headset).</summary>
+        public void RecalibrateStandingHeight()
+        {
+            _floorHeightCalibrated = false;
+            _heightCalibElapsed = 0f;
+            _floorHeightBoost = 0f;
+            ApplyStandingHeightConfig();
+        }
+
+        private void ApplyStandingHeightConfig()
+        {
+            if (_xrOrigin != null && _xrOrigin.CameraYOffset < targetEyeHeight)
+                _xrOrigin.CameraYOffset = targetEyeHeight;
+
+            if (_cameraOffsetTransform != null)
+            {
+                Vector3 lp = _cameraOffsetTransform.localPosition;
+                if (lp.y > 0.01f && lp.y < targetEyeHeight)
+                {
+                    lp.y = targetEyeHeight;
+                    _cameraOffsetTransform.localPosition = lp;
+                }
+            }
         }
 
         private void OnDestroy()
@@ -136,14 +233,20 @@ namespace FearExposure.Level1
             if (characterController == null)
             {
                 characterController = rigRoot.gameObject.AddComponent<CharacterController>();
-                characterController.height = 1.6f;
-                characterController.center = new Vector3(0f, 0.8f, 0f);
-                characterController.stepOffset = 0.3f;
+                characterController.height = minCharacterHeight;
+                characterController.center = new Vector3(0f, minCharacterHeight * 0.5f, 0f);
+                characterController.stepOffset = 0.35f;
                 characterController.skinWidth = 0.04f;
                 characterController.slopeLimit = 45f;
             }
+            else if (characterController.height < minCharacterHeight)
+            {
+                characterController.height = minCharacterHeight;
+                characterController.center = new Vector3(0f, minCharacterHeight * 0.5f, 0f);
+            }
             if (characterController.radius < minCapsuleRadius) characterController.radius = minCapsuleRadius;
-            if (characterController.stepOffset > characterController.height * 0.5f) characterController.stepOffset = 0.3f;
+            if (characterController.stepOffset < 0.25f) characterController.stepOffset = 0.35f;
+            if (characterController.stepOffset > characterController.height * 0.5f) characterController.stepOffset = 0.35f;
 
             XRBodyTransformer[] bodies = rigRoot.GetComponentsInChildren<XRBodyTransformer>(true);
             for (int i = 0; i < bodies.Length; i++)
@@ -214,6 +317,57 @@ namespace FearExposure.Level1
                 for (int i = 0; i < _pausedProviders.Count; i++)
                     if (_pausedProviders[i] != null) _pausedProviders[i].enabled = true;
                 _pausedProviders.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Enables or disables only teleportation (providers + controller teleport rays) while keeping
+        /// smooth locomotion, room-scale walking, and turning active (e.g. Task 1 planks/beam, Task 2 bridge).
+        /// </summary>
+        public void SetTeleportEnabled(bool on)
+        {
+            if (rigRoot == null) return;
+
+            if (!on)
+            {
+                if (_pausedTeleportBehaviours.Count > 0) return;
+
+                LocomotionProvider[] providers = rigRoot.GetComponentsInChildren<LocomotionProvider>(true);
+                for (int i = 0; i < providers.Length; i++)
+                {
+                    LocomotionProvider p = providers[i];
+                    if (p != null && p.enabled && p.GetType().Name.IndexOf("Teleport", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        p.enabled = false;
+                        _pausedTeleportBehaviours.Add(p);
+                    }
+                }
+
+                // Also disable Teleport Interactors so the teleport arc ray does not appear over no-teleport planks/bridges.
+                MonoBehaviour[] allBehaviours = rigRoot.GetComponentsInChildren<MonoBehaviour>(true);
+                for (int i = 0; i < allBehaviours.Length; i++)
+                {
+                    MonoBehaviour mb = allBehaviours[i];
+                    if (mb == null || !mb.enabled) continue;
+                    string goName = mb.gameObject.name;
+                    string typeName = mb.GetType().Name;
+                    if (goName.IndexOf("Teleport", System.StringComparison.OrdinalIgnoreCase) >= 0 &&
+                        (typeName.IndexOf("Ray", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         typeName.IndexOf("Interactor", System.StringComparison.OrdinalIgnoreCase) >= 0))
+                    {
+                        mb.enabled = false;
+                        _pausedTeleportBehaviours.Add(mb);
+                    }
+                }
+            }
+            else
+            {
+                for (int i = 0; i < _pausedTeleportBehaviours.Count; i++)
+                {
+                    if (_pausedTeleportBehaviours[i] != null)
+                        _pausedTeleportBehaviours[i].enabled = true;
+                }
+                _pausedTeleportBehaviours.Clear();
             }
         }
 

@@ -72,6 +72,7 @@ namespace FearExposure.Level1
         private bool _onPlank;
         private int _awarded;
         private float _awardAccum;
+        private bool _safeRoomMuted;
         private readonly RaycastHit[] _hits = new RaycastHit[8];
         private static readonly Vector3[] Dirs =
         {
@@ -240,8 +241,24 @@ namespace FearExposure.Level1
             if (peak && gustHaptics && Openness > 0.4f) rig.Pulse(0.12f * _gustPeak, 0.35f);
         }
 
+        /// <summary>Temporarily mutes ambient wind/city loops while the player is inside the Calm Safe Room.</summary>
+        public void SetSafeRoomMuted(bool muted)
+        {
+            _safeRoomMuted = muted;
+        }
+
         private void Mix()
         {
+            if (_safeRoomMuted)
+            {
+                Fade(_windLow, 0f);
+                Fade(_windHigh, 0f);
+                Fade(_windExtra, 0f);
+                Fade(_city, 0f);
+                Fade(_room, 0.04f);
+                return;
+            }
+
             float heightK = Mathf.Clamp01(HeightAboveGround / 300f);
             float exposure = Openness * (0.35f + 0.65f * heightK);
             float edgeBoost = NearEdge ? 0.15f : 0f;

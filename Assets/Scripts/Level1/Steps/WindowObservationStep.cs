@@ -43,18 +43,47 @@ namespace FearExposure.Level1
             _spotted = false;
             _hinted = false;
 
+            // Ensure stand zone extends close to the balcony glass/railing so leaning forward never exits the gate zone.
+            if (standZone != null)
+            {
+                BoxCollider box = standZone.GetComponent<BoxCollider>();
+                if (box != null && box.size.x < 6f)
+                {
+                    box.size = new Vector3(Mathf.Max(box.size.x, 7.2f), Mathf.Max(box.size.y, 4f), Mathf.Max(box.size.z, 12f));
+                    if (box.center.y < 1.5f) box.center = new Vector3(box.center.x, 1.8f, box.center.z);
+                }
+            }
+
             // Automatically sync floor ring marker position with stand zone
             if (windowMarker != null && standZone != null)
             {
                 windowMarker.transform.position = standZone.transform.position;
             }
 
-            buildingTarget.ResetTarget();
+            if (buildingTarget != null)
+            {
+                if (buildingTarget.VerticalSpan <= 0.1f && buildingBeacon != null)
+                {
+                    float span = 150f;
+                    Renderer[] rends = buildingBeacon.GetComponentsInChildren<Renderer>(true);
+                    if (rends != null && rends.Length > 0)
+                    {
+                        Bounds combined = rends[0].bounds;
+                        for (int i = 1; i < rends.Length; i++) combined.Encapsulate(rends[i].bounds);
+                        if (combined.size.y > 4f) span = combined.size.y;
+                    }
+                    buildingTarget.SetVerticalSpan(span);
+                }
+                if (standZone != null && buildingTarget.GateZone == null)
+                    buildingTarget.SetGateZone(standZone);
+                buildingTarget.ResetTarget();
+                buildingTarget.Completed += OnSpotted;
+            }
+
             windowMarker.Show();
             Say(walkMessage);
 
             standZone.Entered += OnStandZoneEntered;
-            buildingTarget.Completed += OnSpotted;
             if (standZone.PlayerInside) OnStandZoneEntered();
         }
 

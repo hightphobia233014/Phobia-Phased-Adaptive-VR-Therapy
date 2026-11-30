@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -23,14 +24,16 @@ namespace FearExposure.Level1
         [SerializeField] private TMP_Text unlockText;
         [SerializeField] private Button replayButton;
         [SerializeField] private Button continueButton;
-        [Tooltip("Scene to load when Continue is pressed (it must be in the Build Profiles Scene List). Empty = do nothing.")]
-        [SerializeField] private string nextSceneName = "";
+        [Tooltip("Scene to load when Continue is pressed (it must be in the Build Profiles Scene List).")]
+        [SerializeField] private string nextSceneName = "Level-02";
         [SerializeField] private float distance = 2.2f;
+        [SerializeField] private float fadeDuration = 0.55f;
 
         public UnityEvent onContinue;
 
         private readonly StringBuilder _text = new StringBuilder(256);
         private bool _wired;
+        private bool _loading;
 
         private void Awake()
         {
@@ -107,29 +110,51 @@ namespace FearExposure.Level1
 
         private void Replay()
         {
+            if (_loading) return;
             Scene scene = SceneManager.GetActiveScene();
             if (scene.buildIndex < 0)
             {
                 Debug.LogError("[Level1] Replay needs this scene in File > Build Profiles > Scene List. Add it and try again.");
                 return;
             }
-            SceneManager.LoadScene(scene.buildIndex);
+            StartCoroutine(TransitionRoutine(scene.buildIndex, null));
         }
 
         private void Continue()
         {
+            if (_loading) return;
             if (onContinue != null) onContinue.Invoke();
-            if (string.IsNullOrEmpty(nextSceneName))
+
+            string target = string.IsNullOrEmpty(nextSceneName) ? "Level-02" : nextSceneName.Trim();
+            if (!Application.CanStreamedLevelBeLoaded(target))
             {
-                Debug.Log("[Level1] Continue pressed. Set 'Next Scene Name' on CompletionScreen to load Level 2.");
-                return;
+                if (string.Equals(target, "Level02", System.StringComparison.OrdinalIgnoreCase) &&
+                    Application.CanStreamedLevelBeLoaded("Level-02"))
+                {
+                    target = "Level-02";
+                }
+                else
+                {
+                    Debug.LogError("[Level1] Scene '" + target + "' is not in File > Build Profiles > Scene List.");
+                    return;
+                }
             }
-            if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
+            StartCoroutine(TransitionRoutine(-1, target));
+        }
+
+        private IEnumerator TransitionRoutine(int buildIndex, string sceneName)
+        {
+            _loading = true;
+            FadeOverlay fade = Object.FindAnyObjectByType<FadeOverlay>();
+            if (fade != null && fadeDuration > 0.01f)
             {
-                Debug.LogError("[Level1] Scene '" + nextSceneName + "' is not in File > Build Profiles > Scene List.");
-                return;
+                yield return fade.StartFade(1f, fadeDuration);
             }
-            SceneManager.LoadScene(nextSceneName);
+
+            AsyncOperation op = buildIndex >= 0
+                ? SceneManager.LoadSceneAsync(buildIndex)
+                : SceneManager.LoadSceneAsync(sceneName);
+            while (op != null && !op.isDone) yield return null;
         }
 
         public void Validate(ValidationReport report)

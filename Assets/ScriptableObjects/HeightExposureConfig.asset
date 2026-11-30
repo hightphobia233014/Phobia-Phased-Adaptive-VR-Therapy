@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba42590a882ace444b3bc9d08daae99e, type: 3}
+  m_Name: HeightExposureConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FearExposure.Level2.HeightExposureConfig
+  maxWalkSpeed: 3
+  enableComfortVignette: 1
+  locomotionVignetteIntensity: 0.24
+  ziplineVignetteIntensity: 0.36
+  windStrength: 1
+  heartbeatSensitivity: 1
+  roofBaseAltitude: 400
+  plankStep2SwayAmplitude: 0.045
+  plankStep2SwayFrequency: 1.35
+  plankStep2VisualRollDeg: 2.2
+  beamStep3MidBend: 0.08
+  beamStep3WindSway: 0.032
+  beamStep3WindGustStrength: 1
+  plankEdgeFallMargin: 0.28
+  fallCatchDropDistance: 3.2
+  coinsPerPlankCrossing: 3
+  defaultDifficulty: 0
+  easySlatDelay: 4
+  mediumSlatDelay: 2.5
+  hardSlatDelay: 1.5
+  slatShakeDuration: 1
+  slatShakeAmplitude: 0.028
+  slatDeactivateAfterFall: 4.5
+  mediumMissingGaps: 5
+  hardMissingGaps: 12
+  bridgeCoinCount: 5
+  cableStartHeight: 403.9
+  cableDropHeight: 19
+  cableSagFactor: 30
+  cableHorizontalSpan: 374.9
+  riderMassKg: 80
+  wheelFriction: 0.02
+  airDragCoeff: 0.62
+  minPreBrakeSpeed: 4.9
+  hangFootOffsetBelowBar: 1.75
+  launchCountdownSeconds: 1.2
+  brakeStartNormalizedT: 0.945
+  brakeStopNormalizedT: 0.985
+  springBrakeDeceleration: 2.6

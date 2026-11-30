@@ -31,12 +31,51 @@ namespace FearExposure.Level1
         private Vector3 _baseScale;
         private Vector3 _basePos;
         private bool _visible;
+        private bool _ownsMaterial;
 
         public bool IsVisible { get { return _visible; } }
 
         private void Start()
         {
             if (visibleOnStart) Show();
+        }
+
+        /// <summary>Programmatically configures style, color and size, synthesizing an Unlit URP material if none is assigned.</summary>
+        public void Configure(MarkerStyle newStyle, Color newColor, float newSize, float newHeight = 40f, Material overrideMaterial = null)
+        {
+            style = newStyle;
+            color = newColor;
+            size = Mathf.Max(0.1f, newSize);
+            height = Mathf.Max(0.5f, newHeight);
+
+            if (overrideMaterial != null)
+            {
+                if (_ownsMaterial && material != null) Destroy(material);
+                material = overrideMaterial;
+                _ownsMaterial = false;
+            }
+            else if (material == null)
+            {
+                Shader s = Shader.Find("Universal Render Pipeline/Unlit")
+                           ?? Shader.Find("Unlit/Color")
+                           ?? Shader.Find("Standard");
+                if (s != null)
+                {
+                    material = new Material(s);
+                    if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);
+                    if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 0f);
+                    material.renderQueue = 3000;
+                    _ownsMaterial = true;
+                }
+            }
+
+            if (_visual != null)
+            {
+                if (_ownsMaterial && material != null && _instance != null)
+                    MaterialUtil.SetColor(_instance, color);
+                else
+                    SetColor(color);
+            }
         }
 
         public void Show()
@@ -123,6 +162,7 @@ namespace FearExposure.Level1
         private void OnDestroy()
         {
             if (_instance != null) Destroy(_instance);
+            if (_ownsMaterial && material != null) Destroy(material);
         }
 
         public void Validate(ValidationReport report)

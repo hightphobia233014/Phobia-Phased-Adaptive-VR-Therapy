@@ -37,6 +37,7 @@ namespace FearExposure.Level1.Editor
         {
             Begin("Skyline: run all fixes");
             FixPlayerInternal();
+            FixGazeAndTransitionInternal();
             FixBuildingInternal();
             FixElevatorInternal();
             FixFallDeathInternal();
@@ -51,6 +52,9 @@ namespace FearExposure.Level1.Editor
 
         [MenuItem(Menu + "1. Player collisions (no walking through glass)", false, 11)]
         public static void FixPlayer() { Begin("Skyline: player"); FixPlayerInternal(); End(false); }
+
+        [MenuItem(Menu + "1b. Fix Height + Window Gaze + Transition to Level-02", false, 11)]
+        public static void FixGazeAndTransition() { Begin("Skyline: height, gaze & transition"); FixPlayerInternal(); FixGazeAndTransitionInternal(); End(true); }
 
         [MenuItem(Menu + "2. Building colliders + static + standing planes", false, 12)]
         public static void FixBuilding() { Begin("Skyline: building"); FixBuildingInternal(); End(false); }
@@ -108,7 +112,11 @@ namespace FearExposure.Level1.Editor
             Debug.Log("[Skyline] Done. Full report: " + path + (saveScene ? "  (scene saved)" : "  (press Ctrl+S to save the scene)"));
         }
 
-        private static void L(string line) { _log.AppendLine(line); }
+        private static void L(string line)
+        {
+            if (_log == null) _log = new StringBuilder();
+            _log.AppendLine(line);
+        }
 
         // ================================================================== 1. player
 
@@ -145,9 +153,33 @@ namespace FearExposure.Level1.Editor
                 L("FIXED  Added a Character Controller to " + root.name);
             }
             Undo.RecordObject(cc, "CC");
+            if (cc.height < 1.78f)
+            {
+                L("FIXED  Character Controller height " + cc.height + " -> 1.78 m (standing adult visibility over balcony).");
+                cc.height = 1.78f;
+                cc.center = new Vector3(0f, 0.89f, 0f);
+            }
             if (cc.radius < 0.2f) { L("FIXED  Character Controller radius " + cc.radius + " -> 0.2 m (0.1 m squeezed through gaps)."); cc.radius = 0.2f; }
             if (cc.skinWidth > 0.05f) { cc.skinWidth = 0.04f; }
             if (cc.stepOffset > 0.35f) { L("FIXED  Step Offset " + cc.stepOffset + " -> 0.3 (0.5 let the player climb railings/planters)."); cc.stepOffset = 0.3f; }
+
+            var xrOrigin = root.GetComponent<Unity.XR.CoreUtils.XROrigin>();
+            if (xrOrigin != null && xrOrigin.CameraYOffset < 1.72f)
+            {
+                Undo.RecordObject(xrOrigin, "XR Origin CameraYOffset");
+                L("FIXED  XROrigin CameraYOffset " + xrOrigin.CameraYOffset + " -> 1.72 m (clear view over 1.15m glass railing).");
+                xrOrigin.CameraYOffset = 1.72f;
+                if (xrOrigin.CameraFloorOffsetObject != null)
+                {
+                    Undo.RecordObject(xrOrigin.CameraFloorOffsetObject.transform, "CameraOffset Y");
+                    Vector3 lp = xrOrigin.CameraFloorOffsetObject.transform.localPosition;
+                    if (lp.y < 1.72f)
+                    {
+                        lp.y = 1.72f;
+                        xrOrigin.CameraFloorOffsetObject.transform.localPosition = lp;
+                    }
+                }
+            }
 
             Camera cam = root.GetComponentInChildren<Camera>(true);
             if (cam != null)
@@ -158,7 +190,80 @@ namespace FearExposure.Level1.Editor
                 L(tracked ? "OK     Main Camera has a Tracked Pose Driver (head tracking)."
                           : "ERROR  Main Camera has NO enabled Tracked Pose Driver - the view will not follow the headset. Add 'Tracked Pose Driver (Input System)'.");
                 if (cam.nearClipPlane > 0.1f) { Undo.RecordObject(cam, "near"); cam.nearClipPlane = 0.05f; L("FIXED  Camera near clip -> 0.05"); }
-                if (cam.farClipPlane < 1500f) { Undo.RecordObject(cam, "far"); L("FIXED  Camera far clip " + cam.farClipPlane + " -> 1500 m (so the 3D skyline is not cut off)."); cam.farClipPlane = 1500f; }
+                if (cam.farClipPlane < 2500f) { Undo.RecordObject(cam, "far"); L("FIXED  Camera far clip " + cam.farClipPlane + " -> 2500 m (so the full 3D skyline is visible)."); cam.farClipPlane = 2500f; }
+            }
+        }
+
+        private static void FixGazeAndTransitionInternal()
+        {
+            L("\n--- 1b. GAZE MECHANIC & LEVEL-02 TRANSITION ---");
+
+            // 1. Expand Step2_Window Zone_Stand so standing close to F50_TerraceGlass never exits zone
+            GameObject zoneStand = GameObject.Find("Zone_Stand");
+            if (zoneStand != null)
+            {
+                BoxCollider bc = zoneStand.GetComponent<BoxCollider>();
+                if (bc != null)
+                {
+                    Undo.RecordObject(bc, "Expand Zone_Stand");
+                    bc.center = new Vector3(0f, 1.8f, 0f);
+                    bc.size = new Vector3(7.2f, 4.0f, 12.0f);
+                    L("FIXED  Expanded Zone_Stand collider to (7.2, 4.0, 12.0) so walking up to the balcony glass keeps gaze active.");
+                }
+            }
+
+            // 2. Give BuildingTarget full vertical beam height & comfortable cone
+            GameObject bldgTarget = GameObject.Find("BuildingTarget");
+            if (bldgTarget != null)
+            {
+                LookTarget lt = bldgTarget.GetComponent<LookTarget>();
+                if (lt != null)
+                {
+                    SerializedObject so = new SerializedObject(lt);
+                    var spanProp = so.FindProperty("verticalSpan");
+                    if (spanProp != null && spanProp.floatValue < 150f) spanProp.floatValue = 150f;
+                    var coneProp = so.FindProperty("coneAngle");
+                    if (coneProp != null && coneProp.floatValue < 14f) coneProp.floatValue = 14f;
+                    so.ApplyModifiedProperties();
+                    L("FIXED  BuildingTarget verticalSpan -> 150 m (matches BuildingBeacon yellow beam height).");
+                }
+            }
+
+            // 3. Point CompletionScreen Continue button to Level-02 and register scenes in EditorBuildSettings
+            CompletionScreen cs = Object.FindAnyObjectByType<CompletionScreen>(FindObjectsInactive.Include);
+            if (cs != null)
+            {
+                SerializedObject so = new SerializedObject(cs);
+                SerializedProperty ns = so.FindProperty("nextSceneName");
+                if (ns != null && ns.stringValue != "Level-02")
+                {
+                    ns.stringValue = "Level-02";
+                    so.ApplyModifiedProperties();
+                    L("FIXED  CompletionScreen nextSceneName -> 'Level-02'.");
+                }
+            }
+
+            EnsureSceneList();
+        }
+
+        public static void EnsureSceneList()
+        {
+            string[] desired =
+            {
+                "Assets/Scenes/1 Start Scene.unity",
+                "Assets/Scenes/Level-01.unity",
+                "Assets/Scenes/Level-02.unity"
+            };
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>();
+            foreach (string p in desired)
+            {
+                if (System.IO.File.Exists(p))
+                    list.Add(new EditorBuildSettingsScene(p, true));
+            }
+            if (list.Count > 0)
+            {
+                EditorBuildSettings.scenes = list.ToArray();
+                L("OK     EditorBuildSettings updated with Start Scene, Level-01, and Level-02.");
             }
         }
 
@@ -964,7 +1069,12 @@ namespace FearExposure.Level1.Editor
             {
                 SerializedProperty e = perPlatform.GetArrayElementAtIndex(i);
                 SerializedProperty key = e.FindPropertyRelative("first"), val = e.FindPropertyRelative("second");
-                if (key != null && val != null && key.stringValue == "Android") targets.Add(val.intValue);
+                if (key != null && val != null && key.propertyType == SerializedPropertyType.String &&
+                    key.stringValue == "Android" &&
+                    (val.propertyType == SerializedPropertyType.Integer || val.propertyType == SerializedPropertyType.Enum))
+                {
+                    targets.Add(val.intValue);
+                }
             }
             foreach (int li in targets)
             {
@@ -1301,21 +1411,37 @@ namespace FearExposure.Level1.Editor
         private static void SetBool(SerializedObject so, string prop, bool v)
         {
             SerializedProperty p = so.FindProperty(prop);
-            if (p != null) p.boolValue = v;
+            if (p == null) return;
+            if (p.propertyType == SerializedPropertyType.Boolean) p.boolValue = v;
+            else if (p.propertyType == SerializedPropertyType.Integer) p.intValue = v ? 1 : 0;
         }
 
         private static void SetInt(SerializedProperty lv, string prop, int v, string what, string level)
         {
             SerializedProperty p = lv.FindPropertyRelative(prop);
-            if (p == null || p.intValue == v) return;
-            L("FIXED  Quality '" + level + "': " + what + "  " + p.intValue + " -> " + v);
-            p.intValue = v;
+            if (p == null) return;
+
+            if (p.propertyType == SerializedPropertyType.Boolean)
+            {
+                bool targetBool = v != 0;
+                if (p.boolValue == targetBool) return;
+                L("FIXED  Quality '" + level + "': " + what + "  " + p.boolValue + " -> " + targetBool);
+                p.boolValue = targetBool;
+                return;
+            }
+
+            if (p.propertyType == SerializedPropertyType.Integer || p.propertyType == SerializedPropertyType.Enum)
+            {
+                if (p.intValue == v) return;
+                L("FIXED  Quality '" + level + "': " + what + "  " + p.intValue + " -> " + v);
+                p.intValue = v;
+            }
         }
 
         private static void SetFloat(SerializedProperty lv, string prop, float v, string what, string level)
         {
             SerializedProperty p = lv.FindPropertyRelative(prop);
-            if (p == null || Mathf.Approximately(p.floatValue, v)) return;
+            if (p == null || p.propertyType != SerializedPropertyType.Float || Mathf.Approximately(p.floatValue, v)) return;
             L("FIXED  Quality '" + level + "': " + what + "  " + p.floatValue + " -> " + v);
             p.floatValue = v;
         }
@@ -1323,15 +1449,29 @@ namespace FearExposure.Level1.Editor
         private static void SetIntSO(SerializedObject so, string prop, int v, string what, string asset)
         {
             SerializedProperty p = so.FindProperty(prop);
-            if (p == null || p.intValue == v) return;
-            L("FIXED  URP '" + asset + "': " + what + "  " + p.intValue + " -> " + v);
-            p.intValue = v;
+            if (p == null) return;
+
+            if (p.propertyType == SerializedPropertyType.Boolean)
+            {
+                bool targetBool = v != 0;
+                if (p.boolValue == targetBool) return;
+                L("FIXED  URP '" + asset + "': " + what + "  " + p.boolValue + " -> " + targetBool);
+                p.boolValue = targetBool;
+                return;
+            }
+
+            if (p.propertyType == SerializedPropertyType.Integer || p.propertyType == SerializedPropertyType.Enum)
+            {
+                if (p.intValue == v) return;
+                L("FIXED  URP '" + asset + "': " + what + "  " + p.intValue + " -> " + v);
+                p.intValue = v;
+            }
         }
 
         private static void SetFloatSO(SerializedObject so, string prop, float v, string what, string asset)
         {
             SerializedProperty p = so.FindProperty(prop);
-            if (p == null || Mathf.Approximately(p.floatValue, v)) return;
+            if (p == null || p.propertyType != SerializedPropertyType.Float || Mathf.Approximately(p.floatValue, v)) return;
             L("FIXED  URP '" + asset + "': " + what + "  " + p.floatValue + " -> " + v);
             p.floatValue = v;
         }
@@ -1339,9 +1479,23 @@ namespace FearExposure.Level1.Editor
         private static void SetBoolSO(SerializedObject so, string prop, bool v, string what, string asset)
         {
             SerializedProperty p = so.FindProperty(prop);
-            if (p == null || p.boolValue == v) return;
-            L("FIXED  URP '" + asset + "': " + what + "  " + p.boolValue + " -> " + v);
-            p.boolValue = v;
+            if (p == null) return;
+
+            if (p.propertyType == SerializedPropertyType.Boolean)
+            {
+                if (p.boolValue == v) return;
+                L("FIXED  URP '" + asset + "': " + what + "  " + p.boolValue + " -> " + v);
+                p.boolValue = v;
+                return;
+            }
+
+            if (p.propertyType == SerializedPropertyType.Integer || p.propertyType == SerializedPropertyType.Enum)
+            {
+                int iv = v ? 1 : 0;
+                if (p.intValue == iv) return;
+                L("FIXED  URP '" + asset + "': " + what + "  " + p.intValue + " -> " + iv);
+                p.intValue = iv;
+            }
         }
 
         private static Material FindMaterial(string name)

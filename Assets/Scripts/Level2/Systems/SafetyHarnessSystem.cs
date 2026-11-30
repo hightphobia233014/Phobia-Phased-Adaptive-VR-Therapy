@@ -1,0 +1,228 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using FearExposure.Level1;
+
+namespace FearExposure.Level2
+{
+    /// <summary>
+    /// Shared non-lethal fall & safety harness system across all Level 2 tasks.
+    /// Never restarts the whole level or kills the player: catches mid-fall with a rope tether,
+    /// fades out cleanly, rebuilds/resets current task hazards via callback, increments fall counter,
+    /// and places the player safely back at the active checkpoint or respawn marker.
+    /// </summary>
+    public class SafetyHarnessSystem : MonoBehaviour
+    {
+        public static SafetyHarnessSystem Instance { get; private set; }
+
+        [Header("Harness Behaviour")]
+        [SerializeField] private HeightExposureConfig config;
+        [SerializeField] private float fadeOutSeconds = 0.35f;
+        [SerializeField] private float holdCaughtSeconds = 0.45f;
+        [SerializeField] private float fadeInSeconds = 0.45f;
+        [SerializeField] private Color ropeColor = new Color(0.95f, 0.65f, 0.15f, 1f);
+
+        private Vector3 _respawnPosition = new Vector3(0f, 400f, 0f);
+        private float _respawnYaw;
+        private float _fallThresholdY = 396.5f;
+        private Action _onBeforeRespawn;
+        private FadeOverlay _fade;
+        private LineRenderer _ropeLine;
+        private Material _ropeMat;
+        private bool _monitoring;
+        private bool _isRecovering;
+        private bool _wasAttachedBeforeFall;
+
+        public int TaskFallCount { get; private set; }
+        public int TotalFallCount { get; private set; }
+        public bool IsRecovering => _isRecovering;
+        public bool IsMonitoring => _monitoring;
+
+        public event Action<int> FallCaught;
+
+        public static SafetyHarnessSystem EnsureInScene(HeightExposureConfig cfg = null)
+        {
+            if (Instance != null) return Instance;
+            var existing = FindAnyObjectByType<SafetyHarnessSystem>();
+            if (existing != null)
+            {
+                if (cfg != null && existing.config == null) existing.config = cfg;
+                return existing;
+            }
+            GameObject go = new GameObject("SafetyHarnessSystem");
+            var sys = go.AddComponent<SafetyHarnessSystem>();
+            sys.config = cfg;
+            return sys;
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+            DisableLegacyFallDeath();
+            EnsureRopeRenderer();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            if (_ropeMat != null) Destroy(_ropeMat);
+        }
+
+        public void SetConfig(HeightExposureConfig cfg)
+        {
+            config = cfg;
+        }
+
+        private void DisableLegacyFallDeath()
+        {
+            FallDeath legacy = FindAnyObjectByType<FallDeath>();
+            if (legacy != null)
+            {
+                // Disable Level 1's scene-reload death handler so Level 2's non-lethal harness owns all falls.
+                legacy.enabled = false;
+            }
+        }
+
+        private void EnsureRopeRenderer()
+        {
+            if (_ropeLine != null) return;
+            GameObject go = new GameObject("HarnessRopeVisual");
+            go.transform.SetParent(transform, false);
+            _ropeLine = go.AddComponent<LineRenderer>();
+            _ropeLine.positionCount = 2;
+            _ropeLine.startWidth = 0.035f;
+            _ropeLine.endWidth = 0.025f;
+            _ropeLine.useWorldSpace = true;
+            _ropeLine.enabled = false;
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) shader = Shader.Find("Sprites/Default");
+            if (shader != null)
+            {
+                _ropeMat = new Material(shader);
+                MaterialUtil.SetColor(_ropeMat, ropeColor);
+                _ropeLine.sharedMaterial = _ropeMat;
+            }
+        }
+
+        private FadeOverlay EnsureFade()
+        {
+            if (_fade == null) _fade = FindAnyObjectByType<FadeOverlay>();
+            if (_fade == null && PlayerRig.Instance != null && PlayerRig.Instance.Head != null)
+            {
+                GameObject fadeGo = new GameObject("Level2_FadeOverlay");
+                fadeGo.transform.SetParent(PlayerRig.Instance.Head, false);
+                _fade = fadeGo.AddComponent<FadeOverlay>();
+            }
+            return _fade;
+        }
+
+        public void ResetTaskFalls()
+        {
+            TaskFallCount = 0;
+        }
+
+        public void ConfigureCheckpoint(Vector3 respawnPos, float yawDegrees, float fallCatchY, Action beforeRespawn = null)
+        {
+            _respawnPosition = respawnPos;
+            _respawnYaw = yawDegrees;
+            _fallThresholdY = fallCatchY;
+            _onBeforeRespawn = beforeRespawn;
+        }
+
+        public void SetMonitoring(bool active)
+        {
+            _monitoring = active;
+        }
+
+        private void Update()
+        {
+            if (!_monitoring || _isRecovering) return;
+            PlayerRig rig = PlayerRig.Instance;
+            if (rig == null || rig.RigRoot == null) return;
+
+            if (rig.FeetPosition.y < _fallThresholdY)
+            {
+                TriggerCatch("Fell below safety altitude");
+            }
+        }
+
+        public void TriggerCatch(string reason = "Safety harness catch")
+        {
+            if (_isRecovering) return;
+            StartCoroutine(CatchRoutine(reason));
+        }
+
+        private IEnumerator CatchRoutine(string reason)
+        {
+            _isRecovering = true;
+            TaskFallCount++;
+            TotalFallCount++;
+
+            PlayerRig rig = PlayerRig.Instance;
+            if (rig != null)
+            {
+                _wasAttachedBeforeFall = rig.IsAttached;
+                if (rig.IsAttached) rig.Detach();
+                rig.SuppressHeightCalibration = false;
+                rig.SetLocomotionEnabled(false);
+                rig.SetCharacterControllerEnabled(false);
+                rig.Pulse(0.65f, 0.25f);
+
+                if (_ropeLine != null)
+                {
+                    Vector3 waist = rig.BodyPosition;
+                    _ropeLine.SetPosition(0, waist);
+                    _ropeLine.SetPosition(1, waist + Vector3.up * 18f);
+                    _ropeLine.enabled = true;
+                }
+            }
+
+            TherapyAudioController.Instance?.PlayHarnessCatch();
+            Debug.Log($"[SafetyHarness] {reason} (Task falls: {TaskFallCount}, Total: {TotalFallCount})");
+
+            // Brief rope catch arrest
+            Vector3 freezePos = rig != null && rig.RigRoot != null ? rig.RigRoot.position : Vector3.zero;
+            float arrestTimer = 0f;
+            while (arrestTimer < holdCaughtSeconds)
+            {
+                if (rig != null && rig.RigRoot != null)
+                {
+                    rig.RigRoot.position = freezePos;
+                    if (_ropeLine != null)
+                        _ropeLine.SetPosition(0, rig.BodyPosition);
+                }
+                arrestTimer += Time.deltaTime;
+                yield return null;
+            }
+
+            FadeOverlay fade = EnsureFade();
+            if (fade != null)
+                yield return fade.StartFade(1f, fadeOutSeconds);
+
+            if (_ropeLine != null) _ropeLine.enabled = false;
+
+            // Rebuild bridge / reset task state while faded out
+            _onBeforeRespawn?.Invoke();
+
+            if (rig != null)
+            {
+                rig.PlaceFeetAt(_respawnPosition, _respawnYaw);
+                rig.SetCharacterControllerEnabled(true);
+                rig.SetLocomotionEnabled(true);
+            }
+
+            FallCaught?.Invoke(TaskFallCount);
+
+            if (fade != null)
+                yield return fade.StartFade(0f, fadeInSeconds);
+
+            _isRecovering = false;
+        }
+    }
+}
