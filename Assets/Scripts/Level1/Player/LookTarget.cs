@@ -61,6 +61,20 @@ namespace FearExposure.Level1
             gateZone = zone;
         }
 
+        /// <summary>Relaxes gaze acceptance thresholds at runtime without overwriting looser values.</summary>
+        public void ConfigureGaze(float minConeAngle, float targetDwellSeconds = -1f, float minVerticalSpan = -1f)
+        {
+            coneAngle = Mathf.Max(coneAngle, minConeAngle);
+            if (targetDwellSeconds > 0f)
+            {
+                dwellSeconds = Mathf.Min(dwellSeconds, targetDwellSeconds);
+            }
+            if (minVerticalSpan >= 0f)
+            {
+                verticalSpan = Mathf.Max(verticalSpan, minVerticalSpan);
+            }
+        }
+
         private void RegisterActive(bool active)
         {
             if (active)

@@ -22,10 +22,13 @@ namespace FearExposure.Level1
 
         [Header("Close fly-by")]
         [SerializeField] private bool flyBys = true;
-        [SerializeField] private Vector2 flyByEverySeconds = new Vector2(35f, 80f);
+        [SerializeField] private Vector2 flyByEverySeconds = new Vector2(18f, 40f);
         [SerializeField] private float flyByDistance = 9f;
         [SerializeField] private float eagleWingspan = 2.1f;
         [SerializeField] private Color eagleColor = new Color(0.33f, 0.22f, 0.13f, 1f);
+        [Header("Ambient bird calls")]
+        [SerializeField] private bool ambientChirps = true;
+        [SerializeField] private Vector2 chirpEverySeconds = new Vector2(3.5f, 8.5f);
 
         private class Bird
         {
@@ -37,13 +40,15 @@ namespace FearExposure.Level1
         private readonly List<Bird> _birds = new List<Bird>();
         private Bird _eagle;
         private Vector3 _flyFrom, _flyTo;
-        private float _flyT = -1f, _flyDuration, _nextFlyBy;
+        private float _flyT = -1f, _flyDuration, _nextFlyBy, _nextChirp;
         private bool _whooshed;
         private Material _mat, _eagleMat;
         private Mesh _bodyMesh, _wingMesh;
+        private ImmersionDirector _immersion;
 
         private void Start()
         {
+            _immersion = FindAnyObjectByType<ImmersionDirector>();
             _mat = MakeMat(birdColor);
             _eagleMat = MakeMat(eagleColor);
             _bodyMesh = BodyMesh();
@@ -65,7 +70,8 @@ namespace FearExposure.Level1
             _eagle = Build("Eagle", eagleWingspan, _eagleMat);
             _eagle.flapRate = 2.2f;
             _eagle.root.gameObject.SetActive(false);
-            _nextFlyBy = Time.time + Random.Range(20f, 40f);
+            _nextFlyBy = Time.time + Random.Range(8f, 16f);
+            _nextChirp = Time.time + Random.Range(1.5f, 3.8f);
         }
 
         private static Material MakeMat(Color c)
@@ -141,7 +147,29 @@ namespace FearExposure.Level1
                 b.root.rotation = Quaternion.LookRotation(tangent, Vector3.up) * Quaternion.Euler(0f, 0f, -dir * 20f); // bank
                 Flap(b, t, Mathf.PerlinNoise(i, t * 0.15f) > 0.55f); // glide sometimes
             }
+            UpdateAmbientChirps();
             FlyBy();
+        }
+
+        private void UpdateAmbientChirps()
+        {
+            if (!ambientChirps || _birds.Count == 0 || Time.time < _nextChirp) return;
+            _nextChirp = Time.time + Random.Range(chirpEverySeconds.x, chirpEverySeconds.y);
+
+            PlayerRig rig = PlayerRig.Instance;
+            if (rig == null || rig.Head == null) return;
+
+            if (_immersion == null) _immersion = FindAnyObjectByType<ImmersionDirector>();
+            float openness = _immersion != null ? _immersion.Openness : 0.6f;
+            float vol = Mathf.Lerp(0.28f, 0.72f, openness);
+
+            Bird pick = _birds[Random.Range(0, _birds.Count)];
+            Vector3 dir = pick.root.position - rig.Head.position;
+            if (dir.sqrMagnitude < 1f) dir = rig.Head.forward;
+            Vector3 callPos = rig.Head.position + dir.normalized * Random.Range(16f, 26f);
+
+            AudioClip clip = Random.value > 0.45f ? ProceduralAudio.BirdCall : ProceduralAudio.Chirp;
+            ImmersionDirector.PlayAt(clip, callPos, vol, 26f);
         }
 
         private static void Flap(Bird b, float t, bool glide)
@@ -179,8 +207,8 @@ namespace FearExposure.Level1
             if (!_whooshed && _flyT > 0.42f)
             {
                 _whooshed = true;
-                ImmersionDirector.PlayAt(ProceduralAudio.Whoosh, p, 0.9f, 4f);
-                ImmersionDirector.PlayAt(ProceduralAudio.Chirp, p + Vector3.up, 0.25f, 8f);
+                ImmersionDirector.PlayAt(ProceduralAudio.Whoosh, p, 0.95f, 14f);
+                ImmersionDirector.PlayAt(ProceduralAudio.BirdCall, p + Vector3.up, 0.65f, 18f);
             }
         }
 

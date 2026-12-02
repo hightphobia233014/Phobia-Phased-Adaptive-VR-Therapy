@@ -362,6 +362,20 @@ namespace FearExposure.Level1.Editor
                 if (!r.enabled) { hidden++; continue; }
                 if (IsFarProp(t.name)) continue;
                 if (IsWalkSlab(t.name)) continue; // gets a standing plane below
+
+                // Never allow a solid BoxCollider on a U-shaped doorway arch (Elevator_DoorFrame / StairDoor_Frame / Portal).
+                if (t.name.Contains("DoorFrame") || t.name.Contains("Portal"))
+                {
+                    foreach (BoxCollider bc in t.GetComponents<BoxCollider>())
+                    {
+                        if (!bc.isTrigger)
+                        {
+                            Undo.DestroyObjectImmediate(bc);
+                            L("FIXED  Removed solid doorway-blocking BoxCollider on '" + t.name + "' (replaced with hollow concave MeshCollider).");
+                        }
+                    }
+                }
+
                 if (t.GetComponent<Collider>() != null) continue;
                 MeshFilter mf = t.GetComponent<MeshFilter>();
                 if (mf == null || mf.sharedMesh == null) continue;
@@ -1222,6 +1236,18 @@ namespace FearExposure.Level1.Editor
             L("       elevator hum + ding, door slides, button clicks, plank creaks, distant car horns" + (wind != null ? ", plus your recorded '" + wind.name + "'." : "."));
             L("       Gust peaks buzz the controllers when you are outside. Heartbeat near edges is available (off in Level 1, per design doc).");
 
+            // (a2) Ensure AmbienceController is wired to its Room_Tone / City_Bed / Music child AudioSources too.
+            AmbienceController amb = Object.FindAnyObjectByType<AmbienceController>(FindObjectsInactive.Include);
+            if (amb != null)
+            {
+                SerializedObject ambSo = new SerializedObject(amb);
+                SetObjRefIfMissing(ambSo, "roomTone", amb.transform.Find("Room_Tone")?.GetComponent<AudioSource>());
+                SetObjRefIfMissing(ambSo, "cityBed", amb.transform.Find("City_Bed")?.GetComponent<AudioSource>());
+                SetObjRefIfMissing(ambSo, "music", amb.transform.Find("Music")?.GetComponent<AudioSource>());
+                ambSo.ApplyModifiedProperties();
+                EditorUtility.SetDirty(amb);
+            }
+
             // (b) Birds + eagle fly-by
             BirdFlock flock = imm.GetComponent<BirdFlock>();
             if (flock == null) Undo.AddComponent<BirdFlock>(imm.gameObject);
@@ -1257,6 +1283,13 @@ namespace FearExposure.Level1.Editor
             foreach (AudioSource a in Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (a.name == name) return a;
             return null;
+        }
+
+        private static void SetObjRefIfMissing(SerializedObject so, string propName, UnityEngine.Object obj)
+        {
+            if (so == null || obj == null) return;
+            SerializedProperty p = so.FindProperty(propName);
+            if (p != null && p.objectReferenceValue == null) p.objectReferenceValue = obj;
         }
 
         private static void ApplyLighting(bool golden)

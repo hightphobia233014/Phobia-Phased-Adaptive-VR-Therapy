@@ -656,7 +656,7 @@ namespace FearExposure.Level1.Editor
             obsZoneT.position = new Vector3(-6, 400, 18);
             ZoneVolume obsZone = obsZoneT.GetComponent<ZoneVolume>();
             if (obsZone == null) obsZone = obsZoneT.gameObject.AddComponent<ZoneVolume>();
-            SetZoneVolume(obsZone, new Vector3(8, 3, 8), new Vector3(0, 1.5f, 0));
+            SetZoneVolume(obsZone, new Vector3(48, 6, 22), new Vector3(6, 1.8f, -1f));
 
             // Mission Marker floating diamond over distant building
             Transform missionMarkerT = s6.Find("MissionMarker");
@@ -715,8 +715,8 @@ namespace FearExposure.Level1.Editor
             if (objList == null) objList = objPanelGo.AddComponent<ObjectiveListPanel>();
             SetupObjectiveListHierarchy(objPanelT, objList);
 
-            // Three Targets: Red, Green, Blue
-            Vector3 redPos = new Vector3(98f, 205f, 98f);
+            // Three Targets: Red, Green, Blue (Red moved onto unoccluded NE tower Bldg_Near_38)
+            Vector3 redPos = new Vector3(142f, 326f, 142f);
             Vector3 greenPos = new Vector3(0f, 325f, 120f);
             Vector3 bluePos = new Vector3(-142f, 320f, 22f);
 
@@ -768,7 +768,7 @@ namespace FearExposure.Level1.Editor
             viewZoneT.position = new Vector3(-6, 400, 21);
             ZoneVolume viewZone = viewZoneT.GetComponent<ZoneVolume>();
             if (viewZone == null) viewZone = viewZoneT.gameObject.AddComponent<ZoneVolume>();
-            SetZoneVolume(viewZone, new Vector3(3, 3, 2.5f), new Vector3(0, 1.5f, 0));
+            SetZoneVolume(viewZone, new Vector3(12, 5, 7), new Vector3(0, 1.8f, 0));
 
             Transform viewDirT = s7.Find("ViewDirection");
             viewDirT.position = new Vector3(-6, 401.2f, 21);
@@ -899,12 +899,13 @@ namespace FearExposure.Level1.Editor
             so.ApplyModifiedProperties();
         }
 
-        private static void SetLookTarget(LookTarget lt, float dwell, float cone, float maxDist, ZoneVolume gate, bool resetLookingAway)
+        private static void SetLookTarget(LookTarget lt, float dwell, float cone, float maxDist, ZoneVolume gate, bool resetLookingAway, float verticalSpan = 0f)
         {
             SerializedObject so = new SerializedObject(lt);
             so.FindProperty("dwellSeconds").floatValue = dwell;
             so.FindProperty("coneAngle").floatValue = cone;
             so.FindProperty("maxDistance").floatValue = maxDist;
+            so.FindProperty("verticalSpan").floatValue = verticalSpan;
             so.FindProperty("gateZone").objectReferenceValue = gate;
             so.FindProperty("resetWhenLookingAway").boolValue = resetLookingAway;
             so.ApplyModifiedProperties();
@@ -976,7 +977,7 @@ namespace FearExposure.Level1.Editor
 
             LookTarget lt = t.GetComponent<LookTarget>();
             if (lt == null) lt = t.gameObject.AddComponent<LookTarget>();
-            SetLookTarget(lt, 1.5f, 7f, 800f, gateZone, false);
+            SetLookTarget(lt, 1.35f, 13.5f, 800f, gateZone, false, 75f);
             return lt;
         }
 

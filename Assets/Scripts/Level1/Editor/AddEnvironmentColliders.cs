@@ -107,8 +107,8 @@ namespace FearExposure.Level1.Editor
                 Collider col = mf.GetComponent<Collider>();
                 if (col == null)
                 {
-                    // For moving doors (CarDoor, LandingDoor), use BoxCollider for reliable moving collision without PhysX warnings
-                    if (mf.name.StartsWith("CarDoor_") || mf.name.StartsWith("LandingDoor_") || mf.name.Contains("Door"))
+                    // Only moving door panels (CarDoor_, LandingDoor_, *_Leaf) use BoxCollider; frames use concave MeshCollider so doorways stay hollow.
+                    if (mf.name.StartsWith("CarDoor_") || mf.name.StartsWith("LandingDoor_") || mf.name.EndsWith("_Leaf"))
                     {
                         var bc = mf.gameObject.AddComponent<BoxCollider>();
                         sb.AppendLine($"[ADDED BoxCollider for Door] '{mf.gameObject.name}' Y:[{minY:F1}..{maxY:F1}]");
@@ -180,7 +180,7 @@ namespace FearExposure.Level1.Editor
                     if (c == null)
                     {
                         var mf = go.GetComponent<MeshFilter>();
-                        if (go.name.StartsWith("LandingDoor_") || go.name.StartsWith("CarDoor_") || go.name.Contains("Door"))
+                        if (go.name.StartsWith("LandingDoor_") || go.name.StartsWith("CarDoor_") || go.name.EndsWith("_Leaf"))
                         {
                             var bc = go.AddComponent<BoxCollider>();
                             sb.AppendLine($"[KEY OBJECT: Added BoxCollider] {objName}");

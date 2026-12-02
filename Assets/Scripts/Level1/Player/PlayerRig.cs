@@ -137,6 +137,27 @@ namespace FearExposure.Level1
                 if (headCamera.farClipPlane < 2500f) headCamera.farClipPlane = 2500f;
                 if (headCamera.GetComponent<GazeReticle>() == null)
                     headCamera.gameObject.AddComponent<GazeReticle>();
+                EnsureAudioListener();
+            }
+        }
+
+        private void EnsureAudioListener()
+        {
+            AudioListener.pause = false;
+            if (PlayerPrefs.HasKey("volume"))
+                AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat("volume", 1f));
+            else if (AudioListener.volume <= 0.01f)
+                AudioListener.volume = 1f;
+
+            AudioListener onHead = headCamera.GetComponent<AudioListener>();
+            if (onHead == null) onHead = headCamera.gameObject.AddComponent<AudioListener>();
+            onHead.enabled = true;
+
+            AudioListener[] all = FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] != null && all[i] != onHead && all[i].enabled)
+                    all[i].enabled = false;
             }
         }
 

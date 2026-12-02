@@ -32,6 +32,21 @@ namespace FearExposure.Level1
 
         private float _nextCheck;
 
+        /// <summary>Updates the zone bounds at runtime and refreshes inside state immediately.</summary>
+        public void ConfigureZone(Vector3 newCenter, Vector3 newSize)
+        {
+            center = newCenter;
+            size = new Vector3(
+                Mathf.Max(0.1f, newSize.x),
+                Mathf.Max(0.1f, newSize.y),
+                Mathf.Max(0.1f, newSize.z));
+            _nextCheck = 0f;
+            if (PlayerRig.Instance != null)
+            {
+                PlayerInside = Contains(PlayerRig.Instance.BodyPosition);
+            }
+        }
+
         private void OnEnable()
         {
             PlayerInside = false;

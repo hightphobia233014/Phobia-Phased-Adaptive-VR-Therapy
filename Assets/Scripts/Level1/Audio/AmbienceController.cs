@@ -51,16 +51,41 @@ namespace FearExposure.Level1
 
         private void Awake()
         {
-            Prepare(roomTone);
-            Prepare(cityBed);
-            Prepare(music);
+            if (roomTone == null) roomTone = ResolveChildSource("Room_Tone");
+            if (cityBed == null) cityBed = ResolveChildSource("City_Bed");
+            if (music == null) music = ResolveChildSource("Music");
+
+            Prepare(roomTone, ProceduralAudio.RoomTone);
+            Prepare(cityBed, ProceduralAudio.City);
+            Prepare(music, ProceduralAudio.CalmPad);
+
+            // Start in Interior preset immediately if no step has applied a preset yet
+            if (_targetRoom <= 0f && _targetCity <= 0f && _targetMusic <= 0f)
+                Apply("Interior");
         }
 
-        private static void Prepare(AudioSource source)
+        private AudioSource ResolveChildSource(string childName)
+        {
+            Transform child = transform.Find(childName);
+            if (child == null)
+            {
+                GameObject go = new GameObject(childName);
+                go.transform.SetParent(transform, false);
+                child = go.transform;
+            }
+            AudioSource src = child.GetComponent<AudioSource>();
+            if (src == null) src = child.gameObject.AddComponent<AudioSource>();
+            return src;
+        }
+
+        private static void Prepare(AudioSource source, AudioClip fallbackClip)
         {
             if (source == null) return;
+            if (source.clip == null && fallbackClip != null) source.clip = fallbackClip;
             source.loop = true;
             source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            source.spatialize = false;
             source.volume = 0f;
         }
 

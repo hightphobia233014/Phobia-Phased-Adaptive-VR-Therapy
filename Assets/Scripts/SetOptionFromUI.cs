@@ -13,16 +13,30 @@ public class SetOptionFromUI : MonoBehaviour
 
     private void Start()
     {
-        volumeSlider.onValueChanged.AddListener(SetGlobalVolume);
-        turnDropdown.onValueChanged.AddListener(SetTurnPlayerPref);
+        if (PlayerPrefs.HasKey("volume"))
+            AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat("volume", 1f));
+        else if (AudioListener.volume <= 0.01f)
+            AudioListener.volume = 1f;
 
-        if (PlayerPrefs.HasKey("turn"))
-            turnDropdown.SetValueWithoutNotify(PlayerPrefs.GetInt("turn"));
+        if (volumeSlider != null)
+        {
+            volumeSlider.SetValueWithoutNotify(AudioListener.volume);
+            volumeSlider.onValueChanged.AddListener(SetGlobalVolume);
+        }
+
+        if (turnDropdown != null)
+        {
+            turnDropdown.onValueChanged.AddListener(SetTurnPlayerPref);
+            if (PlayerPrefs.HasKey("turn"))
+                turnDropdown.SetValueWithoutNotify(PlayerPrefs.GetInt("turn"));
+        }
     }
 
     public void SetGlobalVolume(float value)
     {
-        AudioListener.volume = value;
+        float v = Mathf.Clamp01(value);
+        AudioListener.volume = v;
+        PlayerPrefs.SetFloat("volume", v);
     }
 
     public void SetTurnPlayerPref(int value)

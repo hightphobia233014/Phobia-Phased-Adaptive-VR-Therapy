@@ -13,7 +13,7 @@ namespace FearExposure.Level1
         private const int Rate = 44100;
         private static readonly System.Random Rng = new System.Random(4242);
 
-        private static AudioClip _windLow, _windHigh, _city, _room, _elevatorHum, _ding, _door, _click, _whoosh, _chirp, _creak, _heart, _horn;
+        private static AudioClip _windLow, _windHigh, _city, _room, _elevatorHum, _ding, _door, _click, _whoosh, _chirp, _creak, _heart, _horn, _carPass, _birdCall, _calmPad;
 
         public static AudioClip WindLow { get { return _windLow ?? (_windLow = MakeWindLow()); } }
         public static AudioClip WindHigh { get { return _windHigh ?? (_windHigh = MakeWindHigh()); } }
@@ -28,6 +28,9 @@ namespace FearExposure.Level1
         public static AudioClip Creak { get { return _creak ?? (_creak = MakeCreak()); } }
         public static AudioClip Heartbeat { get { return _heart ?? (_heart = MakeHeart()); } }
         public static AudioClip Horn { get { return _horn ?? (_horn = MakeHorn()); } }
+        public static AudioClip CarPass { get { return _carPass ?? (_carPass = MakeCarPass()); } }
+        public static AudioClip BirdCall { get { return _birdCall ?? (_birdCall = MakeBirdCall()); } }
+        public static AudioClip CalmPad { get { return _calmPad ?? (_calmPad = MakeCalmPad()); } }
 
         // ------------------------------------------------------------------ building blocks
 
@@ -116,24 +119,28 @@ namespace FearExposure.Level1
 
         private static AudioClip MakeWindLow()
         {
-            float secs = 12f;
+            float secs = 10f;
             int n = (int)((secs + 1f) * Rate);
             float[] d = new float[n * 2];
             for (int ch = 0; ch < 2; ch++)
             {
-                Pink p = new Pink(); Brown b = new Brown(); Biquad bp = new Biquad();
-                float phase = ch * 1.3f;
+                Pink p = new Pink(); Biquad bp = new Biquad(); Biquad bpAir = new Biquad();
+                float phase = ch * 1.4f;
                 for (int i = 0; i < n; i++)
                 {
                     float t = (float)i / Rate;
-                    // slow "breathing" of the wind, different per ear = wide and enveloping
-                    float sweep = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t / 6.5f + phase) * Mathf.Sin(2f * Mathf.PI * t / 2.9f + phase * 2f);
-                    if ((i & 15) == 0) bp.BandPass(Mathf.Lerp(250f, 900f, sweep), 0.9f);
-                    float v = bp.Run(p.Next()) * (0.6f + 0.6f * sweep) + b.Next() * 0.35f;
-                    d[i * 2 + ch] = v;
+                    // Smooth breathing gusts across audible 180-1100 Hz wind air band (without sub-20Hz DC wander).
+                    float sweep = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t / 6.5f + phase) * Mathf.Sin(2f * Mathf.PI * t / 2.7f + phase * 1.7f);
+                    if ((i & 15) == 0)
+                    {
+                        bp.BandPass(Mathf.Lerp(210f, 680f, sweep), 0.75f);
+                        bpAir.BandPass(Mathf.Lerp(650f, 1350f, sweep), 0.9f);
+                    }
+                    float pn = p.Next();
+                    d[i * 2 + ch] = bp.Run(pn) * (0.75f + 0.65f * sweep) + bpAir.Run(pn) * (0.28f + 0.45f * sweep);
                 }
             }
-            Normalize(d, 0.8f);
+            Normalize(d, 0.85f);
             return Clip("Wind_Low", MakeLoop(d, 2, 1f), 2);
         }
 
@@ -161,18 +168,25 @@ namespace FearExposure.Level1
         private static AudioClip MakeCity()
         {
             int n = (int)(11f * Rate);
-            float[] d = new float[n];
-            Brown b = new Brown(); Pink p = new Pink(); Biquad lp = new Biquad(); Biquad bp = new Biquad();
-            lp.LowPass(220f, 0.7f);
-            bp.BandPass(700f, 0.6f);
-            for (int i = 0; i < n; i++)
+            float[] d = new float[n * 2];
+            for (int ch = 0; ch < 2; ch++)
             {
-                float t = (float)i / Rate;
-                float traffic = 0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * t / 4.7f) * Mathf.Sin(2f * Mathf.PI * t / 1.9f);
-                d[i] = lp.Run(b.Next()) * 1.2f + bp.Run(p.Next()) * 0.35f * traffic;
+                Pink p = new Pink(); Biquad lp = new Biquad(); Biquad bpTraffic = new Biquad(); Biquad bpTires = new Biquad();
+                lp.BandPass(160f, 0.7f);
+                bpTraffic.BandPass(520f, 0.75f);
+                float phase = ch * 1.8f;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = (float)i / Rate;
+                    float laneA = 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * t / 4.2f + phase);
+                    float laneB = 0.55f + 0.45f * Mathf.Sin(2f * Mathf.PI * t / 2.3f - phase * 0.7f);
+                    if ((i & 15) == 0) bpTires.BandPass(Mathf.Lerp(700f, 1250f, laneB), 0.9f);
+                    float pn = p.Next();
+                    d[i * 2 + ch] = lp.Run(pn) * 0.8f + bpTraffic.Run(pn) * (0.65f * laneA) + bpTires.Run(pn) * (0.42f * laneB);
+                }
             }
-            Normalize(d, 0.7f);
-            return Clip("City_Bed", MakeLoop(d, 1, 1f), 1);
+            Normalize(d, 0.8f);
+            return Clip("City_Bed", MakeLoop(d, 2, 1f), 2);
         }
 
         private static AudioClip MakeRoom()
@@ -324,19 +338,96 @@ namespace FearExposure.Level1
 
         private static AudioClip MakeHorn()
         {
-            int n = (int)(0.7f * Rate);
+            int n = (int)(0.95f * Rate);
             float[] d = new float[n];
-            Biquad lp = new Biquad();
-            lp.LowPass(1400f, 0.7f);
+            Biquad bp = new Biquad();
+            bp.BandPass(620f, 0.85f);
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / Rate;
-                float env = Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((0.6f - t) / 0.1f);
-                float sq = Mathf.Sign(Mathf.Sin(2f * Mathf.PI * 392f * t)) + Mathf.Sign(Mathf.Sin(2f * Mathf.PI * 494f * t));
-                d[i] = lp.Run(sq) * env;
+                // Natural double-beep city horn: short tap then slightly longer beep.
+                float envA = (t < 0.22f) ? Mathf.Clamp01(t / 0.02f) * Mathf.Clamp01((0.22f - t) / 0.04f) : 0f;
+                float tB = t - 0.32f;
+                float envB = (tB > 0f && tB < 0.50f) ? Mathf.Clamp01(tB / 0.025f) * Mathf.Clamp01((0.50f - tB) / 0.08f) : 0f;
+                float env = envA * 0.75f + envB;
+                float tone = Mathf.Sin(2f * Mathf.PI * 392f * t) + 0.85f * Mathf.Sin(2f * Mathf.PI * 493.88f * t) + 0.35f * Mathf.Sin(2f * Mathf.PI * 784f * t);
+                d[i] = bp.Run(tone) * env;
             }
-            Normalize(d, 0.5f);
+            Normalize(d, 0.72f);
             return Clip("Car_Horn", d, 1);
+        }
+
+        private static AudioClip MakeCarPass()
+        {
+            int n = (int)(2.4f * Rate);
+            float[] d = new float[n];
+            Pink p = new Pink(); Biquad bp = new Biquad();
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate;
+                float k = t / 2.4f;
+                // Smooth doppler pitch drop as car drives past on street below
+                float doppler = Mathf.Lerp(560f, 240f, k);
+                if ((i & 15) == 0) bp.BandPass(doppler, 1.35f);
+                float env = Mathf.Sin(Mathf.PI * k);
+                env = env * env;
+                float eng = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(115f, 78f, k) * t) * 0.22f;
+                d[i] = (bp.Run(p.Next()) + eng) * env;
+            }
+            Normalize(d, 0.75f);
+            return Clip("City_CarPass", d, 1);
+        }
+
+        private static AudioClip MakeBirdCall()
+        {
+            int n = (int)(1.25f * Rate);
+            float[] d = new float[n];
+            float phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate;
+                float s = 0f;
+                if (t < 0.32f)
+                {
+                    float u = t / 0.32f;
+                    float freq = Mathf.Lerp(2600f, 3400f, u) - 450f * u * u;
+                    phase += 2f * Mathf.PI * freq / Rate;
+                    s = Mathf.Sin(Mathf.PI * u) * (Mathf.Sin(phase) + 0.25f * Mathf.Sin(phase * 2f));
+                }
+                else if (t > 0.45f && t < 0.85f)
+                {
+                    float u = (t - 0.45f) / 0.40f;
+                    float freq = 3100f + 500f * Mathf.Sin(u * Mathf.PI * 1.4f);
+                    phase += 2f * Mathf.PI * freq / Rate;
+                    s = Mathf.Sin(Mathf.PI * u) * (Mathf.Sin(phase) + 0.2f * Mathf.Sin(phase * 2f));
+                }
+                d[i] = s;
+            }
+            Normalize(d, 0.65f);
+            return Clip("Bird_Call", d, 1);
+        }
+
+        private static AudioClip MakeCalmPad()
+        {
+            float secs = 8f;
+            int n = (int)((secs + 1f) * Rate);
+            float[] d = new float[n * 2];
+            float[] freqs = { 174.61f, 261.63f, 329.63f, 392.00f }; // Soft warm Fmaj7/9 ambient pad
+            for (int ch = 0; ch < 2; ch++)
+            {
+                float detune = ch == 0 ? 1.0f : 1.003f;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = (float)i / Rate;
+                    float breathe = 0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * t / 4.5f + ch * 0.9f);
+                    float sum = 0f;
+                    for (int f = 0; f < freqs.Length; f++)
+                        sum += Mathf.Sin(2f * Mathf.PI * freqs[f] * detune * t) * (f == 0 ? 0.45f : 0.22f);
+                    d[i * 2 + ch] = sum * breathe;
+                }
+            }
+            Normalize(d, 0.35f);
+            return Clip("Calm_Pad", MakeLoop(d, 2, 1.5f), 2);
         }
     }
 }

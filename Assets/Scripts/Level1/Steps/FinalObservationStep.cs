@@ -71,8 +71,13 @@ namespace FearExposure.Level1
             progressRoot.SetActive(false);
             if (finishEarlyButton != null) finishEarlyButton.gameObject.SetActive(false);
 
+            if (viewingZone != null)
+            {
+                viewingZone.ConfigureZone(new Vector3(0f, 1.8f, 0f), new Vector3(12f, 5f, 7f));
+            }
             Say(walkMessage);
             viewingZone.Entered += OnAtViewingPoint;
+            if (viewingZone.PlayerInside) OnAtViewingPoint();
         }
 
         private void OnAtViewingPoint()

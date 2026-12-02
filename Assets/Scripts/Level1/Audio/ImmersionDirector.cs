@@ -23,14 +23,14 @@ namespace FearExposure.Level1
     public class ImmersionDirector : MonoBehaviour
     {
         [Header("Mix (0-1)")]
-        [Range(0f, 1f)] [SerializeField] private float masterVolume = 0.9f;
-        [Range(0f, 1f)] [SerializeField] private float windOutside = 0.75f;
-        [Range(0f, 1f)] [SerializeField] private float windInside = 0.08f;
-        [Range(0f, 1f)] [SerializeField] private float cityAtGround = 0.45f;
-        [Range(0f, 1f)] [SerializeField] private float roomTone = 0.12f;
+        [Range(0f, 1f)] [SerializeField] private float masterVolume = 0.95f;
+        [Range(0f, 1f)] [SerializeField] private float windOutside = 0.85f;
+        [Range(0f, 1f)] [SerializeField] private float windInside = 0.22f;
+        [Range(0f, 1f)] [SerializeField] private float cityAtGround = 0.65f;
+        [Range(0f, 1f)] [SerializeField] private float roomTone = 0.22f;
         [Tooltip("Optional recorded wind loop mixed under the generated wind (e.g. Assets/Audio/wind*.mp3).")]
         [SerializeField] private AudioClip extraWindClip;
-        [Range(0f, 1f)] [SerializeField] private float extraWindVolume = 0.35f;
+        [Range(0f, 1f)] [SerializeField] private float extraWindVolume = 0.50f;
 
         [Header("Gusts")]
         [SerializeField] private Vector2 gustEverySeconds = new Vector2(8f, 20f);
@@ -95,8 +95,8 @@ namespace FearExposure.Level1
             FillSilentSources();
             if (skyDome == null) skyDome = FindSkyDome();
 
-            _nextGust = Time.time + Random.Range(gustEverySeconds.x, gustEverySeconds.y);
-            _nextHorn = Time.time + Random.Range(15f, 40f);
+            _nextGust = Time.time + Random.Range(2f, 6f);
+            _nextHorn = Time.time + Random.Range(2f, 5f);
         }
 
         private AudioSource MakeSource(string name, AudioClip clip, bool loop)
@@ -108,12 +108,15 @@ namespace FearExposure.Level1
             s.loop = loop;
             s.playOnAwake = false;
             s.spatialBlend = 0f; // beds are 2D (around you), one-shots set their own position
+            s.spatialize = false;
             s.volume = 0f;
             s.dopplerLevel = 0f;
             if (!loop) s.volume = 1f;
             if (loop && clip != null)
             {
-                s.time = Random.Range(0f, clip.length * 0.9f);
+                if (clip.loadState != AudioDataLoadState.Loaded) clip.LoadAudioData();
+                if (clip.loadState == AudioDataLoadState.Loaded && clip.length > 0.5f)
+                    s.time = Random.Range(0f, clip.length * 0.85f);
                 s.Play();
             }
             return s;
@@ -174,14 +177,15 @@ namespace FearExposure.Level1
             Vector3 feet = rig.FeetPosition;
 
             // Openness: how many horizontal rays from the head escape 25 m (glass counts as closed),
-            // plus whether there is a ceiling overhead.
+            // plus partial credit for semi-covered open balconies (only gentle attenuation when at least 2 rays hit open sky).
             int open = 0;
             for (int i = 0; i < Dirs.Length; i++)
                 if (!HitSomething(head, Dirs[i], 25f, rig)) open++;
             float o = open / (float)Dirs.Length;
-            if (HitSomething(head, Vector3.up, 8f, rig)) o *= 0.35f;
-            // Riding the elevator: enclosed cab.
-            if (rig.IsAttached) o = Mathf.Min(o, 0.15f);
+            if (HitSomething(head, Vector3.up, 8f, rig))
+                o *= (open >= 2 ? 0.68f : 0.35f);
+            // Riding the elevator: enclosed cab still transmits muffled external wind/city through glass.
+            if (rig.IsAttached) o = Mathf.Min(o, 0.22f);
             Openness = Mathf.Lerp(Openness, o, 0.5f);
 
             // Height above whatever is far below (ground level of the city ~ 0).
@@ -260,28 +264,34 @@ namespace FearExposure.Level1
             }
 
             float heightK = Mathf.Clamp01(HeightAboveGround / 300f);
-            float exposure = Openness * (0.35f + 0.65f * heightK);
-            float edgeBoost = NearEdge ? 0.15f : 0f;
+            float exposure = Openness * (0.45f + 0.55f * heightK);
+            float edgeBoost = NearEdge ? 0.18f : 0f;
 
-            float windOut = windOutside * (exposure + edgeBoost) * (0.65f + 0.5f * Gust);
-            float windIn = windInside * (1f - Openness) * (0.4f + 0.6f * heightK) * (0.8f + 0.4f * Gust);
-            Fade(_windLow, (windOut + windIn) * masterVolume);
-            Fade(_windHigh, windOutside * exposure * Gust * Gust * 0.55f * masterVolume);
-            if (_windExtra != null) Fade(_windExtra, extraWindVolume * exposure * masterVolume);
-            if (_windLowLp != null) _windLowLp.cutoffFrequency = Mathf.Lerp(600f, 5500f, Mathf.Clamp01(Openness + Gust * 0.3f));
+            float windOut = windOutside * (exposure + edgeBoost) * (0.72f + 0.45f * Gust);
+            float windIn = windInside * (1f - Openness * 0.7f) * (0.45f + 0.55f * heightK) * (0.85f + 0.35f * Gust);
+            Fade(_windLow, Mathf.Max(0.14f, windOut + windIn) * masterVolume);
+            Fade(_windHigh, windOutside * Mathf.Max(0.08f, exposure) * (0.25f + 0.75f * Gust * Gust) * 0.58f * masterVolume);
+            if (_windExtra != null)
+            {
+                if (!_windExtra.isPlaying && _windExtra.clip != null && _windExtra.clip.loadState == AudioDataLoadState.Loaded)
+                    _windExtra.Play();
+                Fade(_windExtra, extraWindVolume * Mathf.Lerp(0.18f, 1f, exposure) * masterVolume);
+            }
+            if (_windLowLp != null) _windLowLp.cutoffFrequency = Mathf.Lerp(950f, 6500f, Mathf.Clamp01(Openness + Gust * 0.3f));
 
-            // City: loud at street level, a soft far rumble from 200 m up, muffled indoors.
-            float cityK = Mathf.Lerp(1f, 0.25f, Mathf.Clamp01(HeightAboveGround / 400f));
-            Fade(_city, cityAtGround * cityK * Mathf.Lerp(0.35f, 1f, Openness) * masterVolume);
-            if (_cityLp != null) _cityLp.cutoffFrequency = Mathf.Lerp(500f, 4000f, Openness) * Mathf.Lerp(1f, 0.6f, heightK);
+            // City: clearly audible street murmur from inside behind glass, louder and brighter outdoors.
+            float cityK = Mathf.Lerp(1f, 0.42f, Mathf.Clamp01(HeightAboveGround / 450f));
+            Fade(_city, cityAtGround * cityK * Mathf.Lerp(0.38f, 1f, Openness) * masterVolume);
+            if (_cityLp != null) _cityLp.cutoffFrequency = Mathf.Lerp(800f, 4500f, Openness) * Mathf.Lerp(1f, 0.75f, heightK);
 
-            Fade(_room, roomTone * (1f - Openness) * masterVolume);
+            Fade(_room, roomTone * (1f - Openness * 0.85f) * masterVolume);
         }
 
         private static void Fade(AudioSource s, float target)
         {
             if (s == null) return;
-            s.volume = Mathf.MoveTowards(s.volume, Mathf.Clamp01(target), Time.deltaTime * 0.6f);
+            if (!s.isPlaying && s.clip != null && target > 0.005f) s.Play();
+            s.volume = Mathf.MoveTowards(s.volume, Mathf.Clamp01(target), Time.deltaTime * 1.1f);
         }
 
         // ------------------------------------------------------------------ edge metrics, plank, heart, horns
@@ -320,17 +330,23 @@ namespace FearExposure.Level1
         private void Horns(PlayerRig rig)
         {
             if (!distantHorns || Time.time < _nextHorn) return;
-            _nextHorn = Time.time + Random.Range(20f, 55f);
-            if (Openness < 0.3f) return;
-            // A car horn somewhere on the streets far below - tiny, distant, real.
+            _nextHorn = Time.time + Random.Range(4.5f, 11.5f);
+
+            // Virtual near-field downward placement (~26m diagonally down) preserves stereo "street far below"
+            // direction without logarithmic 400m collapse dropping audio below -30 dB.
             Vector3 p = rig.Head.position;
-            Vector2 c = Random.insideUnitCircle.normalized * Random.Range(60f, 200f);
-            Vector3 at = new Vector3(p.x + c.x, 2f, p.z + c.y);
-            float vol = Mathf.Clamp01(0.9f - HeightAboveGround / 600f) * 0.35f * masterVolume;
-            PlayAt(ProceduralAudio.Horn, at, vol, 150f);
+            Vector2 c = Random.insideUnitCircle.normalized * Random.Range(14f, 24f);
+            Vector3 at = p + new Vector3(c.x, -14f, c.y);
+
+            float glassScale = Mathf.Lerp(0.38f, 1f, Openness);
+            float heightScale = Mathf.Clamp01(1.0f - HeightAboveGround / 800f);
+            bool playHorn = Random.value > 0.45f;
+            AudioClip clip = playHorn ? ProceduralAudio.Horn : ProceduralAudio.CarPass;
+            float baseVol = playHorn ? 0.48f : 0.62f;
+            PlayAt(clip, at, baseVol * glassScale * heightScale * masterVolume, 24f);
         }
 
-        /// <summary>3D one-shot with a sensible roll-off (Unity's default makes anything 100 m+ away silent).</summary>
+        /// <summary>3D one-shot with a sensible roll-off and pan-safe spatial blend so distant city/bird cues remain clearly audible.</summary>
         public static void PlayAt(AudioClip clip, Vector3 position, float volume, float minDistance)
         {
             if (clip == null) return;
@@ -338,11 +354,12 @@ namespace FearExposure.Level1
             go.transform.position = position;
             AudioSource s = go.AddComponent<AudioSource>();
             s.clip = clip;
-            s.volume = volume;
-            s.spatialBlend = 1f;
+            s.volume = Mathf.Clamp01(volume);
+            s.spatialBlend = 0.72f;
+            s.spatialize = false;
             s.rolloffMode = AudioRolloffMode.Logarithmic;
-            s.minDistance = minDistance;
-            s.maxDistance = Mathf.Max(minDistance * 10f, 600f);
+            s.minDistance = Mathf.Max(8f, minDistance);
+            s.maxDistance = Mathf.Max(minDistance * 12f, 600f);
             s.dopplerLevel = 0f;
             s.Play();
             Destroy(go, clip.length + 0.1f);

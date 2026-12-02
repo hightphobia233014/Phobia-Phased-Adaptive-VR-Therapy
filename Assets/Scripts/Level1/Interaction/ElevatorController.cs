@@ -136,6 +136,35 @@ namespace FearExposure.Level1
             BuildLegacyFloorsIfNeeded();
             if (cabRoot != null && cabShell != null)
                 _cabFloorOffset = cabShell.bounds.min.y - cabRoot.position.y;
+            UnblockDoorFrames();
+        }
+
+        /// <summary>
+        /// Ensures rooftop/stairway U-frames (Elevator_DoorFrame, StairDoor_Frame) use a hollow concave MeshCollider
+        /// instead of a solid BoxCollider that would seal the elevator doorway when doors slide open.
+        /// </summary>
+        private static void UnblockDoorFrames()
+        {
+            BoxCollider[] boxes = FindObjectsByType<BoxCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < boxes.Length; i++)
+            {
+                BoxCollider bc = boxes[i];
+                if (bc == null || bc.isTrigger) continue;
+                string n = bc.gameObject.name;
+                if (n != "Elevator_DoorFrame" && n != "StairDoor_Frame") continue;
+
+                GameObject go = bc.gameObject;
+                Destroy(bc);
+                MeshFilter mf = go.GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null && go.GetComponent<MeshCollider>() == null)
+                {
+                    MeshCollider mc = go.AddComponent<MeshCollider>();
+                    mc.sharedMesh = mf.sharedMesh;
+                    mc.convex = false;
+                }
+                Physics.SyncTransforms();
+                Debug.Log("[Elevator] Replaced doorway-blocking BoxCollider on '" + n + "' with hollow MeshCollider.", go);
+            }
         }
 
         private void OnEnable()

@@ -160,6 +160,15 @@ namespace FearExposure.Level1
                     _timerText.text = $"{currentSec:F1}s / {dwellSec:F1}s";
                     _timerText.color = warmupColor;
                 }
+                else if (!_activeTarget.IsInGateZone && _activeTarget.CurrentAngle <= _activeTarget.ConeAngle * 1.6f)
+                {
+                    _centerDot.color = warmupColor;
+                    _centerDot.rectTransform.sizeDelta = new Vector2(10f, 10f);
+                    _progressRing.fillAmount = 0f;
+                    _progressRing.color = warmupColor;
+                    _timerText.text = "Move to viewing zone";
+                    _timerText.color = warmupColor;
+                }
                 else
                 {
                     _centerDot.color = idleColor;
