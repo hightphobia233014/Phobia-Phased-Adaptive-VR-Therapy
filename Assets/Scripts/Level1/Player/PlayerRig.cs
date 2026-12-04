@@ -134,6 +134,7 @@ namespace FearExposure.Level1
 
             if (headCamera != null)
             {
+                if (headCamera.nearClipPlane > 0.05f) headCamera.nearClipPlane = 0.05f;
                 if (headCamera.farClipPlane < 2500f) headCamera.farClipPlane = 2500f;
                 if (headCamera.GetComponent<GazeReticle>() == null)
                     headCamera.gameObject.AddComponent<GazeReticle>();

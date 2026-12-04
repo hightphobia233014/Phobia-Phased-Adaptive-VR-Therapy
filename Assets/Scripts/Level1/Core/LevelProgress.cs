@@ -10,6 +10,8 @@ namespace FearExposure.Level1
     {
         private const string UnlockedPrefix = "FE_LevelUnlocked_";
         private const string BestKey = "FE_Level1_BestCourage";
+        private const string LastCourageKey = "FE_Level1_LastCourage";
+        private const string PendingL2IntroKey = "FE_PendingLevel2Intro";
         private const string TherapistKey = "FE_TherapistApproved";
 
         public static bool TherapistApproved
@@ -36,12 +38,33 @@ namespace FearExposure.Level1
         }
 
         public static int BestCourage { get { return PlayerPrefs.GetInt(BestKey, 0); } }
+        public static int LastLevel1Courage { get { return PlayerPrefs.GetInt(LastCourageKey, 0); } }
 
-        public static void RecordLevel1(int points)
+        public static void RecordLevel1(int points, bool unlockNext = false)
         {
-            if (points <= BestCourage) return;
-            PlayerPrefs.SetInt(BestKey, points);
+            PlayerPrefs.SetInt(LastCourageKey, Mathf.Max(0, points));
+            if (points > BestCourage)
+                PlayerPrefs.SetInt(BestKey, points);
+            if (unlockNext)
+                PlayerPrefs.SetInt(UnlockedPrefix + 2, 1);
             PlayerPrefs.Save();
+        }
+
+        public static void SetPendingLevel2Intro(bool pending)
+        {
+            PlayerPrefs.SetInt(PendingL2IntroKey, pending ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        public static bool ConsumePendingLevel2Intro()
+        {
+            bool pending = PlayerPrefs.GetInt(PendingL2IntroKey, 0) == 1;
+            if (pending)
+            {
+                PlayerPrefs.DeleteKey(PendingL2IntroKey);
+                PlayerPrefs.Save();
+            }
+            return pending;
         }
 
         /// <summary>Testing helper: wipes everything this game saved.</summary>
@@ -50,6 +73,8 @@ namespace FearExposure.Level1
             PlayerPrefs.DeleteKey(UnlockedPrefix + 2);
             PlayerPrefs.DeleteKey(UnlockedPrefix + 3);
             PlayerPrefs.DeleteKey(BestKey);
+            PlayerPrefs.DeleteKey(LastCourageKey);
+            PlayerPrefs.DeleteKey(PendingL2IntroKey);
             PlayerPrefs.DeleteKey(TherapistKey);
             PlayerPrefs.Save();
         }

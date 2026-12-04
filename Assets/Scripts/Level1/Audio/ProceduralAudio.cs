@@ -13,24 +13,31 @@ namespace FearExposure.Level1
         private const int Rate = 44100;
         private static readonly System.Random Rng = new System.Random(4242);
 
-        private static AudioClip _windLow, _windHigh, _city, _room, _elevatorHum, _ding, _door, _click, _whoosh, _chirp, _creak, _heart, _horn, _carPass, _birdCall, _calmPad;
+        private static AudioClip _windLow, _windHigh, _city, _room, _elevatorHum, _ding, _door, _click, _whoosh, _chirp, _creak, _heart, _horn, _carPass, _birdCall, _calmPad, _levelComplete;
 
-        public static AudioClip WindLow { get { return _windLow ?? (_windLow = MakeWindLow()); } }
-        public static AudioClip WindHigh { get { return _windHigh ?? (_windHigh = MakeWindHigh()); } }
-        public static AudioClip City { get { return _city ?? (_city = MakeCity()); } }
-        public static AudioClip RoomTone { get { return _room ?? (_room = MakeRoom()); } }
-        public static AudioClip ElevatorHum { get { return _elevatorHum ?? (_elevatorHum = MakeElevatorHum()); } }
-        public static AudioClip Ding { get { return _ding ?? (_ding = MakeDing()); } }
-        public static AudioClip DoorSlide { get { return _door ?? (_door = MakeDoor()); } }
-        public static AudioClip Click { get { return _click ?? (_click = MakeClick()); } }
-        public static AudioClip Whoosh { get { return _whoosh ?? (_whoosh = MakeWhoosh()); } }
-        public static AudioClip Chirp { get { return _chirp ?? (_chirp = MakeChirp()); } }
-        public static AudioClip Creak { get { return _creak ?? (_creak = MakeCreak()); } }
-        public static AudioClip Heartbeat { get { return _heart ?? (_heart = MakeHeart()); } }
-        public static AudioClip Horn { get { return _horn ?? (_horn = MakeHorn()); } }
-        public static AudioClip CarPass { get { return _carPass ?? (_carPass = MakeCarPass()); } }
-        public static AudioClip BirdCall { get { return _birdCall ?? (_birdCall = MakeBirdCall()); } }
-        public static AudioClip CalmPad { get { return _calmPad ?? (_calmPad = MakeCalmPad()); } }
+        private static AudioClip GetOrCreate(ref AudioClip cache, Func<AudioClip> factory)
+        {
+            if (cache == null) cache = factory();
+            return cache;
+        }
+
+        public static AudioClip WindLow { get { return GetOrCreate(ref _windLow, MakeWindLow); } }
+        public static AudioClip WindHigh { get { return GetOrCreate(ref _windHigh, MakeWindHigh); } }
+        public static AudioClip City { get { return GetOrCreate(ref _city, MakeCity); } }
+        public static AudioClip RoomTone { get { return GetOrCreate(ref _room, MakeRoom); } }
+        public static AudioClip ElevatorHum { get { return GetOrCreate(ref _elevatorHum, MakeElevatorHum); } }
+        public static AudioClip Ding { get { return GetOrCreate(ref _ding, MakeDing); } }
+        public static AudioClip DoorSlide { get { return GetOrCreate(ref _door, MakeDoor); } }
+        public static AudioClip Click { get { return GetOrCreate(ref _click, MakeClick); } }
+        public static AudioClip Whoosh { get { return GetOrCreate(ref _whoosh, MakeWhoosh); } }
+        public static AudioClip Chirp { get { return GetOrCreate(ref _chirp, MakeChirp); } }
+        public static AudioClip Creak { get { return GetOrCreate(ref _creak, MakeCreak); } }
+        public static AudioClip Heartbeat { get { return GetOrCreate(ref _heart, MakeHeart); } }
+        public static AudioClip Horn { get { return GetOrCreate(ref _horn, MakeHorn); } }
+        public static AudioClip CarPass { get { return GetOrCreate(ref _carPass, MakeCarPass); } }
+        public static AudioClip BirdCall { get { return GetOrCreate(ref _birdCall, MakeBirdCall); } }
+        public static AudioClip CalmPad { get { return GetOrCreate(ref _calmPad, MakeCalmPad); } }
+        public static AudioClip LevelComplete { get { return GetOrCreate(ref _levelComplete, MakeLevelComplete); } }
 
         // ------------------------------------------------------------------ building blocks
 
@@ -428,6 +435,32 @@ namespace FearExposure.Level1
             }
             Normalize(d, 0.35f);
             return Clip("Calm_Pad", MakeLoop(d, 2, 1.5f), 2);
+        }
+
+        private static AudioClip MakeLevelComplete()
+        {
+            float secs = 1.85f;
+            int n = (int)(secs * Rate);
+            float[] d = new float[n];
+            float[] notes = { 523.25f, 659.25f, 783.99f, 1046.50f }; // C5 - E5 - G5 - C6 ascending chime
+            float[] offsets = { 0.00f, 0.13f, 0.26f, 0.42f };
+
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate;
+                float s = 0f;
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float nt = t - offsets[k];
+                    if (nt <= 0f) continue;
+                    float env = Env(nt, 0.008f, k == 3 ? 0.85f : 0.55f);
+                    float f = notes[k];
+                    s += env * (0.75f * Mathf.Sin(2f * Mathf.PI * f * nt) + 0.25f * Mathf.Sin(2f * Mathf.PI * f * 2f * nt));
+                }
+                d[i] = s;
+            }
+            Normalize(d, 0.55f);
+            return Clip("Level_Complete", d, 1);
         }
     }
 }

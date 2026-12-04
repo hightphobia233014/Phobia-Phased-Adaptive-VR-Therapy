@@ -62,6 +62,8 @@ namespace FearExposure.Level2
         private int _activeTaskStars;
         private int _activeTaskCoins;
         private string _activeTaskBadge;
+        private bool _arrivedFromLevel1;
+        private int _carriedCourage;
 
         public Stage CurrentStage => _stage;
         public int TotalCoins => _totalCoinsEarned;
@@ -138,8 +140,15 @@ namespace FearExposure.Level2
 
         private IEnumerator Start()
         {
-            // Give PlayerRig one frame to settle XR Origin height before placing player
-            yield return null;
+            _arrivedFromLevel1 = LevelProgress.ConsumePendingLevel2Intro();
+            _carriedCourage = LevelProgress.LastLevel1Courage > 0
+                ? LevelProgress.LastLevel1Courage
+                : LevelProgress.BestCourage;
+
+            GameObject curtain = CreateFadeCurtain(out Material curtainMat);
+
+            // Give PlayerRig a brief moment to settle XR Origin height under cover of the black curtain
+            yield return new WaitForSeconds(0.25f);
 
             if (startWithLiftRide && elevator != null)
             {
@@ -150,6 +159,58 @@ namespace FearExposure.Level2
                 elevator?.InstantMoveToRoof();
                 BeginTask1Flow();
             }
+
+            if (curtain != null)
+            {
+                float elapsed = 0f;
+                const float fadeDuration = 1.05f;
+                while (elapsed < fadeDuration)
+                {
+                    elapsed += Time.unscaledDeltaTime;
+                    float alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / fadeDuration));
+                    if (curtainMat != null) MaterialUtil.SetColor(curtainMat, new Color(0f, 0f, 0f, alpha));
+                    yield return null;
+                }
+                Destroy(curtain);
+                if (curtainMat != null) Destroy(curtainMat);
+            }
+
+            if (_arrivedFromLevel1)
+            {
+                _audio?.PlayUiClick();
+            }
+        }
+
+        private static GameObject CreateFadeCurtain(out Material mat)
+        {
+            mat = null;
+            Transform head = PlayerRig.Instance != null ? PlayerRig.Instance.Head : (Camera.main != null ? Camera.main.transform : null);
+            if (head == null) return null;
+
+            Shader s = Shader.Find("Universal Render Pipeline/Unlit")
+                       ?? Shader.Find("Unlit/Color")
+                       ?? Shader.Find("Standard");
+            if (s == null) return null;
+
+            GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "Level2EntryFadeCurtain (runtime)";
+            Collider col = quad.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+            quad.transform.SetParent(head, false);
+            quad.transform.localPosition = new Vector3(0f, 0f, 0.25f);
+            quad.transform.localRotation = Quaternion.identity;
+            quad.transform.localScale = new Vector3(2.6f, 2.6f, 1f);
+
+            Renderer r = quad.GetComponent<Renderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            mat = new Material(s);
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+            if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+            mat.renderQueue = 4000;
+            MaterialUtil.SetColor(mat, Color.black);
+            r.sharedMaterial = mat;
+            return quad;
         }
 
         private void BeginLiftStage()
@@ -157,10 +218,16 @@ namespace FearExposure.Level2
             _stage = Stage.LiftRide;
             elevator.BeginLobbyPhase();
             PlayerRig.Instance?.TeleportFeetTo(elevator.GetGroundLobbySpawnWorld(), 90f);
+            string introBody = _arrivedFromLevel1
+                ? "Welcome to Level 2! Step into the illuminated lift ring and press 'RIDE TO ROOF (400m)' or E."
+                : "Step into the illuminated lift ring and press 'RIDE TO ROOF (400m)' or E.";
+            string footer = _carriedCourage > 0
+                ? $"Level 1 Courage: {_carriedCourage} pts  |  Safe Room: B / Y / Menu (F9)"
+                : "Safe Room available any time: Press B / Y / Menu (F9)";
             _hud.SetText(
                 "Level 2: Skyline Glass Lift",
-                "Step into the illuminated lift ring and press 'RIDE TO ROOF (400m)' or E.",
-                "Safe Room available any time: Press B / Y / Menu (F9)",
+                introBody,
+                footer,
                 0f,
                 Level2WorldUIFactory.AccentCyan);
         }
@@ -215,10 +282,13 @@ namespace FearExposure.Level2
                     : (elevator.PlayerIsInsideCab
                         ? "Inside lift! Click 'RIDE TO ROOF (400m)' or press E to ascend."
                         : "Step inside the glass elevator cab (cyan ring) to begin your ascent.");
+                string liftFooter = (!elevator.IsRiding && _carriedCourage > 0)
+                    ? $"Level 1 Courage: {_carriedCourage} pts  |  Safe Room: B/Y (F9)"
+                    : "Tip: Keep knees slightly unlocked • Safe Room: B/Y (F9)";
                 _hud.SetText(
                     $"Glass Skyline Lift • Floor {elevator.CurrentFloorLabel}",
                     inst,
-                    "Tip: Keep knees slightly unlocked • Safe Room: B/Y (F9)",
+                    liftFooter,
                     elevator.RideProgress01,
                     Level2WorldUIFactory.AccentCyan);
             }

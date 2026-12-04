@@ -10,6 +10,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.UI;
 using FearExposure.Level1;
 
 namespace FearExposure.Level1.Editor
@@ -125,6 +126,7 @@ namespace FearExposure.Level1.Editor
             AmbienceController ambience = systems.Find("Ambience").GetComponent<AmbienceController>();
             InstructionPanel instructions = systems.Find("InstructionPanel").GetComponent<InstructionPanel>();
             CompletionScreen completionScreen = systems.Find("CompletionScreen").GetComponent<CompletionScreen>();
+            SetupCompletionScreenHierarchy(systems.Find("CompletionScreen"), completionScreen);
             ComfortReturn comfortReturn = systems.Find("ComfortReturn").GetComponent<ComfortReturn>();
 
             // -------------------------------------------------------------
@@ -1218,6 +1220,48 @@ namespace FearExposure.Level1.Editor
                 rt.offsetMax = Vector2.zero;
             }
             return fillImg;
+        }
+
+        private static void SetupCompletionScreenHierarchy(Transform screenT, CompletionScreen screen)
+        {
+            if (screenT == null || screen == null) return;
+            Transform canvasT = screenT.Find("CompletionCanvas");
+            if (canvasT != null)
+            {
+                var dupRay = screenT.GetComponent<TrackedDeviceGraphicRaycaster>();
+                if (dupRay != null) GameObject.DestroyImmediate(dupRay);
+                var dupCanvas = screenT.GetComponent<Canvas>();
+                if (dupCanvas != null) GameObject.DestroyImmediate(dupCanvas);
+
+                canvasT.localScale = Vector3.one * 0.0014f;
+                var rt = canvasT.GetComponent<RectTransform>();
+                if (rt != null)
+                {
+                    rt.anchorMin = new Vector2(0.5f, 0.5f);
+                    rt.anchorMax = new Vector2(0.5f, 0.5f);
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = Vector2.zero;
+                    rt.sizeDelta = new Vector2(1140f, 860f);
+                }
+
+                var canvas = canvasT.GetComponent<Canvas>() ?? canvasT.gameObject.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.WorldSpace;
+                canvas.sortingOrder = 30;
+                canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1
+                    | AdditionalCanvasShaderChannels.Normal
+                    | AdditionalCanvasShaderChannels.Tangent;
+                if (canvasT.GetComponent<TrackedDeviceGraphicRaycaster>() == null)
+                    canvasT.gameObject.AddComponent<TrackedDeviceGraphicRaycaster>();
+            }
+
+            SerializedObject so = new SerializedObject(screen);
+            so.FindProperty("nextSceneName").stringValue = "Level-02";
+            so.FindProperty("distance").floatValue = 2.0f;
+            so.FindProperty("fadeDuration").floatValue = 0.7f;
+            so.FindProperty("autoContinueOnComplete").boolValue = true;
+            so.FindProperty("autoContinueSeconds").floatValue = 6f;
+            so.FindProperty("panelScale").floatValue = 0.0014f;
+            so.ApplyModifiedProperties();
         }
     }
 }

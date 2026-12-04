@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b29dff9605f47d4e8d863914c758ef6, type: 3}
+  m_Name: ConfinedAudioBank
+  m_EditorClassIdentifier: Assembly-CSharp::FearExposure.Confined.ConfinedAudioBank
+  musicCorridor: {fileID: 8300000, guid: 4de1454136059e84a9738c786eff5df4, type: 3}
+  musicTunnels: {fileID: 8300000, guid: fa3329269d9234c4b8a2e7988b449419, type: 3}
+  musicBunker: {fileID: 8300000, guid: 1e72cf4d034bbb7448270fd9a49284bb, type: 3}
+  musicDamaged: {fileID: 8300000, guid: 23e425ed27dd4bd458897fe6b5f63ffe, type: 3}
+  musicExitTheme: {fileID: 8300000, guid: f2e060d6514dee24a91225602d9fe4dd, type: 3}
+  ventilationHum: {fileID: 8300000, guid: d29701074bf512a418c8525d385a9bbb, type: 3}
+  fluorescentBuzz: {fileID: 8300000, guid: a0aa2c536cf7c5e49aaf7b47b822794a, type: 3}
+  waterDrip: {fileID: 8300000, guid: de776a2bdaaf44641855df9488fd3243, type: 3}
+  pumpThrob: {fileID: 8300000, guid: 4837dba1707f06548b8273902abf728e, type: 3}
+  waterLapping: {fileID: 8300000, guid: 9cbca868a4ff30e48aa83de41a632345, type: 3}
+  forestBirds: {fileID: 8300000, guid: 351442f1217be234f9a57e5fdcaf3140, type: 3}
+  truckIdle: {fileID: 8300000, guid: ef7a84467302102449c4e142342933c1, type: 3}
+  windOutside: {fileID: 8300000, guid: 9bc25f57f1ebaec43a5dd543eef6bcc6, type: 3}
+  breathingLoop: {fileID: 8300000, guid: 4ff36a8e17d4f4945a2510b08f0e4de8, type: 3}
+  heartbeatLoop: {fileID: 8300000, guid: ade8a80f56caf114fa7da7feb294b78e, type: 3}
+  footsteps:
+  - {fileID: 8300000, guid: d23f5055c498b1a4a9651777c6b381a1, type: 3}
+  - {fileID: 8300000, guid: d3f9e2fcd5d1f4942a1e447b311bb0e0, type: 3}
+  - {fileID: 8300000, guid: 6f993dfa3651fd340b0c3bd1117fde59, type: 3}
+  - {fileID: 8300000, guid: 69258f82554eed54789e0a069bd6325f, type: 3}
+  figureHum: {fileID: 8300000, guid: 480ca157b964bc749a891dfaac539555, type: 3}
+  stinger: {fileID: 8300000, guid: 525c23d9c246bc84198c702d66f84322, type: 3}
+  lampPop: {fileID: 8300000, guid: 6589d9d92bd50cf489c92db414a605a7, type: 3}
+  scrape: {fileID: 8300000, guid: cb2583d0ee6fc66438e801cfea8d0dad, type: 3}
+  metalSlam: {fileID: 8300000, guid: ce88f037df0167d45b487dd4df917228, type: 3}
+  metalKnock: {fileID: 8300000, guid: bc99af01792fb2045b714d3710d82d9d, type: 3}
+  pipeGroan: {fileID: 8300000, guid: b5e60fa0896dc604992388442c69dfd0, type: 3}
+  splash: {fileID: 8300000, guid: 7be6577b5088a1848925fbba3461f769, type: 3}
+  rubbleFall: {fileID: 8300000, guid: 7265018c001a8844ea4989c1f05c494a, type: 3}
+  alarm: {fileID: 8300000, guid: fc331d6a80e4dfa4d813449894e78e31, type: 3}
+  buzzerWrong: {fileID: 8300000, guid: 660963a2f657a57438352babcb852cd3, type: 3}
+  chime: {fileID: 8300000, guid: f9c810829ac207c4d85576f3849dd4be, type: 3}
+  buttonClick: {fileID: 8300000, guid: e37fa300598fc3045b05ff26dad5399d, type: 3}
+  relayClunk: {fileID: 8300000, guid: 45db735960be6cf42aaf9adf2eca57d3, type: 3}
+  pickup: {fileID: 8300000, guid: 9aa9ce06fca145f45b21499e9ffd13cf, type: 3}
+  generatorStart: {fileID: 8300000, guid: 7aa17e87f55fab04592bb946517c56d0, type: 3}
+  motorGrind: {fileID: 8300000, guid: 8aaead40fac161441bdac3c3f0939ec6, type: 3}
+  doorCreak: {fileID: 8300000, guid: dc8c8a513fa830243af25ff48ea8554e, type: 3}
+  airRush: {fileID: 8300000, guid: 8d0753612e267c84a96c5ec9067ee259, type: 3}
+  radioChatter: {fileID: 8300000, guid: 876017e04033f9141bf165cf2e94aa73, type: 3}
+  collapseRumble: {fileID: 8300000, guid: e0ed84dde9ba2e343af6cccaad95fa05, type: 3}
+  drinkPotion: {fileID: 8300000, guid: b70c1c65bc6f8854aba4902bf1b7f77f, type: 3}

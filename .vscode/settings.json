@@ -56,6 +56,24 @@
         "temp/": true,
         "Temp/": true
     },
+    "files.watcherExclude": {
+        "**/.git/objects/**": true,
+        "**/.git/subtree-cache/**": true,
+        "**/.utmp/**": true,
+        "**/Library/**": true,
+        "**/library/**": true,
+        "**/Temp/**": true,
+        "**/temp/**": true,
+        "**/Logs/**": true,
+        "**/logs/**": true,
+        "**/build/**": true,
+        "**/Build/**": true,
+        "**/Builds/**": true,
+        "**/UserSettings/**": true,
+        "**/obj/**": true,
+        "**/Obj/**": true
+    },
+    "git.autofetch": false,
     "files.associations": {
         "*.asset": "yaml",
         "*.meta": "yaml",

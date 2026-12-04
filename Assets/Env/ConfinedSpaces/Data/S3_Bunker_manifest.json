@@ -1,0 +1,4693 @@
+{
+ "section": "S3_Bunker",
+ "lights": [
+  {
+   "name": "L_Airlock",
+   "type": "POINT",
+   "pos": [
+    -7.5,
+    93.4000015258789,
+    2.4000000953674316
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    0.800000011920929,
+    0.9200000166893005,
+    1.0
+   ],
+   "energy": 140.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_Branch",
+   "type": "POINT",
+   "pos": [
+    2.5,
+    119.4000015258789,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 40.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_Bunk_A",
+   "type": "POINT",
+   "pos": [
+    -8.699999809265137,
+    105.9000015258789,
+    2.4000000953674316
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 90.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_Bunk_B",
+   "type": "POINT",
+   "pos": [
+    -6.099999904632568,
+    105.9000015258789,
+    2.4000000953674316
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.10000000149011612,
+    0.05000000074505806
+   ],
+   "energy": 60.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C1_0",
+   "type": "POINT",
+   "pos": [
+    -7.5,
+    97.9000015258789,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 55.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C1_1",
+   "type": "POINT",
+   "pos": [
+    -7.5,
+    101.9000015258789,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 55.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C2_0",
+   "type": "POINT",
+   "pos": [
+    -15.0,
+    106.0,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 45.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C2_1",
+   "type": "POINT",
+   "pos": [
+    -18.899999618530273,
+    111.9000015258789,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 45.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C3_0",
+   "type": "POINT",
+   "pos": [
+    -7.5,
+    111.4000015258789,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 50.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C3_1",
+   "type": "POINT",
+   "pos": [
+    -4.0,
+    114.80000305175781,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.10000000149011612,
+    0.05000000074505806
+   ],
+   "energy": 50.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C3_2",
+   "type": "POINT",
+   "pos": [
+    -1.100000023841858,
+    119.9000015258789,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 50.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C4",
+   "type": "POINT",
+   "pos": [
+    -8.0,
+    127.0,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 50.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C4b",
+   "type": "POINT",
+   "pos": [
+    -10.899999618530273,
+    130.39999389648438,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 50.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C5_0",
+   "type": "POINT",
+   "pos": [
+    -1.0,
+    105.4000015258789,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 45.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_C5_1",
+   "type": "POINT",
+   "pos": [
+    1.899999976158142,
+    109.9000015258789,
+    2.0999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 45.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_CR_ConsoleGlow",
+   "type": "POINT",
+   "pos": [
+    -8.5,
+    136.60000610351562,
+    1.2999999523162842
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    0.699999988079071,
+    0.6000000238418579,
+    1.0
+   ],
+   "energy": 25.0,
+   "spot_deg": 0.0,
+   "radius": 0.5,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_CR_Indicators",
+   "type": "POINT",
+   "pos": [
+    -10.0,
+    141.0,
+    2.799999952316284
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.10000000149011612,
+    0.05000000074505806
+   ],
+   "energy": 30.0,
+   "spot_deg": 0.0,
+   "radius": 0.20000000298023224,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_CR_Panel0",
+   "type": "AREA",
+   "pos": [
+    -11.5,
+    136.39999389648438,
+    3.299999952316284
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    0.800000011920929,
+    0.9200000166893005,
+    1.0
+   ],
+   "energy": 160.0,
+   "spot_deg": 0.0,
+   "radius": 0.0,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_CR_Panel1",
+   "type": "AREA",
+   "pos": [
+    -7.5,
+    136.39999389648438,
+    3.299999952316284
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    0.800000011920929,
+    0.9200000166893005,
+    1.0
+   ],
+   "energy": 160.0,
+   "spot_deg": 0.0,
+   "radius": 0.0,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_CR_Panel2",
+   "type": "AREA",
+   "pos": [
+    -11.5,
+    139.89999389648438,
+    3.299999952316284
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    0.800000011920929,
+    0.9200000166893005,
+    1.0
+   ],
+   "energy": 160.0,
+   "spot_deg": 0.0,
+   "radius": 0.0,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_CR_Panel3",
+   "type": "AREA",
+   "pos": [
+    -7.5,
+    139.89999389648438,
+    3.299999952316284
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    0.800000011920929,
+    0.9200000166893005,
+    1.0
+   ],
+   "energy": 160.0,
+   "spot_deg": 0.0,
+   "radius": 0.0,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_FuseSpot",
+   "type": "SPOT",
+   "pos": [
+    9.5,
+    121.80000305175781,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.800000011920929,
+    0.550000011920929
+   ],
+   "energy": 60.0,
+   "spot_deg": 45.00000125223908,
+   "radius": 0.05000000074505806,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_Generator",
+   "type": "POINT",
+   "pos": [
+    8.0,
+    117.4000015258789,
+    2.5999999046325684
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.10000000149011612,
+    0.05000000074505806
+   ],
+   "energy": 80.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_MedBay",
+   "type": "POINT",
+   "pos": [
+    -1.5,
+    125.9000015258789,
+    2.4000000953674316
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    0.6000000238418579,
+    1.0,
+    0.550000011920929
+   ],
+   "energy": 110.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_Storage",
+   "type": "POINT",
+   "pos": [
+    -18.5,
+    119.9000015258789,
+    2.4000000953674316
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    1.0,
+    0.75,
+    0.44999998807907104
+   ],
+   "energy": 60.0,
+   "spot_deg": 0.0,
+   "radius": 0.07999999821186066,
+   "collection": "S3_Lights"
+  },
+  {
+   "name": "L_Stub_Beyond",
+   "type": "POINT",
+   "pos": [
+    -10.0,
+    147.39999389648438,
+    1.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "color": [
+    0.6000000238418579,
+    0.75,
+    1.0
+   ],
+   "energy": 40.0,
+   "spot_deg": 0.0,
+   "radius": 0.30000001192092896,
+   "collection": "S3_Lights"
+  }
+ ],
+ "materials": {
+  "Btn1_Red_Glow": {
+   "base": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "emission_strength": 0.15000000596046448,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "Btn2_Green_Glow": {
+   "base": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 0.15000000596046448,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "Btn3_Blue_Glow": {
+   "base": [
+    0.10000000149011612,
+    0.3499999940395355,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    0.3499999940395355,
+    1.0
+   ],
+   "emission_strength": 0.15000000596046448,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "Btn4_Yellow_Glow": {
+   "base": [
+    1.0,
+    0.8500000238418579,
+    0.05000000074505806,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.8500000238418579,
+    0.05000000074505806
+   ],
+   "emission_strength": 0.15000000596046448,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "Btn5_Orange_Glow": {
+   "base": [
+    1.0,
+    0.4000000059604645,
+    0.019999999552965164,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.4000000059604645,
+    0.019999999552965164
+   ],
+   "emission_strength": 0.15000000596046448,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "Btn6_Purple_Glow": {
+   "base": [
+    0.6499999761581421,
+    0.10000000149011612,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.6499999761581421,
+    0.10000000149011612,
+    1.0
+   ],
+   "emission_strength": 0.15000000596046448,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E2_OrangeBeacon": {
+   "base": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.3499999940395355,
+    0.019999999552965164
+   ],
+   "emission_strength": 12.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E2_SickGreen": {
+   "base": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.550000011920929,
+    1.0,
+    0.44999998807907104
+   ],
+   "emission_strength": 6.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_BtnBlue": {
+   "base": [
+    0.10000000149011612,
+    0.3499999940395355,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    0.3499999940395355,
+    1.0
+   ],
+   "emission_strength": 6.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_BtnGreen": {
+   "base": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 6.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_BtnOrange": {
+   "base": [
+    1.0,
+    0.4000000059604645,
+    0.019999999552965164,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.4000000059604645,
+    0.019999999552965164
+   ],
+   "emission_strength": 6.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_BtnPurple": {
+   "base": [
+    0.6499999761581421,
+    0.10000000149011612,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.6499999761581421,
+    0.10000000149011612,
+    1.0
+   ],
+   "emission_strength": 6.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_BtnRed": {
+   "base": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "emission_strength": 6.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_BtnYellow": {
+   "base": [
+    1.0,
+    0.8500000238418579,
+    0.05000000074505806,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.8500000238418579,
+    0.05000000074505806
+   ],
+   "emission_strength": 6.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_ColdLamp": {
+   "base": [
+    0.800000011920929,
+    0.949999988079071,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.800000011920929,
+    0.949999988079071,
+    1.0
+   ],
+   "emission_strength": 9.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_Feedback1": {
+   "base": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.11999999731779099,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_Feedback2": {
+   "base": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.11999999731779099,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_Feedback3": {
+   "base": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.11999999731779099,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_Feedback4": {
+   "base": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.11999999731779099,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_Feedback5": {
+   "base": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.11999999731779099,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_Feedback6": {
+   "base": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.11999999731779099,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_FuseGlow": {
+   "base": [
+    1.0,
+    0.550000011920929,
+    0.10000000149011612,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.550000011920929,
+    0.10000000149011612
+   ],
+   "emission_strength": 3.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_Indicator1": {
+   "base": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "emission_strength": 8.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_Indicator2": {
+   "base": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "emission_strength": 8.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_Indicator3": {
+   "base": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "emission_strength": 8.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_IndicatorGreen": {
+   "base": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 8.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_IndicatorRed": {
+   "base": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "emission_strength": 8.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_LampOff": {
+   "base": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.11999999731779099,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_PowerLamp": {
+   "base": [
+    0.11999999731779099,
+    0.11999999731779099,
+    0.11999999731779099,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.6000000238418579,
+    0.10000000149011612
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_ScreenStatic": {
+   "base": [
+    0.5,
+    0.75,
+    0.6000000238418579,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.5,
+    0.75,
+    0.6000000238418579
+   ],
+   "emission_strength": 2.5,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E3_WarmLamp": {
+   "base": [
+    1.0,
+    0.7799999713897705,
+    0.5,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.7799999713897705,
+    0.5
+   ],
+   "emission_strength": 8.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E_ColdTube": {
+   "base": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    0.75,
+    1.0,
+    0.8999999761581421
+   ],
+   "emission_strength": 10.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E_RedEmergency": {
+   "base": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.05999999865889549,
+    0.029999999329447746
+   ],
+   "emission_strength": 6.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "E_WarmBulb": {
+   "base": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    0.7799999713897705,
+    0.5
+   ],
+   "emission_strength": 8.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M2_BlockWall": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "concrete_block_wall_02_diff",
+   "normal": "concrete_block_wall_02_nor_gl",
+   "ms": "concrete_block_wall_02_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.5,
+    0.5
+   ]
+  },
+  "M2_Blood": {
+   "base": [
+    0.11999999731779099,
+    0.004999999888241291,
+    0.004000000189989805,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.3499999940395355,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M2_BunkerDoor": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.6000000238418579,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "rusted_shutter_diff",
+   "normal": "rusted_shutter_nor_gl",
+   "ms": "rusted_shutter_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.6000000238418579,
+    0.6000000238418579
+   ]
+  },
+  "M2_Ceiling": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "concrete_layers_02_diff",
+   "normal": "concrete_layers_02_nor_gl",
+   "ms": "concrete_layers_02_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.5,
+    0.5
+   ]
+  },
+  "M2_Cloth": {
+   "base": [
+    0.07999999821186066,
+    0.09000000357627869,
+    0.07000000029802322,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.949999988079071,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M2_Corrugated": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.6000000238418579,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "rusty_corrugated_iron_diff",
+   "normal": "rusty_corrugated_iron_nor_gl",
+   "ms": "rusty_corrugated_iron_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.800000011920929,
+    0.800000011920929
+   ]
+  },
+  "M2_Floor": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "damaged_concrete_floor_diff",
+   "normal": "damaged_concrete_floor_nor_gl",
+   "ms": "damaged_concrete_floor_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.5,
+    0.5
+   ]
+  },
+  "M2_MetalGrid": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.699999988079071,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "rusty_metal_grid_diff",
+   "normal": "rusty_metal_grid_nor_gl",
+   "ms": "rusty_metal_grid_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.5,
+    0.5
+   ]
+  },
+  "M2_RedStripe": {
+   "base": [
+    0.3199999928474426,
+    0.019999999552965164,
+    0.014999999664723873,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.699999988079071,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M2_Shadow": {
+   "base": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 1.0,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M2_Water": {
+   "base": [
+    0.014999999664723873,
+    0.019999999552965164,
+    0.019999999552965164,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.019999999552965164,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_ChairFrame": {
+   "base": [
+    0.07999999821186066,
+    0.07999999821186066,
+    0.08500000089406967,
+    1.0
+   ],
+   "metallic": 0.800000011920929,
+   "roughness": 0.3499999940395355,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_ChairVinyl": {
+   "base": [
+    0.04500000178813934,
+    0.02500000037252903,
+    0.014999999664723873,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.550000011920929,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_Chrome": {
+   "base": [
+    0.699999988079071,
+    0.699999988079071,
+    0.699999988079071,
+    1.0
+   ],
+   "metallic": 1.0,
+   "roughness": 0.25,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_ConsoleSteel": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.550000011920929,
+   "roughness": 0.44999998807907104,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_ConsoleSteelDark": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.6000000238418579,
+   "roughness": 0.4000000059604645,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_CRTBeige": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_Floor": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "concrete_floor_painted_diff",
+   "normal": "concrete_floor_painted_nor_gl",
+   "ms": "concrete_floor_painted_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.5,
+    0.5
+   ]
+  },
+  "M3_MedEnamel": {
+   "base": [
+    0.6200000047683716,
+    0.6399999856948853,
+    0.6000000238418579,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.44999998807907104,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_MedRed": {
+   "base": [
+    0.5,
+    0.029999999329447746,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_MetalPlate": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.800000011920929,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "metal_plate_02_diff",
+   "normal": "metal_plate_02_nor_gl",
+   "ms": "metal_plate_02_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    1.0,
+    1.0
+   ]
+  },
+  "M3_Paint_BLUE": {
+   "base": [
+    0.10000000149011612,
+    0.3499999940395355,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.699999988079071,
+   "emission": [
+    0.10000000149011612,
+    0.3499999940395355,
+    1.0
+   ],
+   "emission_strength": 0.6000000238418579,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_Paint_GREEN": {
+   "base": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.699999988079071,
+   "emission": [
+    0.10000000149011612,
+    1.0,
+    0.15000000596046448
+   ],
+   "emission_strength": 0.6000000238418579,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_Paint_ORANGE": {
+   "base": [
+    1.0,
+    0.4000000059604645,
+    0.019999999552965164,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.699999988079071,
+   "emission": [
+    1.0,
+    0.4000000059604645,
+    0.019999999552965164
+   ],
+   "emission_strength": 0.6000000238418579,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_Paint_PURPLE": {
+   "base": [
+    0.6499999761581421,
+    0.10000000149011612,
+    1.0,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.699999988079071,
+   "emission": [
+    0.6499999761581421,
+    0.10000000149011612,
+    1.0
+   ],
+   "emission_strength": 0.6000000238418579,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_Paint_RED": {
+   "base": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.699999988079071,
+   "emission": [
+    1.0,
+    0.05000000074505806,
+    0.029999999329447746
+   ],
+   "emission_strength": 0.6000000238418579,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_Paint_YELLOW": {
+   "base": [
+    1.0,
+    0.8500000238418579,
+    0.05000000074505806,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.699999988079071,
+   "emission": [
+    1.0,
+    0.8500000238418579,
+    0.05000000074505806
+   ],
+   "emission_strength": 0.6000000238418579,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M3_PanelBlue": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.6000000238418579,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "blue_metal_plate_diff",
+   "normal": "blue_metal_plate_nor_gl",
+   "ms": "blue_metal_plate_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.800000011920929,
+    0.800000011920929
+   ]
+  },
+  "M3_Shutter": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.5,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "painted_metal_shutter_diff",
+   "normal": "painted_metal_shutter_nor_gl",
+   "ms": "painted_metal_shutter_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.800000011920929,
+    0.800000011920929
+   ]
+  },
+  "M3_Wall": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "concrete_wall_007_diff",
+   "normal": "concrete_wall_007_nor_gl",
+   "ms": "concrete_wall_007_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.5,
+    0.5
+   ]
+  },
+  "M_ConcreteCracked": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "cracked_concrete_wall_diff",
+   "normal": "cracked_concrete_wall_nor_gl",
+   "ms": "cracked_concrete_wall_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.5,
+    0.5
+   ]
+  },
+  "M_MetalPlate": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.8999999761581421,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "metal_plate_diff",
+   "normal": "metal_plate_nor_gl",
+   "ms": "metal_plate_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.5,
+    0.5
+   ]
+  },
+  "M_PaintedMetal": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.5,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "rusty_painted_metal_diff",
+   "normal": "rusty_painted_metal_nor_gl",
+   "ms": "rusty_painted_metal_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    1.0,
+    1.0
+   ]
+  },
+  "M_Paper": {
+   "base": [
+    0.550000011920929,
+    0.5199999809265137,
+    0.4399999976158142,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8999999761581421,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_PipeRust": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.800000011920929,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "rusty_metal_02_diff",
+   "normal": "rusty_metal_02_nor_gl",
+   "ms": "rusty_metal_02_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    1.5,
+    1.5
+   ]
+  },
+  "M_PosterBandBlue": {
+   "base": [
+    0.05000000074505806,
+    0.15000000596046448,
+    0.4000000059604645,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8500000238418579,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_PosterBandGreen": {
+   "base": [
+    0.05999999865889549,
+    0.30000001192092896,
+    0.10000000149011612,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8500000238418579,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_PosterBandRed": {
+   "base": [
+    0.550000011920929,
+    0.05000000074505806,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8500000238418579,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_PosterBandYellow": {
+   "base": [
+    0.8500000238418579,
+    0.6000000238418579,
+    0.05000000074505806,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8500000238418579,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_PosterInk": {
+   "base": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8500000238418579,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_PosterPaper": {
+   "base": [
+    0.8199999928474426,
+    0.7799999713897705,
+    0.6200000047683716,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.8500000238418579,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_Puddle": {
+   "base": [
+    0.05000000074505806,
+    0.04500000178813934,
+    0.03500000014901161,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.11999999731779099,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_RubberCable": {
+   "base": [
+    0.014999999664723873,
+    0.014999999664723873,
+    0.014999999664723873,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.550000011920929,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_SignText": {
+   "base": [
+    0.029999999329447746,
+    0.029999999329447746,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.6000000238418579,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_SignWhite": {
+   "base": [
+    0.699999988079071,
+    0.6800000071525574,
+    0.6000000238418579,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  },
+  "M_SupportSteel": {
+   "base": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929,
+    1.0
+   ],
+   "metallic": 0.6000000238418579,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": "green_metal_rust_diff",
+   "normal": "green_metal_rust_nor_gl",
+   "ms": "green_metal_rust_rough_MS",
+   "emission_tex": null,
+   "tiling": [
+    0.5,
+    0.5
+   ]
+  },
+  "M_YellowPaint": {
+   "base": [
+    0.550000011920929,
+    0.4000000059604645,
+    0.029999999329447746,
+    1.0
+   ],
+   "metallic": 0.0,
+   "roughness": 0.699999988079071,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "alpha": 1.0,
+   "albedo": null,
+   "normal": null,
+   "ms": null,
+   "emission_tex": null,
+   "tiling": [
+    1,
+    1
+   ]
+  }
+ },
+ "objects": {
+  "Airlock_InnerDoor": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "Airlock_Locker0": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "Airlock_Locker1": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "Airlock_Locker2": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "Airlock_Locker3": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "Airlock_LockerOpen": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "AXIS_PROBE_1_2_3": {
+   "type": "EMPTY",
+   "collection": "Scene Collection",
+   "parent": ""
+  },
+  "Bunk0_Frame0.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk0_Frame1.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk0_Mattress0.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk0_Mattress1.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk0_Post-0.45-0.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk0_Post-0.450.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk0_Post0.45-0.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk0_Post0.450.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk1_Frame0.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk1_Frame1.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk1_Mattress0.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk1_Mattress1.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk1_Post-0.45-0.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk1_Post-0.450.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk1_Post0.45-0.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk1_Post0.450.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk2_Frame0.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk2_Frame1.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk2_Mattress0.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk2_Mattress1.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk2_Post-0.45-0.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk2_Post-0.450.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk2_Post0.45-0.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk2_Post0.450.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk3_Frame0.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk3_Frame1.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk3_Mattress0.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk3_Mattress1.35": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk3_Post-0.45-0.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk3_Post-0.450.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk3_Post0.45-0.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk3_Post0.450.95": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk_BodyBag": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk_Handprint0": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk_Handprint1": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk_Handprint2": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunk_Writing": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Bunker_Shell": {
+   "type": "MESH",
+   "collection": "S3_Shell",
+   "parent": ""
+  },
+  "Button1_Label": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button1_Red": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button1_Red_Bezel": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button2_Green": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button2_Green_Bezel": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button2_Label": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button3_Blue": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button3_Blue_Bezel": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button3_Label": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button4_Label": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button4_Yellow": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button4_Yellow_Bezel": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button5_Label": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button5_Orange": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button5_Orange_Bezel": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button6_Label": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button6_Purple": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Button6_Purple_Bezel": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "Clue_Bunk_3": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Clue_Bunk_4": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Clue_MedNote": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Clue_MedNote_1": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Clue_MedNote_2": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Clue_MedNote_Foot": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Clue_MedNote_Head": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Clue_Store_5": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Clue_Store_6": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Console_Base": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Console_ButtonPanel": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "Console_FeedbackBoard": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "Console_FeedbackScreen": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Console_FuseLabel": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FuseSocket"
+  },
+  "Console_FuseSlot": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FuseSocket"
+  },
+  "Console_FuseSocket": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "Console_Kickplate": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Console_Title": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_ButtonPanel"
+  },
+  "CR_Chair0": {
+   "type": "EMPTY",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_Chair0_ArmPad-1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_ArmPad1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_ArmPost-1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_ArmPost1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Back": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_BackStrut": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Caster0": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Caster1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Caster2": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Caster3": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Caster4": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Hub": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Leg0": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Leg1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Leg2": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Leg3": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Leg4": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Post": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair0_Seat": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair0"
+  },
+  "CR_Chair1": {
+   "type": "EMPTY",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_Chair1_ArmPad-1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_ArmPad1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_ArmPost-1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_ArmPost1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Back": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_BackStrut": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Caster0": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Caster1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Caster2": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Caster3": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Caster4": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Hub": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Leg0": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Leg1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Leg2": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Leg3": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Leg4": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Post": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_Chair1_Seat": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": "CR_Chair1"
+  },
+  "CR_CRT0": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_CRT0_Screen": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_CRT1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_CRT1_Screen": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_CRT2": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_CRT2_Screen": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_CRT3": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_CRT3_Screen": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_FilingCab0": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_FilingCab1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapBoard": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine0": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine1": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine10": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine11": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine2": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine3": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine4": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine5": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine6": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine7": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine8": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapLine9": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_MapTitle": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_Panel0": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "CR_Panel1": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "CR_Panel2": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "CR_Panel3": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "CR_Slumped_Head": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_Slumped_Torso": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "CR_WallDesk": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Decon_Pipe0": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "Decon_Pipe1": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "Decon_Shower0": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "Decon_Shower1": {
+   "type": "MESH",
+   "collection": "S3_Airlock",
+   "parent": ""
+  },
+  "EntryShutter": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "EntryShutter_Beacon": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "EntryShutter_Hazard0": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "EntryShutter"
+  },
+  "EntryShutter_Hazard1": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "EntryShutter"
+  },
+  "EntryShutter_Hazard2": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "EntryShutter"
+  },
+  "EntryShutter_Hazard3": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "EntryShutter"
+  },
+  "EntryShutter_Hazard4": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "EntryShutter"
+  },
+  "EntryShutter_Rail": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Feedback_Label": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Feedback_Lamp1": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Feedback_Lamp2": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Feedback_Lamp3": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Feedback_Lamp4": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Feedback_Lamp5": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Feedback_Lamp6": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Feedback_PowerLabel": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Feedback_PowerLamp": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FeedbackBoard"
+  },
+  "Figure_Bunker_Arm-1": {
+   "type": "MESH",
+   "collection": "S3_Figure",
+   "parent": ""
+  },
+  "Figure_Bunker_Arm1": {
+   "type": "MESH",
+   "collection": "S3_Figure",
+   "parent": ""
+  },
+  "Figure_Bunker_Body": {
+   "type": "MESH",
+   "collection": "S3_Figure",
+   "parent": ""
+  },
+  "Figure_Bunker_Head": {
+   "type": "MESH",
+   "collection": "S3_Figure",
+   "parent": ""
+  },
+  "Figure_Bunker_Leg-1": {
+   "type": "MESH",
+   "collection": "S3_Figure",
+   "parent": ""
+  },
+  "Figure_Bunker_Leg1": {
+   "type": "MESH",
+   "collection": "S3_Figure",
+   "parent": ""
+  },
+  "Footlocker0": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Footlocker1": {
+   "type": "MESH",
+   "collection": "S3_BunkRoom",
+   "parent": ""
+  },
+  "Fuse_Inserted": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Console_FuseSocket"
+  },
+  "Fuse_Inserted_Cap-1": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Fuse_Inserted"
+  },
+  "Fuse_Inserted_Cap1": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Fuse_Inserted"
+  },
+  "Fuse_Pickup": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "Fuse_Pickup_Cap-1": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Fuse_Pickup"
+  },
+  "Fuse_Pickup_Cap1": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Fuse_Pickup"
+  },
+  "Fuse_Sign": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Gen_Body": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_Exhaust": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_Fin0": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_Fin1": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_Fin2": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_Fin3": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_Fin4": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_Fin5": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_FuelDrum0": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_FuelDrum1": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_FuelDrum2": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_FuelDrum_Tipped": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_TornCable0": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_TornCable1": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_TornCable2": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_TornCable3": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_TornCable4": {
+   "type": "MESH",
+   "collection": "S3_Generator",
+   "parent": ""
+  },
+  "Gen_Workbench": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Gen_WorkbenchLeg-0.65": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Gen_WorkbenchLeg0.65": {
+   "type": "MESH",
+   "collection": "S3_PuzzleClues",
+   "parent": ""
+  },
+  "Indicator1": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "Indicator1_Cage": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Indicator2": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "Indicator2_Cage": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Indicator3": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "Indicator3_Cage": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "L_Airlock": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_Airlock_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Airlock_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Branch": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_Branch_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Branch_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Bunk_A": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_Bunk_A_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Bunk_A_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Bunk_B": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_Bunk_B_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Bunk_B_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C1_0": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C1_0_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C1_0_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C1_1": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C1_1_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C1_1_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C2_0": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C2_0_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C2_0_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C2_1": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C2_1_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C2_1_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C3_0": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C3_0_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C3_0_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C3_1": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C3_1_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C3_1_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C3_2": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C3_2_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C3_2_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C4": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C4_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C4_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C4b": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C4b_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C4b_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C5_0": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C5_0_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C5_0_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C5_1": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_C5_1_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_C5_1_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_CR_ConsoleGlow": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_CR_Indicators": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_CR_Panel0": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_CR_Panel1": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_CR_Panel2": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_CR_Panel3": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_FuseSpot": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_Generator": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_Generator_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Generator_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_MedBay": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_MedBay_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_MedBay_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Storage": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "L_Storage_Body": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Storage_Bulb": {
+   "type": "MESH",
+   "collection": "S3_LightFixtures",
+   "parent": ""
+  },
+  "L_Stub_Beyond": {
+   "type": "EMPTY",
+   "collection": "S3_Lights",
+   "parent": ""
+  },
+  "Lever_Closed": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Lever_Grip": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Lever_Pivot"
+  },
+  "Lever_Label": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Lever_Open": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Lever_Pedestal": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Lever_Pivot": {
+   "type": "EMPTY",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "Lever_Shaft": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "Lever_Pivot"
+  },
+  "Lever_Slot": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "LeverCable": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Med_BloodPool": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Cabinet": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Cabinet_CrossH": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Cabinet_CrossV": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Cabinet_Handle-1": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Cabinet_Handle1": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Cabinet_Seam": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Cabinet_ShelfSeam": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Curtain": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_CurtainRail": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Gurney": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_GurneyLeg-0.33-0.9": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_GurneyLeg-0.330.9": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_GurneyLeg0.33-0.9": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_GurneyLeg0.330.9": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_IVBag": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_IVStand": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Strap0": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Strap1": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Strap2": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Syringe0": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Syringe1": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Syringe2": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Syringe3": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Syringe4": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "Med_Syringe5": {
+   "type": "MESH",
+   "collection": "S3_MedBay",
+   "parent": ""
+  },
+  "MovingWall": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": ""
+  },
+  "MovingWall_Hazard0": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard1": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard10": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard2": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard3": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard4": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard5": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard6": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard7": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard8": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Hazard9": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Rib0": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Rib1": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "MovingWall_Stencil": {
+   "type": "MESH",
+   "collection": "S3_Interactive",
+   "parent": "MovingWall"
+  },
+  "Poster_Briefing": {
+   "type": "EMPTY",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Briefing_Board": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Briefing"
+  },
+  "Poster_Briefing_Body": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Briefing"
+  },
+  "Poster_Briefing_Header": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Briefing"
+  },
+  "Poster_Briefing_Title": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Briefing"
+  },
+  "Poster_Bunk_Clues_Board": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Bunk_Clues_Header": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Bunk_Graffiti_Board": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Bunk_Graffiti_Header": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Control": {
+   "type": "EMPTY",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Control_Board": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Control"
+  },
+  "Poster_Control_Body": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Control"
+  },
+  "Poster_Control_Header": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Control"
+  },
+  "Poster_Control_Title": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Control"
+  },
+  "Poster_Decon": {
+   "type": "EMPTY",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Decon_Board": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Decon"
+  },
+  "Poster_Decon_Header": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Decon"
+  },
+  "Poster_Decon_Title": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Decon"
+  },
+  "Poster_Fuse_Board": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Fuse_Header": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Generator": {
+   "type": "EMPTY",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Generator_Board": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Generator"
+  },
+  "Poster_Generator_Body": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Generator"
+  },
+  "Poster_Generator_Header": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Generator"
+  },
+  "Poster_Generator_Title": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": "Poster_Generator"
+  },
+  "Poster_Store_Clues_Board": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Store_Clues_Header": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Store_Graffiti_Board": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Poster_Store_Graffiti_Header": {
+   "type": "MESH",
+   "collection": "S3_Posters",
+   "parent": ""
+  },
+  "Rail_Floor": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "Rail_Top": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  },
+  "St_Cage_Fence": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate0_0": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate0_1": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate0_2": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate0_3": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate0_4": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate0_5": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate0_6": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate0_7": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate0_8": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate1_0": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate1_1": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate1_2": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate1_3": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate1_4": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate1_5": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate1_6": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate1_7": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Crate1_8": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_GasMask0": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_GasMask1": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_GasMask2": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_GasMask3": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_GasMask4": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Post0_-11": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Post0_-13.7": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Post0_-8.3": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Post1_-11": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Post1_-13.7": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Post1_-8.3": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Shelf0_0.05": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Shelf0_0.7": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Shelf0_1.35": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Shelf0_2.0": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Shelf1_0.05": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Shelf1_0.7": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Shelf1_1.35": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Shelf1_2.0": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "St_Writing": {
+   "type": "MESH",
+   "collection": "S3_Storage",
+   "parent": ""
+  },
+  "Stub_BentPipe": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble0": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble1": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble10": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble11": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble12": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble13": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble2": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble3": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble4": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble5": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble6": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble7": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble8": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Stub_Rubble9": {
+   "type": "MESH",
+   "collection": "S3_ToSection4",
+   "parent": ""
+  },
+  "Wall_MotorBox": {
+   "type": "MESH",
+   "collection": "S3_ControlRoom",
+   "parent": ""
+  }
+ },
+ "decimated": []
+}

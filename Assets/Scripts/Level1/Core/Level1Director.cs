@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -163,14 +164,38 @@ namespace FearExposure.Level1
 
         private void CompleteLevel()
         {
+            if (LevelComplete) return;
             LevelComplete = true;
+
+            int total = courage != null ? courage.Total : 0;
             bool thresholdMet = courage == null || courage.ThresholdMet;
-            if (courage != null) LevelProgress.RecordLevel1(courage.Total);
-            if (thresholdMet) LevelProgress.UnlockLevel(2);
+            // Completing Level 1's final task always unlocks and prepares Level 2.
+            LevelProgress.RecordLevel1(total, true);
+            LevelProgress.SetPendingLevel2Intro(true);
+
             if (instructions != null) instructions.Hide();
-            if (completionScreen != null) completionScreen.Show(courage);
-            Debug.Log("[Level1] Level complete. Courage Points: " + (courage != null ? courage.Total : 0) + (thresholdMet ? " (Level 2 unlocked)" : " (below threshold)"));
+            if (completionScreen != null)
+            {
+                completionScreen.Show(courage);
+            }
+            else
+            {
+                Debug.LogWarning("[Level1] No Completion Screen assigned - shifting directly to Level-02.", this);
+                StartCoroutine(LoadNextLevelFallbackRoutine());
+            }
+            Debug.Log("[Level1] Level complete. Courage Points: " + total + (thresholdMet ? " (Level 2 unlocked)" : " (final task finished - Level 2 unlocked)"));
             if (onLevelCompleted != null) onLevelCompleted.Invoke();
+        }
+
+        private IEnumerator LoadNextLevelFallbackRoutine()
+        {
+            if (instructions != null) instructions.Show("Level 1 Complete! Shifting to Level 2...", 3.5f);
+            yield return new WaitForSeconds(3.5f);
+            if (fade != null) yield return fade.StartFade(1f, 0.7f);
+            Time.timeScale = 1f;
+            string target = Application.CanStreamedLevelBeLoaded("Level-02") ? "Level-02" : "Level02";
+            AsyncOperation op = SceneManager.LoadSceneAsync(target);
+            while (op != null && !op.isDone) yield return null;
         }
 
         /// <summary>Dev tool: finish the running step immediately.</summary>
