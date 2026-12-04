@@ -22,6 +22,13 @@ namespace FearExposure.Level2
         [SerializeField] private float fadeInSeconds = 0.45f;
         [SerializeField] private Color ropeColor = new Color(0.95f, 0.65f, 0.15f, 1f);
 
+        [Header("Between-task guard")]
+        [Tooltip("Also catch falls while no task is running (fear ratings, results, walking between tasks). " +
+                 "The player is put back where they last stood safely, a few seconds before the fall.")]
+        [SerializeField] private bool guardBetweenTasks = true;
+        [Tooltip("A drop this far below the last solid ground counts as a fall.")]
+        [SerializeField] private float guardDropMeters = 5f;
+
         private Vector3 _respawnPosition = new Vector3(0f, 400f, 0f);
         private float _respawnYaw;
         private float _fallThresholdY = 396.5f;
@@ -142,13 +149,72 @@ namespace FearExposure.Level2
 
         private void Update()
         {
-            if (!_monitoring || _isRecovering) return;
+            if (_isRecovering) return;
             PlayerRig rig = PlayerRig.Instance;
             if (rig == null || rig.RigRoot == null) return;
 
-            if (rig.FeetPosition.y < _fallThresholdY)
+            if (_monitoring)
             {
-                TriggerCatch("Fell below safety altitude");
+                _guardHasGround = false;
+                if (rig.FeetPosition.y < _fallThresholdY)
+                {
+                    TriggerCatch("Fell below safety altitude");
+                }
+                return;
+            }
+            if (guardBetweenTasks) GuardTick(rig);
+        }
+
+        // ------------------------------------------------------------------ between-task guard
+
+        private const int GuardSlots = 8;            // one safe spot every 0.5 s -> about 4 s of history
+        private readonly Vector3[] _guardSpots = new Vector3[GuardSlots];
+        private readonly float[] _guardYaws = new float[GuardSlots];
+        private int _guardCount;
+        private int _guardHead;
+        private float _guardSampleTimer;
+        private bool _guardHasGround;
+        private float _guardGroundY;
+        private Vector3 _guardLastFeet;
+
+        private void GuardTick(PlayerRig rig)
+        {
+            Vector3 feet = rig.FeetPosition;
+            bool jumped = (feet - _guardLastFeet).sqrMagnitude > 9f;   // teleport, lift, scene start
+            _guardLastFeet = feet;
+            if (rig.IsAttached || jumped)
+            {
+                _guardHasGround = false;
+                _guardCount = 0;
+                return;
+            }
+
+            if (rig.RaycastGround(feet + Vector3.up * 0.4f, 0.75f, out RaycastHit hit))
+            {
+                _guardHasGround = true;
+                _guardGroundY = hit.point.y;
+                _guardSampleTimer -= Time.deltaTime;
+                if (_guardSampleTimer <= 0f)
+                {
+                    _guardSampleTimer = 0.5f;
+                    _guardSpots[_guardHead] = hit.point;
+                    _guardYaws[_guardHead] = rig.HeadYaw;
+                    _guardHead = (_guardHead + 1) % GuardSlots;
+                    _guardCount = Mathf.Min(_guardCount + 1, GuardSlots);
+                }
+                return;
+            }
+
+            if (_guardHasGround && _guardCount > 0 && feet.y < _guardGroundY - guardDropMeters)
+            {
+                // Oldest remembered spot = a few seconds before the player stepped off.
+                int oldest = (_guardHead - _guardCount + GuardSlots) % GuardSlots;
+                _respawnPosition = _guardSpots[oldest];
+                _respawnYaw = _guardYaws[oldest];
+                _onBeforeRespawn = null;
+                _guardHasGround = false;
+                _guardCount = 0;
+                TriggerCatch("Fell between tasks");
             }
         }
 

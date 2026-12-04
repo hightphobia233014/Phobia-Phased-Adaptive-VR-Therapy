@@ -31,6 +31,8 @@ namespace FearExposure.Confined
         [SerializeField] private ConfinedInventory inventory;
         [SerializeField] private Transform safeRoomPoint;
         [SerializeField] private string menuSceneName = "1 Start Scene";
+        [Tooltip("Briefing room: greeting, controls practice and how-to-pass. Empty = start straight in Section 1.")]
+        [SerializeField] private ConfinedTutorial tutorial;
 
         [Header("Comfort / pacing")]
         [SerializeField] private float lostHintSeconds = 180f;
@@ -89,10 +91,20 @@ namespace FearExposure.Confined
 
             if (fade != null) fade.SetAlpha(1f);
             yield return null; // let PlayerRig settle the XR Origin height
-            ConfinedSection s1 = GetSection(SectionId.NarrowingCorridor);
-            if (s1 != null && s1.Checkpoint != null && PlayerRig.Instance != null)
-                PlayerRig.Instance.TeleportFeetTo(s1.Checkpoint.position, s1.Checkpoint.eulerAngles.y);
-            UpdateCulling(SectionId.NarrowingCorridor);
+            bool briefing = tutorial != null && tutorial.SpawnPoint != null && PlayerRig.Instance != null;
+            if (briefing)
+            {
+                // Start in the briefing room; Section 1 stays hidden until the player walks out of the door.
+                PlayerRig.Instance.TeleportFeetTo(tutorial.SpawnPoint.position, tutorial.SpawnPoint.eulerAngles.y);
+                for (int i = 0; i < sections.Length; i++) if (sections[i] != null) sections[i].SetNearby(false);
+            }
+            else
+            {
+                ConfinedSection s1 = GetSection(SectionId.NarrowingCorridor);
+                if (s1 != null && s1.Checkpoint != null && PlayerRig.Instance != null)
+                    PlayerRig.Instance.TeleportFeetTo(s1.Checkpoint.position, s1.Checkpoint.eulerAngles.y);
+                UpdateCulling(SectionId.NarrowingCorridor);
+            }
 
             for (int i = 0; i < sections.Length; i++)
             {
@@ -105,8 +117,11 @@ namespace FearExposure.Confined
             }
 
             PlayerRig.Instance?.SetMovementEnabled(false, true);
+            if (briefing && FallDeath.Instance != null) MoveFallRespawnTo(tutorial.SpawnPoint);
+            bool fromSkyline = LevelProgress.ConsumePendingConfinedIntro(out string skylineSummary);
             if (fade != null) yield return fade.StartFade(0f, 1f);
-            ShowStartScreen();
+            if (briefing) tutorial.Run(fromSkyline, skylineSummary, ShowStartScreen);
+            else ShowStartScreen();
         }
 
         // ------------------------------------------------------------------ start screen
@@ -127,10 +142,33 @@ namespace FearExposure.Confined
             Mode = mode;
             Stats.intensity = mode.ToString();
             ModeChosen?.Invoke(mode);
+            if (tutorial != null && tutorial.SpawnPoint != null && !Running) { StartCoroutine(LeaveBriefingRoutine()); return; }
             _sessionStart = Time.time;
             Running = true;
             PlayerRig.Instance?.SetMovementEnabled(true, true);
             StartSection(SectionId.NarrowingCorridor);
+        }
+
+        /// <summary>Mode chosen in the briefing room: the door opens, the player walks out, and Section 1 begins.</summary>
+        private IEnumerator LeaveBriefingRoutine()
+        {
+            Busy = true;
+            // After the practice the player stands by the door and walks out; after "Skip" they are still at the
+            // spawn behind the beam and the tunnel, so they go straight through.
+            if (tutorial.Practised) yield return tutorial.OpenExitAndWait();
+            else if (instructions != null) instructions.Show("Heading to Section 1...", 2f);
+            PlayerRig.Instance?.SetMovementEnabled(false, true);
+            if (fade != null) yield return fade.StartFade(1f, fadeSeconds);
+            UpdateCulling(SectionId.NarrowingCorridor);   // section colliders on before the player arrives
+            ConfinedSection s1 = GetSection(SectionId.NarrowingCorridor);
+            if (s1 != null && s1.Checkpoint != null) PlayerRig.Instance?.TeleportFeetTo(s1.Checkpoint.position, s1.Checkpoint.eulerAngles.y);
+            tutorial.ResetRoom();
+            _sessionStart = Time.time;
+            Running = true;
+            Busy = false;
+            StartSection(SectionId.NarrowingCorridor);
+            PlayerRig.Instance?.SetMovementEnabled(true, true);
+            if (fade != null) yield return fade.StartFade(0f, 1f);
         }
 
         // ------------------------------------------------------------------ sections
@@ -418,7 +456,29 @@ namespace FearExposure.Confined
 #if UNITY_EDITOR
         private void DebugSkipSection()
         {
-            if (!Running) { BeginGame(IntensityMode.Full); return; }
+            if (!Running)
+            {
+                if (tutorial != null && tutorial.SpawnPoint != null)
+                {
+                    // F6 in the briefing room: skip the rest of the briefing and start Section 1 now.
+                    StopAllCoroutines();
+                    tutorial.Abort();
+                    if (dialog != null) dialog.Hide();
+                    Busy = false;
+                    Mode = IntensityMode.Full;
+                    Stats.intensity = Mode.ToString();
+                    UpdateCulling(SectionId.NarrowingCorridor);
+                    ConfinedSection first = GetSection(SectionId.NarrowingCorridor);
+                    if (first != null && first.Checkpoint != null) PlayerRig.Instance?.TeleportFeetTo(first.Checkpoint.position, first.Checkpoint.eulerAngles.y);
+                    if (fade != null) fade.SetAlpha(0f);
+                    _sessionStart = Time.time;
+                    Running = true;
+                    PlayerRig.Instance?.SetMovementEnabled(true, true);
+                    StartSection(SectionId.NarrowingCorridor);
+                    return;
+                }
+                BeginGame(IntensityMode.Full); return;
+            }
             int next = (int)CurrentSection + 1;
             if (next >= sections.Length) { CompleteLevel(); return; }
             ConfinedSection s = GetSection((SectionId)next);
@@ -432,6 +492,8 @@ namespace FearExposure.Confined
             sections = newSections; instructions = ip; fade = f; dialog = d; wristHud = hud; whiteout = white;
             inventory = inv; safeRoomPoint = safeRoom;
         }
+
+        public void EditorSetTutorial(ConfinedTutorial t) { tutorial = t; }
 #endif
     }
 }

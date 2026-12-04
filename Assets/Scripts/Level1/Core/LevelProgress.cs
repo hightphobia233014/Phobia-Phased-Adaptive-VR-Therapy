@@ -13,6 +13,9 @@ namespace FearExposure.Level1
         private const string LastCourageKey = "FE_Level1_LastCourage";
         private const string PendingL2IntroKey = "FE_PendingLevel2Intro";
         private const string TherapistKey = "FE_TherapistApproved";
+        private const string PendingConfinedIntroKey = "FE_PendingConfinedIntro";
+        private const string ConfinedTutorialKey = "FE_ConfinedTutorialDone";
+        private const string SkylineSummaryKey = "FE_SkylineSummary";
 
         public static bool TherapistApproved
         {
@@ -67,6 +70,38 @@ namespace FearExposure.Level1
             return pending;
         }
 
+        /// <summary>Set when Skyline Mission Part 2 ends, so Level02 (confined spaces) can greet the player.</summary>
+        public static void SetPendingConfinedIntro(bool pending, string skylineSummary = null)
+        {
+            PlayerPrefs.SetInt(PendingConfinedIntroKey, pending ? 1 : 0);
+            if (skylineSummary != null) PlayerPrefs.SetString(SkylineSummaryKey, skylineSummary);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>True once, right after arriving from the Skyline Mission. Returns the short summary saved with it.</summary>
+        public static bool ConsumePendingConfinedIntro(out string skylineSummary)
+        {
+            skylineSummary = PlayerPrefs.GetString(SkylineSummaryKey, "");
+            bool pending = PlayerPrefs.GetInt(PendingConfinedIntroKey, 0) == 1;
+            if (pending)
+            {
+                PlayerPrefs.DeleteKey(PendingConfinedIntroKey);
+                PlayerPrefs.Save();
+            }
+            return pending;
+        }
+
+        /// <summary>Whether the Level02 controls tutorial was finished once (the player may then skip it).</summary>
+        public static bool ConfinedTutorialDone
+        {
+            get { return PlayerPrefs.GetInt(ConfinedTutorialKey, 0) == 1; }
+            set
+            {
+                PlayerPrefs.SetInt(ConfinedTutorialKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
         /// <summary>Testing helper: wipes everything this game saved.</summary>
         public static void ResetAll()
         {
@@ -76,6 +111,9 @@ namespace FearExposure.Level1
             PlayerPrefs.DeleteKey(LastCourageKey);
             PlayerPrefs.DeleteKey(PendingL2IntroKey);
             PlayerPrefs.DeleteKey(TherapistKey);
+            PlayerPrefs.DeleteKey(PendingConfinedIntroKey);
+            PlayerPrefs.DeleteKey(ConfinedTutorialKey);
+            PlayerPrefs.DeleteKey(SkylineSummaryKey);
             PlayerPrefs.Save();
         }
     }

@@ -38,6 +38,8 @@ namespace FearExposure.Level2
         [SerializeField] private Task1PlankMaze task1;
         [SerializeField] private Task2CrumblingBridge task2;
         [SerializeField] private Task3Zipline task3;
+        [Tooltip("End-of-mission celebration and the hand-off to Level02 (scene object).")]
+        [SerializeField] private SkylineCompletionCelebration celebration;
 
         [Header("Flow Options")]
         [Tooltip("ON = spawn directly in Ground Lobby and ride lift G -> Roof (Spec flow). OFF = start directly on Roof for quick testing.")]
@@ -76,6 +78,7 @@ namespace FearExposure.Level2
             if (task1 == null) task1 = FindAnyObjectByType<Task1PlankMaze>();
             if (task2 == null) task2 = FindAnyObjectByType<Task2CrumblingBridge>();
             if (task3 == null) task3 = FindAnyObjectByType<Task3Zipline>();
+            if (celebration == null) celebration = FindAnyObjectByType<SkylineCompletionCelebration>(FindObjectsInactive.Include);
 
             task1?.SetConfig(config);
             task2?.SetConfig(config);
@@ -219,13 +222,13 @@ namespace FearExposure.Level2
             elevator.BeginLobbyPhase();
             PlayerRig.Instance?.TeleportFeetTo(elevator.GetGroundLobbySpawnWorld(), 90f);
             string introBody = _arrivedFromLevel1
-                ? "Welcome to Level 2! Step into the illuminated lift ring and press 'RIDE TO ROOF (400m)' or E."
+                ? "Welcome to Skyline Mission Part 2! Step into the illuminated lift ring and press 'RIDE TO ROOF (400m)' or E."
                 : "Step into the illuminated lift ring and press 'RIDE TO ROOF (400m)' or E.";
             string footer = _carriedCourage > 0
                 ? $"Level 1 Courage: {_carriedCourage} pts  |  Safe Room: B / Y / Menu (F9)"
                 : "Safe Room available any time: Press B / Y / Menu (F9)";
             _hud.SetText(
-                "Level 2: Skyline Glass Lift",
+                "Part 2: Skyline Glass Lift",
                 introBody,
                 footer,
                 0f,
@@ -490,12 +493,20 @@ namespace FearExposure.Level2
                 {
                     _stage = Stage.AllComplete;
                     string summary = BuildSessionCompletionSummary();
-                    _hud.SetText(
-                        "All 3 Skyline Tasks Complete!",
-                        summary,
-                        $"Logs saved: {_logger.LogFilePath}",
-                        1f,
-                        Level2WorldUIFactory.AccentEmerald);
+                    if (celebration != null)
+                    {
+                        _hud.SetVisible(false);
+                        celebration.Show(summary, BuildBadgeLine(), $"Skyline Mission: {_totalCoinsEarned} coins");
+                    }
+                    else
+                    {
+                        _hud.SetText(
+                            "All 3 Skyline Tasks Complete!",
+                            summary,
+                            $"Logs saved: {_logger.LogFilePath}",
+                            1f,
+                            Level2WorldUIFactory.AccentEmerald);
+                    }
                 }, () =>
                 {
                     t3.StopTask();
@@ -543,6 +554,21 @@ namespace FearExposure.Level2
                 elevator?.InstantMoveToRoof();
                 BeginTask1Flow();
             }
+        }
+
+        private string BuildBadgeLine()
+        {
+            var records = _logger != null ? _logger.Records : null;
+            if (records == null || records.Count == 0) return "Badges: Sky Walker  •  Zipline Hero";
+            System.Text.StringBuilder sb = new System.Text.StringBuilder("Badges: ");
+            int count = Mathf.Min(3, records.Count);
+            for (int i = records.Count - count; i < records.Count; i++)
+            {
+                if (string.IsNullOrEmpty(records[i].badge)) continue;
+                if (sb.Length > 8) sb.Append("  •  ");
+                sb.Append(records[i].badge);
+            }
+            return sb.ToString();
         }
 
         private string BuildSessionCompletionSummary()

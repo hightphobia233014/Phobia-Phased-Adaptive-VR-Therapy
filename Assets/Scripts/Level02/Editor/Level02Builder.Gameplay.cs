@@ -40,6 +40,7 @@ namespace FearExposure.Confined.EditorTools
             ConfinedDirector director = ctx.levelRoot.AddComponent<ConfinedDirector>();
             director.EditorConfigure(sections, ctx.instructions != null ? ctx.instructions.panel : null, ctx.fade, ctx.dialog, ctx.hud, ctx.tint, ctx.inventory, ctx.safeRoomPoint);
             Log.AppendLine("Director wired with 5 sections.");
+            BuildBriefingRoom(ctx, director);
         }
 
         // ================================================================== Section 1: Narrowing Corridor

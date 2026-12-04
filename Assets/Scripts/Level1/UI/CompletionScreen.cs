@@ -14,7 +14,7 @@ namespace FearExposure.Level1
 {
     /// <summary>
     /// End-of-Level-1 results board: Courage Points summary, Level 2 unlock celebration,
-    /// automatic VR-comfortable transition into Level-02 (with Pause/Replay options),
+    /// automatic VR-comfortable transition into Skyline Mission Part 2 (scene Level-01-pt2, with Pause/Replay options),
     /// and runtime World-Space layout repair so the canvas renders sharply at human scale.
     /// </summary>
     public class CompletionScreen : MonoBehaviour
@@ -27,7 +27,7 @@ namespace FearExposure.Level1
         [SerializeField] private Button replayButton;
         [SerializeField] private Button continueButton;
         [Tooltip("Scene to load when Continue is pressed (it must be in the Build Profiles Scene List).")]
-        [SerializeField] private string nextSceneName = "Level-02";
+        [SerializeField] private string nextSceneName = PartTwoScene;
         [SerializeField] private float distance = 2.0f;
         [SerializeField] private float fadeDuration = 0.7f;
 
@@ -46,7 +46,10 @@ namespace FearExposure.Level1
         private float _countdown;
         private int _lastShownSecond = -1;
         private float _strayTimer;
-        private string _unlockPrefix = "Level 2 Unlocked!";
+        private string _unlockPrefix = "Part 2 Unlocked!";
+
+        /// <summary>Skyline Mission Part 2. "Level-02" was its old name; that name is mapped here.</summary>
+        public const string PartTwoScene = "Level-01-pt2";
 
         private AudioSource _sfxSource;
         private Button _pauseButton;
@@ -125,11 +128,11 @@ namespace FearExposure.Level1
             }
 
             if (LevelProgress.TherapistApproved)
-                _unlockPrefix = "Level 2 Unlocked (Therapist Approval)!";
+                _unlockPrefix = "Part 2 Unlocked (Therapist Approval)!";
             else if (met)
-                _unlockPrefix = "Level 2 Unlocked!";
+                _unlockPrefix = "Part 2 Unlocked!";
             else
-                _unlockPrefix = "Final Challenge Complete — Level 2 Unlocked!";
+                _unlockPrefix = "Final Challenge Complete — Part 2 Unlocked!";
 
             if (continueButton != null) continueButton.interactable = true;
 
@@ -179,13 +182,13 @@ namespace FearExposure.Level1
                 int secs = Mathf.Max(0, Mathf.CeilToInt(_countdown));
                 if (secs == _lastShownSecond) return;
                 _lastShownSecond = secs;
-                unlockText.text = $"{_unlockPrefix}\nShifting to Level-02 in {secs}s...  (Click or press Enter to go now)";
+                unlockText.text = $"{_unlockPrefix}\nSkyline Mission Part 2 starts in {secs}s...  (Click or press Enter to go now)";
             }
             else
             {
                 if (_lastShownSecond == -99) return;
                 _lastShownSecond = -99;
-                unlockText.text = $"{_unlockPrefix}\nAuto-shift paused — choose Replay Level 1 or Enter Level 2.";
+                unlockText.text = $"{_unlockPrefix}\nAuto-shift paused — choose Replay Level 1 or Continue to Part 2.";
             }
 
             if (_pauseButtonLabel != null)
@@ -356,7 +359,7 @@ namespace FearExposure.Level1
             ConfigureLabel(unlockText, new Vector2(0f, -145f), new Vector2(1020f, 96f), 30f, AccentEmerald, FontStyles.Bold);
 
             StyleButton(replayButton, new Vector2(-235f, -278f), new Vector2(380f, 108f), ButtonSlate, "Replay Level 1", 33f);
-            StyleButton(continueButton, new Vector2(235f, -278f), new Vector2(410f, 108f), AccentEmerald, "Enter Level 2  ->", 35f);
+            StyleButton(continueButton, new Vector2(235f, -278f), new Vector2(410f, 108f), AccentEmerald, "Continue to Part 2  ->", 35f);
 
             EnsurePauseButton();
         }
@@ -506,12 +509,15 @@ namespace FearExposure.Level1
 
         private string ResolveNextSceneName()
         {
+            // "Level-02" is the old name of Part 2; "Level02" is the confined-spaces level, which comes after Part 2.
+            string configured = string.IsNullOrEmpty(nextSceneName) ? "" : nextSceneName.Trim();
+            if (configured == "Level-02") configured = PartTwoScene;
             string[] candidates =
             {
-                string.IsNullOrEmpty(nextSceneName) ? "Level-02" : nextSceneName.Trim(),
+                configured,
+                PartTwoScene,
                 "Level-02",
-                "Level02",
-                "Level 2"
+                "Level02"
             };
             for (int i = 0; i < candidates.Length; i++)
             {

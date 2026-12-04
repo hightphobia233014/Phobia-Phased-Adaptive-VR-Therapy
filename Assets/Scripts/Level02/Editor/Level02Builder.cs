@@ -151,10 +151,61 @@ namespace FearExposure.Confined.EditorTools
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.045f, 0.045f, 0.05f);
             RenderSettings.fog = false;
-            RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+            RenderSettings.skybox = SkyMaterial();
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.reflectionIntensity = 0.25f;
             Lightmapping.lightingSettings = GetLightingSettings();
+        }
+
+        internal const string SkyTexturePath = Root + "/Sky/Sky_Morning_Pano.png";
+        internal const string SkyMaterialPath = Root + "/Sky/M_Sky_Morning.mat";
+
+        /// <summary>
+        /// Morning sky for the outside parts (Section 5 forest and road): a 4096 x 2048 equirectangular panorama
+        /// on Skybox/Panoramic. Ambient light stays flat and dark on purpose (the tunnels must stay dark).
+        /// </summary>
+        internal static Material SkyMaterial()
+        {
+            TextureImporter ti = AssetImporter.GetAtPath(SkyTexturePath) as TextureImporter;
+            if (ti == null)
+            {
+                Log.AppendLine("Sky: " + SkyTexturePath + " missing, using the default skybox.");
+                return AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+            }
+            bool changed = ti.textureType != TextureImporterType.Default || ti.mipmapEnabled || ti.maxTextureSize != 4096
+                || ti.wrapModeU != TextureWrapMode.Repeat || ti.wrapModeV != TextureWrapMode.Clamp || ti.npotScale != TextureImporterNPOTScale.None;
+            if (changed)
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.textureShape = TextureImporterShape.Texture2D;
+                ti.sRGBTexture = true;
+                ti.mipmapEnabled = false;          // no mip seam where the panorama wraps around
+                ti.npotScale = TextureImporterNPOTScale.None;
+                ti.maxTextureSize = 4096;
+                ti.wrapModeU = TextureWrapMode.Repeat;
+                ti.wrapModeV = TextureWrapMode.Clamp;
+                ti.filterMode = FilterMode.Bilinear;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                ti.SaveAndReimport();
+            }
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(SkyTexturePath);
+            Shader sh = Shader.Find("Skybox/Panoramic");
+            Material m = AssetDatabase.LoadAssetAtPath<Material>(SkyMaterialPath);
+            bool isNew = m == null;
+            if (isNew) m = new Material(sh); else m.shader = sh;
+            m.SetTexture("_MainTex", tex);
+            m.SetFloat("_Mapping", 1f);            // Latitude Longitude Layout
+            m.EnableKeyword("_MAPPING_LATITUDE_LONGITUDE_LAYOUT");
+            m.DisableKeyword("_MAPPING_6_FRAMES_LAYOUT");
+            m.SetFloat("_ImageType", 0f);          // 360 degrees
+            m.SetFloat("_MirrorOnBack", 0f);
+            m.SetFloat("_Layout", 0f);
+            m.SetFloat("_Exposure", 1.05f);
+            m.SetFloat("_Rotation", 0f);
+            m.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f, 0.5f));
+            if (isNew) AssetDatabase.CreateAsset(m, SkyMaterialPath); else EditorUtility.SetDirty(m);
+            Log.AppendLine("Sky: " + SkyMaterialPath + " (Skybox/Panoramic, morning panorama).");
+            return m;
         }
 
         private static LightingSettings GetLightingSettings()

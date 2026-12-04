@@ -180,7 +180,7 @@ namespace FearExposure.Level1
             }
             else
             {
-                Debug.LogWarning("[Level1] No Completion Screen assigned - shifting directly to Level-02.", this);
+                Debug.LogWarning("[Level1] No Completion Screen assigned - shifting directly to Part 2.", this);
                 StartCoroutine(LoadNextLevelFallbackRoutine());
             }
             Debug.Log("[Level1] Level complete. Courage Points: " + total + (thresholdMet ? " (Level 2 unlocked)" : " (final task finished - Level 2 unlocked)"));
@@ -189,11 +189,12 @@ namespace FearExposure.Level1
 
         private IEnumerator LoadNextLevelFallbackRoutine()
         {
-            if (instructions != null) instructions.Show("Level 1 Complete! Shifting to Level 2...", 3.5f);
+            if (instructions != null) instructions.Show("Level 1 Complete! Skyline Mission Part 2 is next...", 3.5f);
             yield return new WaitForSeconds(3.5f);
             if (fade != null) yield return fade.StartFade(1f, 0.7f);
             Time.timeScale = 1f;
-            string target = Application.CanStreamedLevelBeLoaded("Level-02") ? "Level-02" : "Level02";
+            string target = Application.CanStreamedLevelBeLoaded(CompletionScreen.PartTwoScene) ? CompletionScreen.PartTwoScene
+                : (Application.CanStreamedLevelBeLoaded("Level-02") ? "Level-02" : "Level02");
             AsyncOperation op = SceneManager.LoadSceneAsync(target);
             while (op != null && !op.isDone) yield return null;
         }
