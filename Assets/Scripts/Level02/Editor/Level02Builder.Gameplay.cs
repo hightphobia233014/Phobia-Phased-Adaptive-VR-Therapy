@@ -51,8 +51,8 @@ namespace FearExposure.Confined.EditorTools
             Transform cp = Make("Checkpoint", sec.transform, U(0f, 2.2f, 0f), Face(0f, 1f)).transform;
             GameObject hint = HintLight(ctx, S1, "LostHint", U(0f, 44.4f, 0.7f));
 
-            Crouch(gp, "Crouch_CrawlDuct", TightSpaceKind.Crawl, -0.55f, 44.7f, 0f, 0.55f, 47.8f, 1.3f, 0f, 0.55f, 0.5f, 0.9f);
-            Crouch(gp, "Tight_CorridorEnd", TightSpaceKind.Crouch, -1.2f, 32f, 0f, 1.2f, 44.7f, 2.8f, 0f, 2.6f, 0.85f, 0.45f);
+            Crouch(gp, "Crouch_CrawlDuct", TightSpaceKind.Crawl, -0.55f, 43.5f, 0f, 0.55f, 47.8f, 1.3f, 0f, 0.55f, 0.5f, 0.9f);
+            Crouch(gp, "Tight_CorridorEnd", TightSpaceKind.Crouch, -1.2f, 32f, 0f, 1.2f, 44.7f, 2.8f, 0f, 1.5f, 0.85f, 0.45f);
 
             Light pop = NearestLight(ctx, S1, 0f, 20f, 2.4f);
             Scare(ctx, S1, "Scare_LampPop", -1.3f, 18.5f, 0f, 1.3f, 20.5f, 3f, ScareEvent.Kind.OnEnter, null, 0.2f, "lampPop",
@@ -240,7 +240,9 @@ namespace FearExposure.Confined.EditorTools
 
             // ---- Clues
             Clue(gp, "Clue_Bunk", -10.5f, 103f, 0f, -7.5f, 106f, 3f, ctx.Find(S3, "Clue_Bunk_3"), "Clue: 3 = PURPLE, 4 = GREEN");
-            Clue(gp, "Clue_Store", -15.5f, 117f, 0f, -12.5f, 120.5f, 3f, ctx.Find(S3, "Clue_Store_5"), "Clue: 5 = ORANGE, 6 = BLUE");
+            Clue(gp, "Clue_Store", -21.5f, 117.5f, 0f, -15.6f, 121.8f, 3f, ctx.Find(S3, "Clue_Store_5"), "Clue: 5 = ORANGE, 6 = BLUE");
+            // the way to the store-room corridor runs between two bunks 0.6 m apart: slim body there, view stays up
+            Crouch(gp, "Squeeze_Bunks", TightSpaceKind.Squeeze, -11.4f, 105.0f, 0f, -9.2f, 106.6f, 2.4f, 0f, 1.9f, 0.7f, 0.4f);
             Clue(gp, "Clue_MedNote", -4f, 125.5f, 0f, -0.5f, 128.3f, 3f, ctx.Find(S3, "Clue_MedNote"), "Note: 1 = YELLOW, 2 = RED");
 
             // ---- Control room puzzle
@@ -419,16 +421,17 @@ namespace FearExposure.Confined.EditorTools
             ZoneVolume entry = Zone(sec.transform, "EntryZone", -12.5f, 145.5f, 0f, -7.5f, 149.5f, 3f);
             GameObject hint = HintLight(ctx, S4, "LostHint", U(-10f, 191.8f, 1.4f));
 
-            // Crawl pipe: four boxes along the diagonal pipe
+            // Crawl pipe: an L (east leg along x, south leg along y), each box with ~1.2 m lead-in / lead-out so the
+            // view is already low before the body reaches the 1 m pipe mouth and stays low until it is fully out.
             for (int k = 0; k < 4; k++)
             {
-                float t = (k + 0.5f) / 4f;
-                float x = Mathf.Lerp(-8.4f, -1.8f, t), y = Mathf.Lerp(152.2f, 158.7f, t);
-                Crouch(gp, "Crawl_Pipe" + k, TightSpaceKind.Crawl, x - 1.3f, y - 1.3f, -0.2f, x + 1.3f, y + 1.3f, 1.2f, 0f, 0.55f, 0.5f, 1f);
+                if (k % 2 == 0) Crouch(gp, "Crawl_Pipe" + k, TightSpaceKind.Crawl, -10f, 151.6f, -0.2f, -1.3f, 153.2f, 1.2f, 0f, 0.55f, 0.5f, 1f);
+                else Crouch(gp, "Crawl_Pipe" + k, TightSpaceKind.Crawl, -3f, 151.6f, -0.2f, -1f, 160.2f, 1.2f, 0f, 0.55f, 0.5f, 1f);
             }
-            Crouch(gp, "Crawl_Crawlspace", TightSpaceKind.Crawl, -12.7f, 163.3f, 3.3f, -5f, 164.7f, 4.6f, 3.6f, 0.38f, 0.45f, 1f);
+            Crouch(gp, "Crawl_Crawlspace", TightSpaceKind.Crawl, -13.7f, 163.3f, 3.3f, -4f, 165f, 4.6f, 3.6f, 0.38f, 0.45f, 1f);
             Crouch(gp, "Squeeze", TightSpaceKind.Squeeze, -13.2f, 164.6f, 3.3f, -11.5f, 173.4f, 6f, 3.6f, 1.6f, 0.45f, 0.9f);
-            Crouch(gp, "Duck_Beam", TightSpaceKind.Crouch, -11f, 185.9f, 0f, -9f, 186.9f, 2f, 0f, 0.8f, 0.6f, 0.6f);
+            // duck beam (bottom 0.9 m) then the bent pipe (1.3 m at its high end): one low zone through both
+            Crouch(gp, "Duck_Beam", TightSpaceKind.Crouch, -11f, 184.6f, 0f, -9f, 190.4f, 2f, 0f, 0.65f, 0.6f, 0.6f);
 
             // Climb wall: yellow holds (left), trap ladder (right)
             int holds = 0;

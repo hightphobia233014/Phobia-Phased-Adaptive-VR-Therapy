@@ -24,6 +24,8 @@ namespace FearExposure.Confined
         [SerializeField] private float lowerSpeed = 1.6f;
         [SerializeField] private float crawlPullGain = 1.15f;
         [SerializeField] private float maxCrawlSpeed = 1.2f;
+        [Tooltip("Body (CharacterController) radius inside Squeeze zones: the 0.6 m cracks are too narrow for the normal 0.2 m radius plus skin.")]
+        [SerializeField] private float squeezeBodyRadius = 0.14f;
         [SerializeField] private InputAction crouchToggle = new InputAction("CrouchToggle", InputActionType.Button);
         [SerializeField] private InputAction leftGrip = new InputAction("LeftGrip", InputActionType.Button);
         [SerializeField] private InputAction rightGrip = new InputAction("RightGrip", InputActionType.Button);
@@ -40,6 +42,7 @@ namespace FearExposure.Confined
         private Vector3 _lastL, _lastR;
         private bool _pulling;
         private float _startTime;
+        private float _baseRadius = -1f;
 
         private void Awake()
         {
@@ -102,6 +105,7 @@ namespace FearExposure.Confined
             rig.SuppressHeightCalibration = _lowered > 0.01f;
 
             ApplySpeed(rig);
+            ApplyBodyRadius(rig);
             UpdateCrawlPull(rig);
 
             if (ConfinedAudio.Instance != null)
@@ -139,6 +143,16 @@ namespace FearExposure.Confined
             else if (StickCrouch) scale = 0.65f;
             for (int i = 0; i < _movers.Count; i++)
                 if (_movers[i] != null) _movers[i].moveSpeed = _baseSpeeds[i] * scale;
+        }
+
+        private void ApplyBodyRadius(PlayerRig rig)
+        {
+            CharacterController cc = rig.Controller;
+            if (cc == null) return;
+            if (_baseRadius < 0f) _baseRadius = cc.radius;
+            bool squeeze = CurrentZone != null && CurrentZone.Kind == TightSpaceKind.Squeeze;
+            float want = squeeze ? Mathf.Min(_baseRadius, squeezeBodyRadius) : _baseRadius;
+            if (!Mathf.Approximately(cc.radius, want)) cc.radius = want;
         }
 
         private void RestoreSpeeds()
