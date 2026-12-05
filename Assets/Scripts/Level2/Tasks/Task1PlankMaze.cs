@@ -97,13 +97,13 @@ namespace FearExposure.Level2
         {
             get
             {
-                if (_waitingForStairHutDoor) return "Flag captured! Enter B4's stair-hut door to return to main roof.";
+                if (_waitingForStairHutDoor) return "Flag captured! Walk to the green ring at B4's stair-hut door to finish.";
                 if (_flagGrabbed) return "Flag captured!";
                 return _currentCheckpointIndex switch
                 {
                     0 => "Step 1: Walk across the Wide Plank to Building 2.",
                     1 => "Step 2: Balance across the swaying Narrow Plank to Building 3.",
-                    _ => "Step 3: Cross the wind-swayed Steel I-Beam and grab the Flag on B4!"
+                    _ => "Step 3: Cross the steel beam to Building 4, then touch the flag (or press grip next to it)."
                 };
             }
         }
@@ -248,9 +248,7 @@ namespace FearExposure.Level2
         {
             if (!_taskRunning || _flagGrabbed) return;
             // If 2 controllers are active, prefer both grips OR quick hold; in simulator 1 select completes seamlessly.
-            if (HasTwoPhysicalControllers() && _flagGrabInteractable != null && _flagGrabInteractable.interactorsSelecting.Count < 2)
-                return;
-            CompleteFlagGrab();
+            CompleteFlagGrab(); // one hand is enough
         }
 
         public void BeginTask()
@@ -455,11 +453,12 @@ namespace FearExposure.Level2
             {
                 CoinItem c = _coins[i];
                 if (c.collected || c.go == null) continue;
-                if (rig.IsWithinReach(c.go.transform.position, 0.95f, 0.65f))
+                if (rig.TouchesBody(c.go.transform.position, 0.6f, 0.45f))
                 {
                     c.collected = true;
                     c.go.SetActive(false);
                     CoinsCollected++;
+                    TaskHudPanel.Instance?.ShowReward("+1 coin", CoinsCollected + " of " + TotalCoins);
                     TherapyAudioController.Instance?.PlayCoinPickup(c.go.transform.position);
                     rig.Pulse(0.22f, 0.06f);
                 }
@@ -665,17 +664,45 @@ namespace FearExposure.Level2
         private void UpdateFlagProximityFallback(PlayerRig rig)
         {
             if (_flagGrabbed || flagGrabPoint == null) return;
-            Vector3 target = GetRendererCenterTop(flagGrabPoint);
-            if (target == Vector3.zero) target = flagGrabPoint.position;
+            Bounds flag = FlagBounds();
 
-            bool bothGripsHeld = AreBothGripsPressed();
-            bool nearFlag = rig.IsWithinReach(target, 1.8f, 0.95f) || HorizontalDist(rig.FeetPosition, target) < 1.8f;
+            // Close enough: standing next to the pole (within 1.6 m) on B4's roof.
+            Vector3 feet = rig.FeetPosition;
+            bool nearFlag = HorizontalDist(feet, flag.center) < 1.6f + flag.extents.x && feet.y > flag.min.y - 1.5f;
+            if (!nearFlag) return;
 
+            // Any of these captures it: touching the pole or cloth with a hand, one grip or trigger, or E / G in the simulator.
+            bool touched = rig.HandTouches(flag, 0.35f);
+            bool button = AnyGripOrTriggerPressed();
             bool simGrab = Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.gKey.wasPressedThisFrame);
-            if (nearFlag && (bothGripsHeld || simGrab || (!HasTwoPhysicalControllers() && rig.IsWithinReach(target, 1.15f, 0.45f))))
+            if (touched || button || simGrab) CompleteFlagGrab();
+        }
+
+        /// <summary>Pole + cloth + grab point together, so a hand anywhere on the flag counts.</summary>
+        private Bounds FlagBounds()
+        {
+            Bounds b = new Bounds(flagGrabPoint.position, Vector3.one * 0.2f);
+            foreach (Transform t in new[] { flagGrabPoint, FindNode("T1_FinishFlag_Pole"), flagCloth })
             {
-                CompleteFlagGrab();
+                if (t == null) continue;
+                foreach (Renderer r in t.GetComponentsInChildren<Renderer>(true)) b.Encapsulate(r.bounds);
             }
+            return b;
+        }
+
+        private static bool AnyGripOrTriggerPressed()
+        {
+            s_Left.Clear();
+            s_Right.Clear();
+            InputDevices.GetDevicesAtXRNode(XRNode.LeftHand, s_Left);
+            InputDevices.GetDevicesAtXRNode(XRNode.RightHand, s_Right);
+            s_Left.AddRange(s_Right);
+            for (int i = 0; i < s_Left.Count; i++)
+            {
+                if (s_Left[i].TryGetFeatureValue(UnityEngine.XR.CommonUsages.gripButton, out bool g) && g) return true;
+                if (s_Left[i].TryGetFeatureValue(UnityEngine.XR.CommonUsages.triggerButton, out bool t) && t) return true;
+            }
+            return false;
         }
 
         private void CompleteFlagGrab()

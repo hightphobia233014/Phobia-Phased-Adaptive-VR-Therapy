@@ -478,6 +478,32 @@ namespace FearExposure.Level1
             return false;
         }
 
+        /// <summary>
+        /// True when the point is inside the player's body (a vertical capsule from the feet to just above the head)
+        /// or within handRadius of either hand. Used for things you collect by walking through them, like coins.
+        /// </summary>
+        public bool TouchesBody(Vector3 point, float bodyRadius, float handRadius)
+        {
+            Transform h = Head;
+            if (h != null)
+            {
+                Vector3 feet = FeetPosition;
+                float dx = point.x - h.position.x, dz = point.z - h.position.z;
+                if (dx * dx + dz * dz <= bodyRadius * bodyRadius && point.y >= feet.y - 0.25f && point.y <= h.position.y + 0.3f)
+                    return true;
+            }
+            return IsWithinReach(point, 0f, handRadius);
+        }
+
+        /// <summary>True if either hand is within radius of the bounds (anywhere on a pole, not only its centre).</summary>
+        public bool HandTouches(Bounds b, float radius)
+        {
+            float r = radius * radius;
+            if (leftHand != null && b.SqrDistance(leftHand.position) <= r) return true;
+            if (rightHand != null && b.SqrDistance(rightHand.position) <= r) return true;
+            return false;
+        }
+
         /// <summary>Short buzz on both controllers. Silently does nothing in the simulator.</summary>
         public void Pulse(float amplitude, float seconds)
         {

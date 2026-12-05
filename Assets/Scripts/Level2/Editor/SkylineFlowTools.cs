@@ -57,6 +57,7 @@ namespace FearExposure.Level2.EditorTools
             try
             {
                 work(s, log);
+                VRThemeTools.ThemeScene(s);
                 EditorSceneManager.MarkSceneDirty(s);
                 if (wasDirty) log.AppendLine("NOTE: " + path + " had unsaved changes, so it was left open and unsaved. Save it yourself (Ctrl+S).");
                 else
@@ -135,7 +136,7 @@ namespace FearExposure.Level2.EditorTools
             Image bg = L2.Panel(card.transform, "Background", new Color(0.035f, 0.04f, 0.05f, 0.95f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             L2.Panel(bg.transform, "AccentTop", Gold, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -10f), Vector2.zero);
             L2.Panel(bg.transform, "AccentBottom", Emerald, Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 6f));
-            TextMeshProUGUI title = L2.Text(bg.transform, "Title", "Skyline Mission Complete!", 64f, TextAlignmentOptions.Center, Gold,
+            TextMeshProUGUI title = L2.Text(bg.transform, "Title", "Skyline complete", 64f, TextAlignmentOptions.Center, Gold,
                 new Vector2(0f, 0.85f), Vector2.one, new Vector2(40f, 0f), new Vector2(-40f, -22f), FontStyles.Bold);
             TextMeshProUGUI sub = L2.Text(bg.transform, "Subtitle", "", 32f, TextAlignmentOptions.Center, Ink,
                 new Vector2(0f, 0.7f), new Vector2(1f, 0.85f), new Vector2(60f, 0f), new Vector2(-60f, 0f));
@@ -145,7 +146,7 @@ namespace FearExposure.Level2.EditorTools
                 new Vector2(0f, 0.42f), new Vector2(1f, 0.5f), new Vector2(60f, 0f), new Vector2(-60f, 0f), FontStyles.Bold);
             TextMeshProUGUI next = L2.Text(bg.transform, "Next", "", 30f, TextAlignmentOptions.Center, Ink,
                 new Vector2(0f, 0.24f), new Vector2(1f, 0.42f), new Vector2(70f, 0f), new Vector2(-70f, 0f));
-            Button cont = L2.UIButton(bg.transform, "ContinueButton", "Continue to Level 2  ->", new Vector2(0.05f, 0.05f), new Vector2(0.6f, 0.2f),
+            Button cont = L2.UIButton(bg.transform, "ContinueButton", "Continue to Level 2", new Vector2(0.05f, 0.05f), new Vector2(0.6f, 0.2f),
                 Vector2.zero, Vector2.zero, 40f, out _);
             Tint(cont, new Color(0.12f, 0.45f, 0.28f), Emerald);
             Button stay = L2.UIButton(bg.transform, "StayButton", "Enjoy the view", new Vector2(0.64f, 0.05f), new Vector2(0.95f, 0.2f),

@@ -239,9 +239,11 @@ namespace FearExposure.Level2.EditorTools
             if (!File.Exists(req)) return;
             string what = File.ReadAllText(req);
             File.Delete(req);
-            EditorApplication.delayCall += () =>
+            EditorApplication.CallbackFunction run = null;
+            run = () =>
             {
-                if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return;
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+                if (EditorApplication.isCompiling || EditorApplication.isUpdating) { EditorApplication.delayCall += run; return; }
                 StringBuilder log = new StringBuilder();
                 log.AppendLine("=== Flow pass " + DateTime.Now + " (" + what.Trim() + ") ===");
                 try
@@ -254,6 +256,10 @@ namespace FearExposure.Level2.EditorTools
                 catch (Exception e) { log.AppendLine("FAILED: " + e); Debug.LogException(e); }
                 File.WriteAllText("Logs/FlowPass.log", log.ToString());
             };
+            EditorApplication.delayCall += run;
         }
     }
 }
+// 1796470442
+// 1796470956
+// 1796474427

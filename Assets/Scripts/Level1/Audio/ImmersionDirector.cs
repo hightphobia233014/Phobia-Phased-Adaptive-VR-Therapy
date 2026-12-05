@@ -347,7 +347,9 @@ namespace FearExposure.Level1
         }
 
         /// <summary>3D one-shot with a sensible roll-off and pan-safe spatial blend so distant city/bird cues remain clearly audible.</summary>
-        public static void PlayAt(AudioClip clip, Vector3 position, float volume, float minDistance)
+        public static void PlayAt(AudioClip clip, Vector3 position, float volume, float minDistance) => PlayAt(clip, position, volume, minDistance, 1f);
+
+        public static void PlayAt(AudioClip clip, Vector3 position, float volume, float minDistance, float pitch)
         {
             if (clip == null) return;
             GameObject go = new GameObject("OneShot_" + clip.name);
@@ -361,8 +363,9 @@ namespace FearExposure.Level1
             s.minDistance = Mathf.Max(8f, minDistance);
             s.maxDistance = Mathf.Max(minDistance * 12f, 600f);
             s.dopplerLevel = 0f;
+            s.pitch = pitch;
             s.Play();
-            Destroy(go, clip.length + 0.1f);
+            Destroy(go, clip.length / Mathf.Max(0.1f, pitch) + 0.1f);
         }
 
         /// <summary>Play a generated one-shot (used by BirdFlock and steps).</summary>

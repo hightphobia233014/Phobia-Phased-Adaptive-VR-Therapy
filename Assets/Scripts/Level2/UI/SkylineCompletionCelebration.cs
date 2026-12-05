@@ -63,7 +63,7 @@ namespace FearExposure.Level2
         public void Show(string stats, string badges, string handoffSummary)
         {
             _handoffSummary = handoffSummary ?? "";
-            if (titleText != null) titleText.text = "Skyline Mission Complete!";
+            if (titleText != null) titleText.text = "Skyline complete";
             if (subtitleText != null)
                 subtitleText.text = "You rode to the top of the tower, walked the plank maze, crossed the crumbling bridge and flew the 375 m zipline.";
             if (statsText != null) statsText.text = stats;

@@ -25,11 +25,12 @@ namespace FearExposure.Level1
         [SerializeField] private Color activeGazeColor = new Color(0.2f, 1f, 0.55f, 0.96f);
         [SerializeField] private Color completedColor = new Color(0.15f, 1f, 0.35f, 1f);
 
-        private Canvas _canvas;
-        private RectTransform _canvasRt;
-        private Image _centerDot;
-        private Image _progressRing;
-        private TMP_Text _timerText;
+        // Real scene objects under the head camera (UI > Build Panels Into Scenes); built here only if missing.
+        [SerializeField] private Canvas _canvas;
+        [SerializeField] private RectTransform _canvasRt;
+        [SerializeField] private Image _centerDot;
+        [SerializeField] private Image _progressRing;
+        [SerializeField] private TMP_Text _timerText;
         private LookTarget _activeTarget;
         private Sprite _dotSprite;
         private Sprite _ringSprite;
@@ -54,17 +55,38 @@ namespace FearExposure.Level1
             if (_ringTex != null) Destroy(_ringTex);
         }
 
+#if UNITY_EDITOR
+        /// <summary>Editor only: (re)creates the reticle under this camera using saved sprite and material assets.</summary>
+        public void EditorBake(Sprite dot, Sprite ring, Material onTop)
+        {
+            if (_canvas != null) DestroyImmediate(_canvas.gameObject);
+            _canvas = null;
+            _dotSprite = dot; _ringSprite = ring; _overlayMat = onTop;
+            BuildUI();
+            _dotSprite = null; _ringSprite = null; _overlayMat = null; // assets: never destroyed by OnDestroy
+        }
+
+        /// <summary>The same circle the runtime makes, for the editor to save as a PNG.</summary>
+        public static Texture2D EditorCircle(bool ring) => ring ? CreateCircleTexture(128, 0.70f, 0.94f, true) : CreateCircleTexture(64, 0f, 0.92f, true);
+#endif
+
         private void BuildUI()
         {
             if (_canvas != null) return;
 
-            _dotTex = CreateCircleTexture(64, 0f, 0.92f);
-            _ringTex = CreateCircleTexture(128, 0.70f, 0.94f);
-            _dotSprite = Sprite.Create(_dotTex, new Rect(0, 0, _dotTex.width, _dotTex.height), new Vector2(0.5f, 0.5f), 100f);
-            _ringSprite = Sprite.Create(_ringTex, new Rect(0, 0, _ringTex.width, _ringTex.height), new Vector2(0.5f, 0.5f), 100f);
+            if (_dotSprite == null)
+            {
+                _dotTex = CreateCircleTexture(64, 0f, 0.92f);
+                _dotSprite = Sprite.Create(_dotTex, new Rect(0, 0, _dotTex.width, _dotTex.height), new Vector2(0.5f, 0.5f), 100f);
+            }
+            if (_ringSprite == null)
+            {
+                _ringTex = CreateCircleTexture(128, 0.70f, 0.94f);
+                _ringSprite = Sprite.Create(_ringTex, new Rect(0, 0, _ringTex.width, _ringTex.height), new Vector2(0.5f, 0.5f), 100f);
+            }
 
             Material baseMat = Graphic.defaultGraphicMaterial;
-            if (baseMat != null && baseMat.HasProperty("unity_GUIZTestMode"))
+            if (_overlayMat == null && baseMat != null && baseMat.HasProperty("unity_GUIZTestMode"))
             {
                 _overlayMat = new Material(baseMat);
                 _overlayMat.SetInt("unity_GUIZTestMode", (int)UnityEngine.Rendering.CompareFunction.Always);
@@ -114,6 +136,7 @@ namespace FearExposure.Level1
             GameObject textGo = new GameObject("TimerText");
             textGo.transform.SetParent(canvasGo.transform, false);
             _timerText = textGo.AddComponent<TextMeshProUGUI>();
+            FearExposure.UI.VRTheme.SetFont(_timerText, true);
             _timerText.fontSize = 24;
             _timerText.alignment = TextAlignmentOptions.Center;
             _timerText.color = Color.white;
@@ -233,7 +256,7 @@ namespace FearExposure.Level1
             }
         }
 
-        private static Texture2D CreateCircleTexture(int size, float innerRadiusNorm, float outerRadiusNorm)
+        private static Texture2D CreateCircleTexture(int size, float innerRadiusNorm, float outerRadiusNorm, bool keepReadable = false)
         {
             Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
             tex.wrapMode = TextureWrapMode.Clamp;
@@ -258,7 +281,7 @@ namespace FearExposure.Level1
                 }
             }
             tex.SetPixels32(pixels);
-            tex.Apply(false, true);
+            tex.Apply(false, !keepReadable);
             return tex;
         }
 

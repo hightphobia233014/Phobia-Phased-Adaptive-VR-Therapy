@@ -56,7 +56,7 @@ namespace FearExposure.Confined
             if (statusText != null)
             {
                 statusText.text = _sb.ToString();
-                statusText.color = d.SectionTimed && d.SectionTimeLeft < 60f ? warnColor : normalColor;
+                statusText.color = d.SectionTimed && d.SectionTimeLeft < 60f ? FearExposure.UI.VRTheme.MapTextColor(warnColor) : FearExposure.UI.VRTheme.TextHigh;
             }
 
             OxygenVitals v = OxygenVitals.Instance;
@@ -65,7 +65,7 @@ namespace FearExposure.Confined
             if (showO2 && oxygenFill != null)
             {
                 oxygenFill.fillAmount = v.Health01;
-                oxygenFill.color = v.Health01 < 0.3f ? warnColor : new Color(0.3f, 0.85f, 1f);
+                oxygenFill.color = v.Health01 < 0.3f ? FearExposure.UI.VRTheme.Danger : FearExposure.UI.VRTheme.Accent;
             }
         }
 

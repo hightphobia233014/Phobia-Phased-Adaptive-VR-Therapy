@@ -108,6 +108,7 @@ namespace FearExposure.Confined.EditorTools
                 EditorUtility.DisplayProgressBar("Level02", "Gameplay", 0.75f);
                 BuildGameplay(ctx);
                 EditorUtility.DisplayProgressBar("Level02", "Saving", 0.95f);
+                VRThemeTools.ThemeScene(scene);   // shared UI theme, so a rebuild keeps the look
 
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene, ScenePath);

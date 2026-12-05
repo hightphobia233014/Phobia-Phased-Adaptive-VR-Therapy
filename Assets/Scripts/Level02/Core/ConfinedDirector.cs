@@ -131,7 +131,7 @@ namespace FearExposure.Confined
             if (dialog == null) { BeginGame(IntensityMode.Full); return; }
             dialog.Show("Fear Of Confined Spaces",
                 "<b>Claustrophobia warning.</b> This level puts you in narrow corridors, pipes and cracks in the dark.\n" +
-                "You can pause at any time (Menu button) and leave to the safe room. Nothing will touch you.\n\n" +
+                "You can pause at any time (the Menu button on your left controller) and leave to the safe room. Nothing will touch you.\n\n" +
                 "<b>Calm</b>: no jump scares, softer music, more time.   <b>Full</b>: the experience as designed.",
                 new[] { "Calm", "Full" },
                 new Action[] { () => BeginGame(IntensityMode.Calm), () => BeginGame(IntensityMode.Full) });
@@ -397,7 +397,7 @@ namespace FearExposure.Confined
                 rig.TeleportFeetTo(safeRoomPoint.position, safeRoomPoint.eulerAngles.y);
                 ConfinedAudio.Instance?.DuckMusic(true);
                 _inSafeRoom = true;
-                Toast("Safe room. Breathe slowly. Press Menu when you want to go back.", 0f);
+                Toast("Safe room. Breathe slowly. Press the Menu button on your left controller when you want to go back.", 0f);
             }
             else
             {

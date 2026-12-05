@@ -52,6 +52,16 @@ namespace FearExposure.Level2
         private FearRatingPanel _fearPanel;
         private DifficultySelectorPanel _diffPanel;
         private TaskResultsPanel _resultsPanel;
+        /// <summary>
+        /// How to open the safe room, worded for the device in use: Quest controller buttons on a headset,
+        /// the keyboard key in the Unity simulator.
+        /// </summary>
+        public static bool HeadsetActive => UnityEngine.XR.XRSettings.isDeviceActive; // false in the XR Device Simulator
+        public static string SafeKeys => HeadsetActive ? "press B or Y" : "press F9";
+        public static string SafeRoomLongHint => HeadsetActive
+            ? "Need a break? Press B or Y (top button on either controller) for the safe room."
+            : "Need a break? Press F9 for the safe room (B or Y on Quest).";
+
         private TaskHudPanel _hud;
 
         private Stage _stage = Stage.None;
@@ -222,11 +232,11 @@ namespace FearExposure.Level2
             elevator.BeginLobbyPhase();
             PlayerRig.Instance?.TeleportFeetTo(elevator.GetGroundLobbySpawnWorld(), 90f);
             string introBody = _arrivedFromLevel1
-                ? "Welcome to Skyline Mission Part 2! Step into the illuminated lift ring and press 'RIDE TO ROOF (400m)' or E."
-                : "Step into the illuminated lift ring and press 'RIDE TO ROOF (400m)' or E.";
+                ? "Welcome to Skyline Mission Part 2! Step into the glowing lift ring and press Ride to roof (400 m)" + FearExposure.UI.InputHints.Pick(".", " or E.")
+                : "Step into the glowing lift ring and press Ride to roof (400 m)" + FearExposure.UI.InputHints.Pick(".", " or E.");
             string footer = _carriedCourage > 0
-                ? $"Level 1 Courage: {_carriedCourage} pts  |  Safe Room: B / Y / Menu (F9)"
-                : "Safe Room available any time: Press B / Y / Menu (F9)";
+                ? $"Level 1 courage: {_carriedCourage}  ·  Safe room: {SafeKeys}"
+                : SafeRoomLongHint;
             _hud.SetText(
                 "Part 2: Skyline Glass Lift",
                 introBody,
@@ -267,7 +277,7 @@ namespace FearExposure.Level2
             _hud.SetText(
                 "Task 1: Rooftop Plank Maze",
                 task1.CurrentStepLabel,
-                "Checkpoints on every roof | Safe Room: B/Y/Menu (F9)",
+                $"Checkpoints on every roof  ·  Safe room: {SafeKeys}",
                 0f,
                 Level2WorldUIFactory.AccentAmber);
         }
@@ -283,11 +293,11 @@ namespace FearExposure.Level2
                 string inst = elevator.IsRiding
                     ? $"Ascending Floor {elevator.CurrentFloorLabel} ({Mathf.RoundToInt(elevator.CurrentAltitudeMeters)}m / 400m) — Look out over the skyline!"
                     : (elevator.PlayerIsInsideCab
-                        ? "Inside lift! Click 'RIDE TO ROOF (400m)' or press E to ascend."
+                        ? FearExposure.UI.InputHints.Pick("You're in the lift. Point at Ride to roof (400 m) and pull the trigger, or touch it.", "You're in the lift. Click Ride to roof (400 m) or press E.")
                         : "Step inside the glass elevator cab (cyan ring) to begin your ascent.");
                 string liftFooter = (!elevator.IsRiding && _carriedCourage > 0)
-                    ? $"Level 1 Courage: {_carriedCourage} pts  |  Safe Room: B/Y (F9)"
-                    : "Tip: Keep knees slightly unlocked • Safe Room: B/Y (F9)";
+                    ? $"Level 1 courage: {_carriedCourage}  ·  Safe room: {SafeKeys}"
+                    : $"Tip: keep your knees soft  ·  Safe room: {SafeKeys}";
                 _hud.SetText(
                     $"Glass Skyline Lift • Floor {elevator.CurrentFloorLabel}",
                     inst,
@@ -300,7 +310,7 @@ namespace FearExposure.Level2
                 _hud.SetText(
                     $"Task 1: Plank Maze ({task1.ElapsedSeconds:F1}s)",
                     task1.CurrentStepLabel,
-                    $"Falls: {_harness.TaskFallCount}  |  Coins: {task1.CoinsCollected}/{task1.TotalCoins}  |  Safe: B/Y (F9)",
+                    $"Falls {_harness.TaskFallCount}  ·  Coins {task1.CoinsCollected}/{task1.TotalCoins}  ·  Safe room: {SafeKeys}",
                     task1.NormalizedProgress,
                     Level2WorldUIFactory.AccentAmber);
             }
@@ -317,7 +327,7 @@ namespace FearExposure.Level2
             {
                 string prompt = task3.State switch
                 {
-                    Task3Zipline.RideState.WaitingAtLaunch => "Stand in gold ring, hold BOTH Grips on the bar (or press G), and step off!",
+                    Task3Zipline.RideState.WaitingAtLaunch => FearExposure.UI.InputHints.Pick("Stand in the gold ring, hold BOTH grips on the bar, and step off!", "Stand in the gold ring, hold BOTH grips on the bar (or press G), and step off!"),
                     Task3Zipline.RideState.HoldingCountdown => "Hold tight! Launching across the skyline...",
                     Task3Zipline.RideState.Riding => $"Riding Zipline... Speed: {task3.CurrentSpeedMps:F1} m/s ({task3.CurrentSpeedMps * 3.6f:F0} km/h)",
                     Task3Zipline.RideState.Braking => "Spring Brake engaged! Slowing down smoothly...",
@@ -330,7 +340,7 @@ namespace FearExposure.Level2
                 _hud.SetText(
                     $"Task 3: 375m Zipline ({task3.NormalizedProgress * 100f:F0}%)",
                     prompt,
-                    $"Time: {task3.ElapsedSeconds:F1}s  |  Falls: {_harness.TaskFallCount}  |  Safe Room: B/Y (F9)",
+                    $"Time {task3.ElapsedSeconds:F1} s  ·  Falls {_harness.TaskFallCount}  ·  Safe room: {SafeKeys}",
                     task3.NormalizedProgress,
                     barColor);
             }

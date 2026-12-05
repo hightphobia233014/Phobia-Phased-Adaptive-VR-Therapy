@@ -378,6 +378,7 @@ namespace FearExposure.Confined.EditorTools
             so.FindProperty("voiceSource").objectReferenceValue = voice;
             so.ApplyModifiedPropertiesWithoutUndo();
             AddFollow(c.gameObject, 1.7f, -0.35f);
+            ip.EditorBake(); // same guide card as Level 1 (replaces the plain layout above)
             ctx.instructions = new InstructionPanelRefs { panel = ip };
         }
 

@@ -67,7 +67,7 @@ namespace FearExposure.Confined
             {
                 Health = maxHealth;
                 _warned = false;
-                ConfinedDirector.Current?.Toast("The air is thin here. Your health is draining.\nPress A (Q) to take a health portion.", 6f);
+                ConfinedDirector.Current?.Toast(FearExposure.UI.InputHints.Pick("The air is thin here. Your health is draining.\nPress A on your right controller to take a health portion.", "The air is thin here. Your health is draining.\nPress Q to take a health portion."), 6f);
             }
             else if (ConfinedAudio.Instance != null) ConfinedAudio.Instance.Stress = 0f;
         }
@@ -87,7 +87,7 @@ namespace FearExposure.Confined
             {
                 _warned = true;
                 ConfinedInventory inv = ConfinedInventory.Instance;
-                d.Toast(inv != null && inv.Medicines > 0 ? "Health low - press A (Q) to take a health portion." : "Health low and no health portions left. Hurry to the exit!", 5f);
+                d.Toast(inv != null && inv.Medicines > 0 ? FearExposure.UI.InputHints.Pick("Health low - press A to take a health portion.", "Health low - press Q to take a health portion.") : "Health low and no health portions left. Hurry to the exit!", 5f);
                 PlayerRig.Instance?.Pulse(0.4f, 0.2f);
             }
             if (Health <= 0f)

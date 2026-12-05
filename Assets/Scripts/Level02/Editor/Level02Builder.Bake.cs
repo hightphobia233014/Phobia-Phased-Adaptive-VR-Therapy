@@ -87,6 +87,16 @@ namespace FearExposure.Confined.EditorTools
             }
             log.AppendLine("Lights: " + baked + " baked (S1–S4 steady lamps), " + realtime + " kept realtime (scripted, flashlight, S5).");
 
+            // Section 5 is outside: cover its ground with a coarse probe grid.
+            foreach (GameObject root in s.GetRootGameObjects())
+                foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "Env_" + SectionKeys[4])
+                    {
+                        Bounds b = RendererBounds(t);
+                        if (!probePoints.TryGetValue(4, out List<Vector3> pts5)) probePoints[4] = pts5 = new List<Vector3>();
+                        AddGroundGrid(pts5, b, 12f);
+                    }
+
             // Light probes, one group per section, around every lamp (lamps sit in the walkable spaces).
             if (levelRoot != null)
             {
@@ -150,14 +160,29 @@ namespace FearExposure.Confined.EditorTools
 
         private static void AddProbePoints(List<Vector3> pts, Vector3 lamp)
         {
-            // At the lamp, at chest height above the floor below it, and just above the floor.
-            pts.Add(lamp);
-            if (Physics.Raycast(lamp, Vector3.down, out RaycastHit hit, 12f, ~0, QueryTriggerInteraction.Ignore))
+            // Never at the lamp itself: a probe sitting on a baked point light (or inside its glowing fixture)
+            // bakes to a huge value, and everything that interpolates from it renders pure white.
+            // Probes go in the walkable space under the lamp instead: just above the floor and at head height.
+            if (Physics.Raycast(lamp + Vector3.down * 0.2f, Vector3.down, out RaycastHit hit, 12f, ~0, QueryTriggerInteraction.Ignore))
             {
-                pts.Add(hit.point + Vector3.up * 0.3f);
-                if (lamp.y - hit.point.y > 2.2f) pts.Add(hit.point + Vector3.up * 1.3f);
+                pts.Add(hit.point + Vector3.up * 0.4f);
+                float h = lamp.y - hit.point.y;
+                if (h > 2.0f) pts.Add(hit.point + Vector3.up * Mathf.Min(1.6f, h - 0.6f));
             }
-            else pts.Add(lamp + Vector3.down * 1.5f);
+        }
+
+        /// <summary>Outdoor section: a coarse grid of probes over the ground so outdoor objects never
+        /// interpolate from tunnel probes far away.</summary>
+        private static void AddGroundGrid(List<Vector3> pts, Bounds b, float step)
+        {
+            for (float x = b.min.x; x <= b.max.x; x += step)
+                for (float z = b.min.z; z <= b.max.z; z += step)
+                {
+                    Vector3 top = new Vector3(x, b.max.y + 2f, z);
+                    if (!Physics.Raycast(top, Vector3.down, out RaycastHit hit, b.size.y + 4f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    pts.Add(hit.point + Vector3.up * 0.5f);
+                    pts.Add(hit.point + Vector3.up * 3f);
+                }
         }
 
         private static List<Vector3> Dedupe(List<Vector3> src, float minDist)

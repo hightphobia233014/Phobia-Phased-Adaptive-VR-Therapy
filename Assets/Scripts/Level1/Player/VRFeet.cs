@@ -13,7 +13,9 @@ namespace FearExposure.Level1
     /// They are children of the XR Origin, so they ride the elevator and teleports correctly, and they sit
     /// on the "Ignore Raycast" layer so they never block rays, gravity checks or buttons.
     ///
-    /// Put on any object (Level 1 > Skyline Fixes > 6 adds it to [Level1]/Systems/PlayerFeet).
+    /// The shoes are real objects under the XR Origin ("PlayerFeet"), created in edit mode by
+    /// UI > Build Panels Into Scenes, so they can be seen and edited without pressing Play.
+    /// They are built here only if that object is missing.
     /// </summary>
     public class VRFeet : MonoBehaviour
     {
@@ -43,9 +45,11 @@ namespace FearExposure.Level1
         [SerializeField] private float stepHeight = 0.07f;
         [SerializeField] private float moveThreshold = 0.15f;
 
-        private Transform _root;
-        private Transform _left;
-        private Transform _right;
+        [Header("Scene objects (built by UI > Build Panels Into Scenes)")]
+        [SerializeField] private Transform _root;
+        [SerializeField] private Transform _left;
+        [SerializeField] private Transform _right;
+        private bool _builtAtRuntime;
         private float _bodyYaw;
         private float _phase;
         private float _walkBlend;
@@ -55,35 +59,59 @@ namespace FearExposure.Level1
 
         private void Start()
         {
-            Build();
+            PlayerRig rig = PlayerRig.Instance;
+            if (rig == null || rig.RigRoot == null) { enabled = false; return; }
+            if (_root == null || _left == null || _right == null)
+            {
+                _builtAtRuntime = true;
+                _shoeMat = MakeMaterial(shoeColor);
+                _soleMat = MakeMaterial(soleColor);
+                _legMat = MakeMaterial(trouserColor);
+                Build(rig.RigRoot);
+            }
+            else if (_root.parent != rig.RigRoot)
+            {
+                _root.SetParent(rig.RigRoot, true);
+            }
+            _root.gameObject.SetActive(true);
+            if (rig.Head != null) _bodyYaw = rig.HeadYaw;
         }
 
         private void OnDestroy()
         {
+            if (!_builtAtRuntime) return;
             if (_root != null) Destroy(_root.gameObject);
             if (_shoeMat != null) Destroy(_shoeMat);
             if (_soleMat != null) Destroy(_soleMat);
             if (_legMat != null) Destroy(_legMat);
         }
 
-        private void Build()
+        private void Build(Transform rigRoot)
         {
-            PlayerRig rig = PlayerRig.Instance;
-            if (rig == null || rig.RigRoot == null) { enabled = false; return; }
-
-            _root = new GameObject("PlayerFeet (runtime)").transform;
-            _root.SetParent(rig.RigRoot, false);
-
-            _shoeMat = MakeMaterial(shoeColor);
-            _soleMat = MakeMaterial(soleColor);
-            _legMat = MakeMaterial(trouserColor);
-
+            _root = new GameObject("PlayerFeet").transform;
+            _root.SetParent(rigRoot, false);
             _left = BuildFoot("LeftFoot", leftShoePrefab);
             _right = BuildFoot("RightFoot", rightShoePrefab);
+            _left.localPosition = new Vector3(-footSeparation * 0.5f, 0f, -backOffset);
+            _right.localPosition = new Vector3(footSeparation * 0.5f, 0f, -backOffset);
             SetLayerRecursive(_root.gameObject, 2); // Ignore Raycast
-
-            if (rig.Head != null) _bodyYaw = rig.HeadYaw;
         }
+
+#if UNITY_EDITOR
+        /// <summary>Editor only: (re)creates the shoes as real objects under the scene's XR Origin.</summary>
+        public void EditorBake(Material shoe, Material sole, Material leg)
+        {
+            PlayerRig rig = FindAnyObjectByType<PlayerRig>(FindObjectsInactive.Include);
+            if (rig == null) return;
+            Transform rigRoot = rig.RigRoot != null ? rig.RigRoot : rig.transform;
+            if (_root != null) DestroyImmediate(_root.gameObject);
+            Transform old = rigRoot.Find("PlayerFeet");
+            if (old != null) DestroyImmediate(old.gameObject);
+            _shoeMat = shoe; _soleMat = sole; _legMat = leg;
+            Build(rigRoot);
+            _shoeMat = _soleMat = _legMat = null;
+        }
+#endif
 
         private Transform BuildFoot(string name, GameObject prefab)
         {
@@ -128,7 +156,11 @@ namespace FearExposure.Level1
         private static void StripColliders(GameObject go)
         {
             Collider[] cols = go.GetComponentsInChildren<Collider>(true);
-            for (int i = 0; i < cols.Length; i++) Destroy(cols[i]);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (Application.isPlaying) Destroy(cols[i]);
+                else DestroyImmediate(cols[i]);
+            }
         }
 
         private static void SetLayerRecursive(GameObject go, int layer)

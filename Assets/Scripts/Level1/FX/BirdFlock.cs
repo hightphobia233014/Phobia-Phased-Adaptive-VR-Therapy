@@ -29,6 +29,10 @@ namespace FearExposure.Level1
         [Header("Ambient bird calls")]
         [SerializeField] private bool ambientChirps = true;
         [SerializeField] private Vector2 chirpEverySeconds = new Vector2(3.5f, 8.5f);
+        [Tooltip("Recorded bird calls (songbirds, pigeons, gulls). Picked at random, never the same one twice in a row. Empty = built-in synth chirps.")]
+        [SerializeField] private AudioClip[] birdCalls;
+        [Tooltip("Cry played when the big bird flies past. Empty = built-in synth call.")]
+        [SerializeField] private AudioClip flyByCall;
 
         private class Bird
         {
@@ -168,9 +172,30 @@ namespace FearExposure.Level1
             if (dir.sqrMagnitude < 1f) dir = rig.Head.forward;
             Vector3 callPos = rig.Head.position + dir.normalized * Random.Range(16f, 26f);
 
-            AudioClip clip = Random.value > 0.45f ? ProceduralAudio.BirdCall : ProceduralAudio.Chirp;
-            ImmersionDirector.PlayAt(clip, callPos, vol, 26f);
+            AudioClip clip = PickBirdCall();
+            float pitch = HasRecordedCalls ? Random.Range(0.94f, 1.06f) : 1f;
+            ImmersionDirector.PlayAt(clip, callPos, vol, 26f, pitch);
         }
+
+        private int _lastCall = -1;
+        private bool HasRecordedCalls => birdCalls != null && birdCalls.Length > 0;
+
+        private AudioClip PickBirdCall()
+        {
+            if (!HasRecordedCalls) return Random.value > 0.45f ? ProceduralAudio.BirdCall : ProceduralAudio.Chirp;
+            int i = Random.Range(0, birdCalls.Length);
+            if (birdCalls.Length > 1 && i == _lastCall) i = (i + 1) % birdCalls.Length;
+            _lastCall = i;
+            return birdCalls[i];
+        }
+
+#if UNITY_EDITOR
+        public void EditorSetCalls(AudioClip[] calls, AudioClip flyBy)
+        {
+            birdCalls = calls;
+            flyByCall = flyBy;
+        }
+#endif
 
         private static void Flap(Bird b, float t, bool glide)
         {
@@ -208,7 +233,7 @@ namespace FearExposure.Level1
             {
                 _whooshed = true;
                 ImmersionDirector.PlayAt(ProceduralAudio.Whoosh, p, 0.95f, 14f);
-                ImmersionDirector.PlayAt(ProceduralAudio.BirdCall, p + Vector3.up, 0.65f, 18f);
+                ImmersionDirector.PlayAt(flyByCall != null ? flyByCall : ProceduralAudio.BirdCall, p + Vector3.up, 0.65f, 18f);
             }
         }
 

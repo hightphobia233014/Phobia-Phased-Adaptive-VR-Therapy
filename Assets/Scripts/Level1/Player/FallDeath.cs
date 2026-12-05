@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
+using FearExposure.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -69,7 +70,14 @@ namespace FearExposure.Level1
         private bool _hasGround;
         private Vector3 _lastFeet;
         private bool _hasLastFeet;
+        [Header("Menu (scene objects, made by UI > Build Panels Into Scenes)")]
+        [SerializeField] private GameObject menuPanel;
+        [SerializeField] private TMP_Text menuTitle;
+        [SerializeField] private TMP_Text menuBody;
+        [SerializeField] private Button[] menuButtons;
+
         private GameObject _menu;
+        private bool _menuPrepared;
         private Coroutine _routine;
         private int _chosen = -1;
         private readonly List<Material> _runtimeMaterials = new List<Material>();
@@ -204,8 +212,7 @@ namespace FearExposure.Level1
             while (_chosen < 0) yield return null;
 
             if (f != null) yield return f.StartFade(1f, 0.4f);
-            if (_menu != null) Destroy(_menu);
-            _menu = null;
+            HideMenu();
 
             RespawnOption opt = options[Mathf.Clamp(_chosen, 0, options.Count - 1)];
             if (opt.point != null) rig.PlaceFeetAt(opt.point.position, opt.point.eulerAngles.y);
@@ -229,57 +236,115 @@ namespace FearExposure.Level1
             _chosen = index;
         }
 
-        // ------------------------------------------------------------------ menu (built in code, no prefab)
+        // ------------------------------------------------------------------ menu (a real scene object, hidden until needed)
+
+#if UNITY_EDITOR
+        /// <summary>Editor only: (re)creates the respawn menu as a hidden child of this object (UI > Build Panels Into Scenes).</summary>
+        public void EditorBake()
+        {
+            if (menuPanel != null) DestroyImmediate(menuPanel);
+            menuPanel = CreateMenuObjects(false);
+            menuPanel.name = "FallRespawnMenu";
+            menuPanel.transform.SetParent(transform, false);
+            menuPanel.SetActive(false);
+        }
+#endif
 
         private void BuildMenu(Transform head)
         {
-            if (_menu != null) Destroy(_menu);
-            _menu = new GameObject("FallRespawnMenu (runtime)");
-            Canvas canvas = _menu.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvas.sortingOrder = 100;
-            _menu.AddComponent<TrackedDeviceGraphicRaycaster>();
+            if (menuPanel != null)
+            {
+                _menu = menuPanel;
+                if (!_menuPrepared)
+                {
+                    // Draw on top of the fade: material copies are made at runtime, the objects already exist.
+                    Material uiOnTop = MakeOnTopMaterial(Canvas.GetDefaultCanvasMaterial());
+                    foreach (Image img in _menu.GetComponentsInChildren<Image>(true)) img.material = uiOnTop;
+                    foreach (TMP_Text t in _menu.GetComponentsInChildren<TMP_Text>(true))
+                        if (t.fontSharedMaterial != null) t.fontMaterial = MakeOnTopMaterial(t.fontSharedMaterial);
+                    WireButtons();
+                    _menuPrepared = true;
+                }
+                if (menuTitle != null) menuTitle.text = title;
+                if (menuBody != null) menuBody.text = body;
+                _menu.SetActive(true);
+            }
+            else
+            {
+                _menu = CreateMenuObjects(true);
+                WireButtons();
+            }
 
             RectTransform rt = (RectTransform)_menu.transform;
-            rt.sizeDelta = new Vector2(1000f, 640f);
-            rt.localScale = Vector3.one * 0.001f; // 1 unit = 1 mm (VR UI rule)
-
             Vector3 flat = head.forward;
             flat.y = 0f;
             if (flat.sqrMagnitude < 0.001f) flat = Vector3.forward;
             flat.Normalize();
             rt.position = head.position + flat * panelDistance + Vector3.down * 0.1f;
             rt.rotation = Quaternion.LookRotation(flat, Vector3.up);
+        }
 
-            Material uiOnTop = MakeOnTopMaterial(Canvas.GetDefaultCanvasMaterial());
+        private void HideMenu()
+        {
+            if (_menu == null) return;
+            if (_menu == menuPanel) _menu.SetActive(false);
+            else Destroy(_menu);
+            _menu = null;
+        }
 
-            Image bg = NewImage(_menu.transform, "Background", new Color(0.1f, 0.1f, 0.12f, 0.96f), uiOnTop);
+        private void WireButtons()
+        {
+            if (menuButtons == null) return;
+            for (int i = 0; i < menuButtons.Length; i++)
+            {
+                int index = i;
+                if (menuButtons[i] != null) menuButtons[i].onClick.AddListener(() => Choose(index));
+            }
+        }
+
+        private GameObject CreateMenuObjects(bool onTop)
+        {
+            GameObject menu = new GameObject("FallRespawnMenu (runtime)", typeof(RectTransform));
+            Canvas canvas = menu.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 100;
+            menu.AddComponent<TrackedDeviceGraphicRaycaster>();
+
+            RectTransform rt = (RectTransform)menu.transform;
+            rt.sizeDelta = new Vector2(1000f, 640f);
+            rt.localScale = Vector3.one * 0.001f; // 1 unit = 1 mm (VR UI rule)
+
+            Material uiOnTop = onTop ? MakeOnTopMaterial(Canvas.GetDefaultCanvasMaterial()) : null;
+
+            Image bg = NewImage(menu.transform, "Background", VRTheme.Backdrop, uiOnTop);
+            VRTheme.Fill(bg, VRTheme.Backdrop, VRTheme.RadiusPanel);
             Stretch(bg.rectTransform, 0f);
             bg.raycastTarget = false;
 
-            TextMeshProUGUI titleText = NewText(_menu.transform, "Title", title, 72f, FontStyles.Bold);
-            Place(titleText.rectTransform, new Vector2(0f, 220f), new Vector2(900f, 110f));
-            TextMeshProUGUI bodyText = NewText(_menu.transform, "Body", body, 44f, FontStyles.Normal);
-            Place(bodyText.rectTransform, new Vector2(0f, 80f), new Vector2(900f, 150f));
+            menuTitle = NewText(menu.transform, "Title", title, VRTheme.Size(TextRole.Display), true, VRTheme.TextHigh, onTop);
+            Place(menuTitle.rectTransform, new Vector2(0f, 210f), new Vector2(900f, 110f));
+            menuBody = NewText(menu.transform, "Body", body, VRTheme.Size(TextRole.Body) + 4f, false, VRTheme.TextMid, onTop);
+            Place(menuBody.rectTransform, new Vector2(0f, 70f), new Vector2(880f, 150f));
 
             int n = Mathf.Max(1, options.Count);
             float width = 280f, gap = 40f;
             float total = n * width + (n - 1) * gap;
+            menuButtons = new Button[options.Count];
             for (int i = 0; i < options.Count; i++)
             {
-                int index = i;
                 float x = -total * 0.5f + width * 0.5f + i * (width + gap);
-                Image btnImg = NewImage(_menu.transform, "Btn_" + options[i].label, new Color(0.2f, 0.55f, 0.95f, 1f), uiOnTop);
-                Place(btnImg.rectTransform, new Vector2(x, -150f), new Vector2(width, 150f));
+                ButtonKind kind = i == 0 ? ButtonKind.Primary : ButtonKind.Secondary;
+                Image btnImg = NewImage(menu.transform, "Btn_" + options[i].label, VRTheme.ButtonFill(kind), uiOnTop);
+                VRTheme.Fill(btnImg, VRTheme.ButtonFill(kind), VRTheme.RadiusControl);
+                Place(btnImg.rectTransform, new Vector2(x, -160f), new Vector2(width, 140f));
                 Button btn = btnImg.gameObject.AddComponent<Button>();
-                ColorBlock cb = btn.colors;
-                cb.highlightedColor = new Color(0.55f, 0.8f, 1f, 1f);
-                cb.pressedColor = Color.white;
-                btn.colors = cb;
-                btn.onClick.AddListener(() => Choose(index));
-                TextMeshProUGUI label = NewText(btnImg.transform, "Label", options[i].label, 52f, FontStyles.Bold);
+                btn.targetGraphic = btnImg;
+                TextMeshProUGUI label = NewText(btnImg.transform, "Label", options[i].label, 44f, true, VRTheme.ButtonText(kind), onTop);
                 Stretch(label.rectTransform, 0f);
+                VRTheme.StyleButton(btn, kind, false);
+                menuButtons[i] = btn;
             }
+            return menu;
         }
 
         private Material MakeOnTopMaterial(Material source)
@@ -302,18 +367,19 @@ namespace FearExposure.Level1
             return img;
         }
 
-        private TextMeshProUGUI NewText(Transform parent, string name, string text, float size, FontStyles style)
+        private TextMeshProUGUI NewText(Transform parent, string name, string text, float size, bool strong, Color color, bool onTop)
         {
             GameObject go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             TextMeshProUGUI t = go.AddComponent<TextMeshProUGUI>();
+            VRTheme.SetFont(t, strong); // before the on-top material copy below, so it copies the right atlas
             t.text = text;
             t.fontSize = size;
-            t.fontStyle = style;
+            t.fontStyle = FontStyles.Normal;
             t.alignment = TextAlignmentOptions.Center;
-            t.color = new Color(0.92f, 0.92f, 0.92f, 1f);
+            t.color = color;
             t.raycastTarget = false;
-            if (t.fontSharedMaterial != null)
+            if (onTop && t.fontSharedMaterial != null)
             {
                 Material m = MakeOnTopMaterial(t.fontSharedMaterial);
                 t.fontMaterial = m;

@@ -78,6 +78,7 @@ namespace FearExposure.Confined.EditorTools
                 if (old != null) { UnityEngine.Object.DestroyImmediate(old.gameObject); Log.AppendLine("Replaced the old briefing room."); }
                 BuildBriefingRoom(ctx, director);
                 RenderSettings.skybox = SkyMaterial();
+                VRThemeTools.ThemeScene(s);
 
                 EditorSceneManager.MarkSceneDirty(s);
                 EditorSceneManager.SaveScene(s);

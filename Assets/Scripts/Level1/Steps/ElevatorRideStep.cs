@@ -88,7 +88,7 @@ namespace FearExposure.Level1
         {
             if (_done || !rider) return;
             if (IsDestination(floor)) Complete();
-            else Say(string.Format(otherFloorMessage, floor.label), 8f);
+            else Say(string.Format(otherFloorMessage, floor.label).Replace("press R in the elevator", "press the R (roof) button in the elevator"), 8f);
         }
 
         private void Complete()

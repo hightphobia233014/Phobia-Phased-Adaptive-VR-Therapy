@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using FearExposure.Level1;
+using FearExposure.UI;
 
 namespace FearExposure.Level2
 {
@@ -14,13 +15,16 @@ namespace FearExposure.Level2
     /// </summary>
     public class FearRatingPanel : MonoBehaviour
     {
-        private Canvas _canvas;
-        private TMP_Text _headerText;
-        private TMP_Text _promptText;
-        private TMP_Text _selectedValueText;
-        private Slider _slider;
-        private Image _sliderFill;
-        private Image[] _numberBtnImages = new Image[11];
+        // Built in the scene by the editor tool (UI > Build Panels Into Scenes); built here only if missing.
+        [SerializeField] private Canvas _canvas;
+        [SerializeField] private TMP_Text _headerText;
+        [SerializeField] private TMP_Text _promptText;
+        [SerializeField] private TMP_Text _selectedValueText;
+        [SerializeField] private Slider _slider;
+        [SerializeField] private Image _sliderFill;
+        [SerializeField] private Image[] _numberBtnImages = new Image[11];
+        [SerializeField] private Button[] _numberButtons = new Button[11];
+        [SerializeField] private Button _confirmButton;
 
         private int _currentValue = 3;
         private Action<int> _onSubmit;
@@ -51,38 +55,71 @@ namespace FearExposure.Level2
         {
             if (_built) return;
             _built = true;
+            if (_canvas == null) BuildVisuals();
+            Wire();
+        }
 
+        /// <summary>Listeners are not saved with the scene, so they are added at runtime.</summary>
+        private void Wire()
+        {
+            if (_slider != null) _slider.onValueChanged.AddListener(v => SetValue(Mathf.RoundToInt(v), false));
+            for (int i = 0; i < _numberButtons.Length; i++)
+            {
+                int val = i;
+                if (_numberButtons[i] == null) continue;
+                _numberButtons[i].onClick.AddListener(() =>
+                {
+                    TherapyAudioController.Instance?.PlayUiClick();
+                    SetValue(val, true);
+                });
+            }
+            if (_confirmButton != null) _confirmButton.onClick.AddListener(Submit);
+            SetValue(3);
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Editor only: (re)creates the panel as real objects under this GameObject, hidden.</summary>
+        public void EditorBake()
+        {
+            if (_canvas != null) DestroyImmediate(_canvas.gameObject);
+            _canvas = null;
+            BuildVisuals();
+            SetValue(3);
+            _canvas.gameObject.SetActive(false);
+        }
+#endif
+
+        private void BuildVisuals()
+        {
             _canvas = Level2WorldUIFactory.CreateWorldCanvas("FearRating_Canvas", transform, new Vector2(1240, 740), true);
 
             _headerText = Level2WorldUIFactory.CreateLabel(
                 _canvas.transform, "Header", "Pre-Task Check-In",
-                new Vector2(0, 290), new Vector2(1100, 70), 42f, TextAlignmentOptions.Center, Level2WorldUIFactory.AccentCyan, FontStyles.Bold);
+                new Vector2(0, 295), new Vector2(1100, 56), VRTheme.Size(TextRole.Label), TextAlignmentOptions.Center, VRTheme.TextLow);
 
             _promptText = Level2WorldUIFactory.CreateLabel(
                 _canvas.transform, "Question", "How scared do you feel right now?",
-                new Vector2(0, 210), new Vector2(1100, 80), 48f, TextAlignmentOptions.Center, Color.white, FontStyles.Bold);
+                new Vector2(0, 225), new Vector2(1100, 80), VRTheme.Size(TextRole.Title), TextAlignmentOptions.Center, VRTheme.TextHigh, FontStyles.Bold);
 
             _selectedValueText = Level2WorldUIFactory.CreateLabel(
                 _canvas.transform, "SelectedValue", "3 / 10  —  Mild Unease",
-                new Vector2(0, 120), new Vector2(960, 70), 40f, TextAlignmentOptions.Center, Level2WorldUIFactory.AccentEmerald, FontStyles.Bold);
+                new Vector2(0, 135), new Vector2(960, 64), VRTheme.Size(TextRole.Heading), TextAlignmentOptions.Center, VRTheme.Success, FontStyles.Bold);
 
             BuildSlider();
             BuildNumberButtons();
 
             Level2WorldUIFactory.CreateLabel(
-                _canvas.transform, "ScaleHintLeft", "0 = Completely Calm",
-                new Vector2(-410, -120), new Vector2(360, 50), 26f, TextAlignmentOptions.Left, Level2WorldUIFactory.AccentEmerald);
+                _canvas.transform, "ScaleHintLeft", "0  Completely calm",
+                new Vector2(-370, -130), new Vector2(420, 50), VRTheme.Size(TextRole.Caption), TextAlignmentOptions.Left, VRTheme.TextLow);
 
             Level2WorldUIFactory.CreateLabel(
-                _canvas.transform, "ScaleHintRight", "10 = Extreme Fear",
-                new Vector2(410, -120), new Vector2(360, 50), 26f, TextAlignmentOptions.Right, Level2WorldUIFactory.AccentRed);
+                _canvas.transform, "ScaleHintRight", "Extreme fear  10",
+                new Vector2(370, -130), new Vector2(420, 50), VRTheme.Size(TextRole.Caption), TextAlignmentOptions.Right, VRTheme.TextLow);
 
             Button confirmBtn = Level2WorldUIFactory.CreateButton(
-                _canvas.transform, "ConfirmBtn", "Confirm Rating",
-                new Vector2(0, -255), new Vector2(420, 115), Level2WorldUIFactory.AccentEmerald, 40f);
-            confirmBtn.onClick.AddListener(Submit);
-
-            SetValue(3);
+                _canvas.transform, "ConfirmBtn", "Confirm rating",
+                new Vector2(0, -260), new Vector2(440, 120), VRTheme.Accent, 40f);
+            _confirmButton = confirmBtn;
         }
 
         private void BuildSlider()
@@ -96,26 +133,24 @@ namespace FearExposure.Level2
             GameObject bgGo = new GameObject("Background");
             bgGo.transform.SetParent(sliderGo.transform, false);
             Image bgImg = bgGo.AddComponent<Image>();
-            bgImg.color = new Color(0.18f, 0.23f, 0.32f, 1f);
             bgImg.raycastTarget = true;
             RectTransform bgRt = bgGo.GetComponent<RectTransform>();
-            bgRt.anchorMin = new Vector2(0, 0.25f);
-            bgRt.anchorMax = new Vector2(1, 0.75f);
+            bgRt.anchorMin = new Vector2(0, 0.32f);
+            bgRt.anchorMax = new Vector2(1, 0.68f);
             bgRt.offsetMin = Vector2.zero;
             bgRt.offsetMax = Vector2.zero;
 
             GameObject fillArea = new GameObject("Fill Area");
             fillArea.transform.SetParent(sliderGo.transform, false);
             RectTransform faRt = fillArea.AddComponent<RectTransform>();
-            faRt.anchorMin = new Vector2(0, 0.25f);
-            faRt.anchorMax = new Vector2(1, 0.75f);
-            faRt.offsetMin = new Vector2(10, 0);
-            faRt.offsetMax = new Vector2(-10, 0);
+            faRt.anchorMin = new Vector2(0, 0.32f);
+            faRt.anchorMax = new Vector2(1, 0.68f);
+            faRt.offsetMin = Vector2.zero;
+            faRt.offsetMax = new Vector2(-16, 0);
 
             GameObject fillGo = new GameObject("Fill");
             fillGo.transform.SetParent(fillArea.transform, false);
             _sliderFill = fillGo.AddComponent<Image>();
-            _sliderFill.color = Level2WorldUIFactory.AccentEmerald;
             _sliderFill.raycastTarget = false;
             RectTransform fRt = fillGo.GetComponent<RectTransform>();
             fRt.anchorMin = Vector2.zero;
@@ -134,9 +169,15 @@ namespace FearExposure.Level2
             GameObject handleGo = new GameObject("Handle");
             handleGo.transform.SetParent(handleArea.transform, false);
             Image handleImg = handleGo.AddComponent<Image>();
-            handleImg.color = Color.white;
             RectTransform hRt = handleGo.GetComponent<RectTransform>();
-            hRt.sizeDelta = new Vector2(36, 56);
+            hRt.sizeDelta = new Vector2(48, 0); // full slider height: a 48 x 54 mm pill
+            hRt.anchorMin = new Vector2(0f, 0f);
+            hRt.anchorMax = new Vector2(0f, 1f);
+
+            // Track, fill and handle: one shape language with the rest of the panel.
+            VRTheme.Fill(bgImg, VRTheme.Surface, VRTheme.RadiusPill);
+            VRTheme.Fill(_sliderFill, VRTheme.Success, VRTheme.RadiusPill);
+            VRTheme.Fill(handleImg, VRTheme.TextHigh, VRTheme.RadiusPill);
 
             _slider = sliderGo.AddComponent<Slider>();
             _slider.fillRect = fRt;
@@ -144,7 +185,6 @@ namespace FearExposure.Level2
             _slider.minValue = 0;
             _slider.maxValue = 10;
             _slider.wholeNumbers = true;
-            _slider.onValueChanged.AddListener(v => SetValue(Mathf.RoundToInt(v), false));
         }
 
         private void BuildNumberButtons()
@@ -160,22 +200,18 @@ namespace FearExposure.Level2
                     val.ToString(),
                     new Vector2(startX + i * stepX, -48),
                     new Vector2(88, 96),
-                    GetScaleColor(val) * 0.65f,
+                    VRTheme.Surface,
                     36f);
                 _numberBtnImages[i] = btn.GetComponent<Image>();
-                btn.onClick.AddListener(() =>
-                {
-                    TherapyAudioController.Instance?.PlayUiClick();
-                    SetValue(val, true);
-                });
+                _numberButtons[i] = btn;
             }
         }
 
         private static Color GetScaleColor(int v)
         {
-            if (v <= 3) return Level2WorldUIFactory.AccentEmerald;
-            if (v <= 6) return Level2WorldUIFactory.AccentAmber;
-            return Level2WorldUIFactory.AccentRed;
+            if (v <= 3) return VRTheme.Success;
+            if (v <= 6) return VRTheme.Warning;
+            return VRTheme.Danger;
         }
 
         private static string GetScaleDescriptor(int v)
@@ -206,8 +242,10 @@ namespace FearExposure.Level2
             {
                 if (_numberBtnImages[i] == null) continue;
                 bool selected = i == _currentValue;
-                _numberBtnImages[i].color = selected ? GetScaleColor(i) : (GetScaleColor(i) * 0.42f);
-                _numberBtnImages[i].rectTransform.localScale = selected ? Vector3.one * 1.12f : Vector3.one;
+                // Selected: filled with its band colour. Others: neutral, so the choice is the only colour in the row.
+                _numberBtnImages[i].color = selected ? GetScaleColor(i) : VRTheme.Surface;
+                TMP_Text lbl = _numberBtnImages[i].GetComponentInChildren<TMP_Text>(true);
+                if (lbl != null) lbl.color = selected ? VRTheme.OnAccent : VRTheme.TextMid;
             }
         }
 

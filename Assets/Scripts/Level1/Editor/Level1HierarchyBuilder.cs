@@ -861,7 +861,8 @@ namespace FearExposure.Level1.Editor
             foreach (var err in report.Errors) sb.AppendLine($"  [ERROR] {err}");
             foreach (var w in report.Warnings) sb.AppendLine($"  [WARN]  {w}");
 
-            // Save Scene
+            // Save Scene (with the shared UI theme applied to its canvases)
+            VRThemeTools.ThemeScene(scene);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             sb.AppendLine("\nScene saved successfully!");

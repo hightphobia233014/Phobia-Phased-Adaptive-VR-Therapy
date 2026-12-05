@@ -40,7 +40,7 @@ namespace FearExposure.Level1
             if (row.label != null)
             {
                 row.label.text = text;
-                row.label.color = pendingTextColor;
+                row.label.color = FearExposure.UI.VRTheme.MapTextColor(pendingTextColor);
             }
             if (row.dot != null) row.dot.color = dotColor;
             if (row.checkMark != null) row.checkMark.SetActive(false);
@@ -51,7 +51,7 @@ namespace FearExposure.Level1
             Row row = Get(index);
             if (row == null) return;
             if (row.checkMark != null) row.checkMark.SetActive(true);
-            if (row.label != null) row.label.color = doneTextColor;
+            if (row.label != null) row.label.color = FearExposure.UI.VRTheme.MapTextColor(doneTextColor);
         }
 
         public void HideAllRows()

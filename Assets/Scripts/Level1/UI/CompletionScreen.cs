@@ -6,6 +6,7 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
+using FearExposure.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -52,14 +53,12 @@ namespace FearExposure.Level1
         public const string PartTwoScene = "Level-01-pt2";
 
         private AudioSource _sfxSource;
-        private Button _pauseButton;
-        private TMP_Text _pauseButtonLabel;
+        [SerializeField] private Button _pauseButton;      // made in the scene by UI > Build Panels Into Scenes
+        [SerializeField] private TMP_Text _pauseButtonLabel;
+        private bool _pauseWired;
 
-        private static readonly Color PanelBgColor = new Color(0.055f, 0.085f, 0.145f, 0.94f);
-        private static readonly Color AccentCyan = new Color(0.18f, 0.78f, 0.96f, 1f);
-        private static readonly Color AccentEmerald = new Color(0.14f, 0.80f, 0.45f, 1f);
-        private static readonly Color AccentAmber = new Color(0.95f, 0.68f, 0.16f, 1f);
-        private static readonly Color ButtonSlate = new Color(0.15f, 0.21f, 0.31f, 1f);
+        // Shared VRTheme palette, so this card matches the menus in every level.
+        private static readonly Color PanelBgColor = VRTheme.Backdrop;
 
         private void Awake()
         {
@@ -182,17 +181,17 @@ namespace FearExposure.Level1
                 int secs = Mathf.Max(0, Mathf.CeilToInt(_countdown));
                 if (secs == _lastShownSecond) return;
                 _lastShownSecond = secs;
-                unlockText.text = $"{_unlockPrefix}\nSkyline Mission Part 2 starts in {secs}s...  (Click or press Enter to go now)";
+                unlockText.text = $"{_unlockPrefix}\nSkyline Mission Part 2 starts in {secs}s" + FearExposure.UI.InputHints.Pick("  ·  or press Continue now", "  ·  click or press Enter to go now");
             }
             else
             {
                 if (_lastShownSecond == -99) return;
                 _lastShownSecond = -99;
-                unlockText.text = $"{_unlockPrefix}\nAuto-shift paused — choose Replay Level 1 or Continue to Part 2.";
+                unlockText.text = $"{_unlockPrefix}\nAuto-continue paused. Choose Replay Level 1 or Continue to Part 2.";
             }
 
             if (_pauseButtonLabel != null)
-                _pauseButtonLabel.text = _autoActive ? "Pause Auto-Shift [P]" : "Resume Auto-Shift [P]";
+                _pauseButtonLabel.text = _autoActive ? FearExposure.UI.InputHints.Pick("Pause auto-continue", "Pause auto-continue [P]") : FearExposure.UI.InputHints.Pick("Resume auto-continue", "Resume auto-continue [P]");
         }
 
         private void HandleShortcuts()
@@ -277,6 +276,32 @@ namespace FearExposure.Level1
         /// Repairs legacy unscaled (1100m x 1000m) World-Space Canvas setups in Level-01.unity
         /// and applies readable VR card styling matching Level-02's UI ergonomics.
         /// </summary>
+        private static void Kill(Object o)
+        {
+            if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Editor only: applies the final card layout to the scene objects and adds the pause button, so
+        /// the card in the scene is exactly what the player sees.</summary>
+        public void EditorBake()
+        {
+            _layoutFixed = false;
+            EnsureReadableWorldCanvas();
+            // Sample copy so the card reads properly in the editor; Show() replaces it with the real results.
+            if (_pauseButtonLabel != null) _pauseButtonLabel.text = "Pause auto-continue";
+            Sample(titleText, "Level 1 complete");
+            Sample(pointsText, "Courage score 120");
+            Sample(breakdownText, "Looked out of the window   ·   Found 3 targets\nWalked the platform   ·   Looked down for 30 s");
+            Sample(unlockText, "Part 2 unlocked: the skyline tasks");
+        }
+
+        private static void Sample(TMP_Text t, string text)
+        {
+            if (t != null && (string.IsNullOrEmpty(t.text) || t.text == "New Text")) t.text = text;
+        }
+#endif
+
         private void EnsureReadableWorldCanvas()
         {
             if (_layoutFixed || root == null) return;
@@ -286,9 +311,9 @@ namespace FearExposure.Level1
             if (root != gameObject)
             {
                 var parentRay = GetComponent<TrackedDeviceGraphicRaycaster>();
-                if (parentRay != null) Destroy(parentRay);
+                if (parentRay != null) Kill(parentRay);
                 var parentCanvas = GetComponent<Canvas>();
-                if (parentCanvas != null) Destroy(parentCanvas);
+                if (parentCanvas != null) Kill(parentCanvas);
             }
 
             float scale = Mathf.Clamp(panelScale, 0.0008f, 0.003f);
@@ -325,8 +350,8 @@ namespace FearExposure.Level1
                 Image bgImg = bgT.GetComponent<Image>();
                 if (bgImg != null)
                 {
+                    VRTheme.Panel(bgImg);
                     bgImg.color = PanelBgColor;
-                    bgImg.raycastTarget = false;
                 }
                 RectTransform bgRt = bgT.GetComponent<RectTransform>();
                 if (bgRt != null)
@@ -338,28 +363,17 @@ namespace FearExposure.Level1
                 }
             }
 
-            if (root.transform.Find("TopAccentBar") == null)
-            {
-                GameObject barGo = new GameObject("TopAccentBar");
-                barGo.transform.SetParent(root.transform, false);
-                Image barImg = barGo.AddComponent<Image>();
-                barImg.color = AccentCyan;
-                barImg.raycastTarget = false;
-                RectTransform barRt = barGo.GetComponent<RectTransform>();
-                barRt.anchorMin = new Vector2(0f, 1f);
-                barRt.anchorMax = new Vector2(1f, 1f);
-                barRt.pivot = new Vector2(0.5f, 1f);
-                barRt.anchoredPosition = Vector2.zero;
-                barRt.sizeDelta = new Vector2(0f, 12f);
-            }
+            Transform oldBar = root.transform.Find("TopAccentBar");
+            if (oldBar != null) oldBar.gameObject.SetActive(false);
 
-            ConfigureLabel(titleText, new Vector2(0f, 340f), new Vector2(1040f, 84f), 54f, AccentCyan, FontStyles.Bold);
-            ConfigureLabel(pointsText, new Vector2(0f, 256f), new Vector2(1040f, 66f), 40f, AccentAmber, FontStyles.Bold);
-            ConfigureLabel(breakdownText, new Vector2(0f, 52f), new Vector2(980f, 290f), 25f, new Color(0.92f, 0.95f, 0.98f, 1f), FontStyles.Normal);
-            ConfigureLabel(unlockText, new Vector2(0f, -145f), new Vector2(1020f, 96f), 30f, AccentEmerald, FontStyles.Bold);
+            // One hierarchy: title, the score, the details, what is unlocked, then the two actions.
+            ConfigureLabel(titleText, new Vector2(0f, 345f), new Vector2(1040f, 84f), 60f, VRTheme.TextHigh, FontStyles.Bold);
+            ConfigureLabel(pointsText, new Vector2(0f, 268f), new Vector2(1040f, 62f), 44f, VRTheme.Accent, FontStyles.Bold);
+            ConfigureLabel(breakdownText, new Vector2(0f, 78f), new Vector2(980f, 300f), 30f, VRTheme.TextMid, FontStyles.Normal);
+            ConfigureLabel(unlockText, new Vector2(0f, -125f), new Vector2(1020f, 90f), 34f, VRTheme.Success, FontStyles.Normal);
 
-            StyleButton(replayButton, new Vector2(-235f, -278f), new Vector2(380f, 108f), ButtonSlate, "Replay Level 1", 33f);
-            StyleButton(continueButton, new Vector2(235f, -278f), new Vector2(410f, 108f), AccentEmerald, "Continue to Part 2  ->", 35f);
+            StyleButton(replayButton, new Vector2(-230f, -245f), new Vector2(400f, 112f), ButtonKind.Secondary, "Replay Level 1", 38f);
+            StyleButton(continueButton, new Vector2(230f, -245f), new Vector2(400f, 112f), ButtonKind.Primary, "Continue to Part 2", 38f);
 
             EnsurePauseButton();
         }
@@ -375,15 +389,17 @@ namespace FearExposure.Level1
             rt.sizeDelta = size;
             rt.localScale = Vector3.one;
 
+            label.fontStyle = style;
+            VRTheme.SetFont(label, (style & FontStyles.Bold) != 0);
+            label.enableAutoSizing = false;
             label.fontSize = fontSize;
             label.color = color;
-            label.fontStyle = style;
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.Normal;
             label.raycastTarget = false;
         }
 
-        private static void StyleButton(Button btn, Vector2 pos, Vector2 size, Color bgColor, string text, float fontSize)
+        private static void StyleButton(Button btn, Vector2 pos, Vector2 size, ButtonKind kind, string text, float fontSize)
         {
             if (btn == null) return;
             RectTransform rt = btn.GetComponent<RectTransform>();
@@ -397,65 +413,47 @@ namespace FearExposure.Level1
                 rt.localScale = Vector3.one;
             }
 
-            Image img = btn.GetComponent<Image>();
-            if (img != null)
-            {
-                img.color = bgColor;
-                img.raycastTarget = true;
-            }
-
-            ColorBlock cb = btn.colors;
-            cb.normalColor = Color.white;
-            cb.highlightedColor = new Color(1.16f, 1.16f, 1.16f, 1f);
-            cb.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
-            cb.selectedColor = cb.highlightedColor;
-            btn.colors = cb;
+            VRTheme.StyleButton(btn, kind);
 
             TMP_Text lbl = btn.GetComponentInChildren<TMP_Text>(true);
             if (lbl != null)
             {
                 lbl.text = text;
                 lbl.fontSize = fontSize;
-                lbl.fontStyle = FontStyles.Bold;
-                lbl.color = Color.white;
                 lbl.alignment = TextAlignmentOptions.Center;
-                lbl.raycastTarget = false;
             }
         }
 
         private void EnsurePauseButton()
         {
-            if (_pauseButton != null || root == null) return;
+            if (root == null) return;
+            if (_pauseButton != null)
+            {
+                if (Application.isPlaying && !_pauseWired) { _pauseButton.onClick.AddListener(ToggleAutoAdvance); _pauseWired = true; }
+                return;
+            }
 
             GameObject go = new GameObject("PauseAutoShift");
             go.transform.SetParent(root.transform, false);
             Image img = go.AddComponent<Image>();
-            img.color = new Color(0.12f, 0.16f, 0.24f, 0.95f);
             img.raycastTarget = true;
 
             _pauseButton = go.AddComponent<Button>();
-            ColorBlock cb = _pauseButton.colors;
-            cb.normalColor = Color.white;
-            cb.highlightedColor = new Color(1.15f, 1.15f, 1.15f, 1f);
-            cb.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
-            _pauseButton.colors = cb;
-            _pauseButton.onClick.AddListener(ToggleAutoAdvance);
+            _pauseButton.targetGraphic = img;
+            if (Application.isPlaying) { _pauseButton.onClick.AddListener(ToggleAutoAdvance); _pauseWired = true; }
 
             RectTransform rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, -372f);
-            rt.sizeDelta = new Vector2(360f, 54f);
+            rt.anchoredPosition = new Vector2(0f, -368f);
+            rt.sizeDelta = new Vector2(420f, 96f);
 
             GameObject lblGo = new GameObject("Label");
             lblGo.transform.SetParent(go.transform, false);
             TextMeshProUGUI tmp = lblGo.AddComponent<TextMeshProUGUI>();
-            if (unlockText != null && unlockText.font != null) tmp.font = unlockText.font;
-            tmp.text = "Pause Auto-Shift [P]";
-            tmp.fontSize = 24f;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.color = new Color(0.84f, 0.89f, 0.96f, 1f);
+            tmp.text = "Pause auto-continue";
+            tmp.fontSize = 30f;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.raycastTarget = false;
             RectTransform lblRt = tmp.rectTransform;
@@ -464,6 +462,7 @@ namespace FearExposure.Level1
             lblRt.offsetMin = Vector2.zero;
             lblRt.offsetMax = Vector2.zero;
             _pauseButtonLabel = tmp;
+            VRTheme.StyleButton(_pauseButton, ButtonKind.Quiet);
         }
 
         private void Replay()

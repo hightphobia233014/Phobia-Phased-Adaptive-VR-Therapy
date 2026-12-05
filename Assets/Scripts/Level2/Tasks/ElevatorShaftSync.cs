@@ -76,10 +76,13 @@ namespace FearExposure.Level2
 
         private AudioSource _rumbleSource;
         private AudioSource _dingSource;
-        private TMP_Text _floorDisplay;
-        private Canvas _cabControlCanvas;
-        private TMP_Text _cabStatusText;
-        private Button _cabRideButton;
+        // Floor read-out and in-cab panel are real scene objects (UI > Build Panels Into Scenes); built here only if missing.
+        [SerializeField] private TMP_Text _floorDisplay;
+        [SerializeField] private Canvas _cabControlCanvas;
+        [SerializeField] private TMP_Text _cabStatusText;
+        [SerializeField] private Button _cabRideButton;
+        [Tooltip("Ceiling lights inside the cab (built by UI > Build Panels Into Scenes). They ride with the cab.")]
+        [SerializeField] private Light[] _cabLights;
         private MarkerVisual _cabGuideRing;
 
         public bool IsRiding => _isRiding;
@@ -258,6 +261,67 @@ namespace FearExposure.Level2
             _dingSource.volume = 0.45f;
             _dingSource.clip = CreateDingClip();
 
+            if (_floorDisplay == null) CreateFloorDisplay();
+
+            SetupRayInteractableButton(callButtonG, "CallButtonG_Hitbox", OpenGroundDoors);
+            SetupRayInteractableButton(liftButtonR, "LiftButtonR_Hitbox", StartLiftRideToRoof);
+            BuildInCabControlPanel();
+            BuildGuideRing();
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Editor only: (re)creates the floor read-out and the in-cab panel as scene objects.</summary>
+        public void EditorBake()
+        {
+            ResolveSceneObjects();
+            InitializeGeometryBaselines();
+            if (_floorDisplay != null) DestroyImmediate(_floorDisplay.gameObject);
+            if (_cabControlCanvas != null) DestroyImmediate(_cabControlCanvas.gameObject);
+            _floorDisplay = null; _cabControlCanvas = null; _cabStatusText = null; _cabRideButton = null;
+            CreateFloorDisplay();
+            CreateCabPanelVisuals();
+            CreateCabLights();
+        }
+
+        /// <summary>Two warm ceiling lights inside the cab, children of the cab's light fitting so they move with it.</summary>
+        private void CreateCabLights()
+        {
+            if (_cabLights != null)
+                foreach (Light l in _cabLights) if (l != null) DestroyImmediate(l.gameObject);
+            Transform parent = FindNode("Elevator_CarLights");
+            if (parent == null) parent = cabCarShell;
+            if (parent == null || cabCarShell == null) { _cabLights = new Light[0]; return; }
+            Transform old;
+            while ((old = parent.Find("CabCeilingLight")) != null) DestroyImmediate(old.gameObject);
+
+            Bounds cab = GetRendererBounds(cabCarShell, new Bounds(cabCarShell.position, new Vector3(2f, 2.6f, 2f)));
+            float y = cab.max.y - 0.35f;
+            bool alongX = cab.size.x >= cab.size.z;
+            float half = (alongX ? cab.size.x : cab.size.z) * 0.22f;
+            Vector3 axis = alongX ? Vector3.right : Vector3.forward;
+            Vector3 centre = new Vector3(cab.center.x, y, cab.center.z);
+
+            _cabLights = new Light[2];
+            for (int i = 0; i < 2; i++)
+            {
+                GameObject go = new GameObject("CabCeilingLight");
+                go.transform.SetParent(parent, false);
+                go.transform.position = centre + axis * (i == 0 ? -half : half);
+                Light l = go.AddComponent<Light>();
+                l.type = LightType.Point;
+                l.color = new Color(1f, 0.93f, 0.82f);
+                l.intensity = 1.6f;
+                l.range = 3.6f;
+                l.shadows = LightShadows.None;
+                l.lightmapBakeType = LightmapBakeType.Realtime;
+                l.renderMode = LightRenderMode.ForcePixel;
+                _cabLights[i] = l;
+            }
+        }
+#endif
+
+        private void CreateFloorDisplay()
+        {
             Transform bezel = FindNode("Elevator_CarDisplayBezel");
             if (bezel != null)
             {
@@ -271,14 +335,10 @@ namespace FearExposure.Level2
                 _floorDisplay = txtGo.AddComponent<TextMeshPro>();
                 _floorDisplay.fontSize = 90f;
                 _floorDisplay.alignment = TextAlignmentOptions.Center;
-                _floorDisplay.color = new Color(0.25f, 0.95f, 1f, 1f);
+                _floorDisplay.color = FearExposure.UI.VRTheme.Accent;
                 _floorDisplay.text = "G";
+                FearExposure.UI.VRTheme.SetFont(_floorDisplay, true);
             }
-
-            SetupRayInteractableButton(callButtonG, "CallButtonG_Hitbox", OpenGroundDoors);
-            SetupRayInteractableButton(liftButtonR, "LiftButtonR_Hitbox", StartLiftRideToRoof);
-            BuildInCabControlPanel();
-            BuildGuideRing();
         }
 
         private static void SetupRayInteractableButton(Transform buttonNode, string hitboxName, Action onClicked)
@@ -306,6 +366,20 @@ namespace FearExposure.Level2
 
         private void BuildInCabControlPanel()
         {
+            if (_cabControlCanvas == null) CreateCabPanelVisuals();
+            if (_cabRideButton != null) _cabRideButton.onClick.AddListener(StartLiftRideToRoof);
+
+            // Register inside cab followers so the panel moves smoothly with the glass elevator car!
+            Transform panelT = _cabControlCanvas.transform;
+            if (cabCarShell != null && !_carFollowers.Contains(panelT))
+            {
+                _carFollowers.Add(panelT);
+                _carOffsets.Add(panelT.position - _carShellStartPos);
+            }
+        }
+
+        private void CreateCabPanelVisuals()
+        {
             Vector3 cabCenter = GetCabStandPointWorld();
             Vector3 panelPos = cabCenter + new Vector3(0.86f, 1.38f, 0.48f);
             Vector3 viewerEye = cabCenter + Vector3.up * 1.48f;
@@ -316,25 +390,16 @@ namespace FearExposure.Level2
             _cabControlCanvas.transform.rotation = Quaternion.LookRotation(panelPos - viewerEye, Vector3.up);
 
             Level2WorldUIFactory.CreateLabel(
-                _cabControlCanvas.transform, "CabTitle", "SKYLINE LIFT",
-                new Vector2(0f, 108f), new Vector2(500f, 52f), 34f, TextAlignmentOptions.Center, Level2WorldUIFactory.AccentCyan, FontStyles.Bold);
+                _cabControlCanvas.transform, "CabTitle", "Skyline lift",
+                new Vector2(0f, 108f), new Vector2(500f, 52f), 36f, TextAlignmentOptions.Center, FearExposure.UI.VRTheme.TextHigh, FontStyles.Bold);
 
             _cabStatusText = Level2WorldUIFactory.CreateLabel(
-                _cabControlCanvas.transform, "CabAlt", "Lobby (G) • 1m",
-                new Vector2(0f, 44f), new Vector2(500f, 48f), 28f, TextAlignmentOptions.Center, Color.white);
+                _cabControlCanvas.transform, "CabAlt", "Lobby (G) · 1 m",
+                new Vector2(0f, 44f), new Vector2(500f, 48f), 30f, TextAlignmentOptions.Center, FearExposure.UI.VRTheme.TextMid);
 
             _cabRideButton = Level2WorldUIFactory.CreateButton(
-                _cabControlCanvas.transform, "BtnRideRoof", "RIDE TO ROOF (400m)",
+                _cabControlCanvas.transform, "BtnRideRoof", "Ride to roof (400 m)",
                 new Vector2(0f, -68f), new Vector2(440f, 118f), Level2WorldUIFactory.AccentEmerald, 32f);
-            _cabRideButton.onClick.AddListener(StartLiftRideToRoof);
-
-            // Register inside cab followers so the panel moves smoothly with the glass elevator car!
-            Transform panelT = _cabControlCanvas.transform;
-            if (cabCarShell != null && !_carFollowers.Contains(panelT))
-            {
-                _carFollowers.Add(panelT);
-                _carOffsets.Add(panelT.position - _carShellStartPos);
-            }
         }
 
         private void BuildGuideRing()
@@ -442,7 +507,7 @@ namespace FearExposure.Level2
             {
                 _cabStatusText.text = _isRiding
                     ? $"Floor {CurrentFloorLabel} • {Mathf.RoundToInt(_currentCarY)}m"
-                    : (PlayerIsInsideCab ? "Ready • Click Button or Press E" : "Step Inside Glass Lift");
+                    : (PlayerIsInsideCab ? FearExposure.UI.InputHints.Pick("Ready · press Ride to roof", "Ready · click the button or press E") : "Step Inside Glass Lift");
             }
         }
 

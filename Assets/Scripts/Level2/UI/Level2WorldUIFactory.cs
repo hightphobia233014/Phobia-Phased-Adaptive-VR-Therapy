@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 using FearExposure.Level1;
+using FearExposure.UI;
 
 namespace FearExposure.Level2
 {
@@ -13,12 +14,13 @@ namespace FearExposure.Level2
     /// </summary>
     public static class Level2WorldUIFactory
     {
-        public static readonly Color PanelBg = new Color(0.055f, 0.085f, 0.145f, 0.94f);
-        public static readonly Color AccentCyan = new Color(0.18f, 0.78f, 0.96f, 1f);
-        public static readonly Color AccentEmerald = new Color(0.14f, 0.80f, 0.45f, 1f);
-        public static readonly Color AccentAmber = new Color(0.95f, 0.68f, 0.16f, 1f);
-        public static readonly Color AccentRed = new Color(0.86f, 0.25f, 0.25f, 1f);
-        public static readonly Color ButtonSlate = new Color(0.15f, 0.21f, 0.31f, 1f);
+        // Kept for existing callers; all values now come from the shared VRTheme palette.
+        public static readonly Color PanelBg = VRTheme.Backdrop;
+        public static readonly Color AccentCyan = VRTheme.Accent;
+        public static readonly Color AccentEmerald = VRTheme.Accent;
+        public static readonly Color AccentAmber = VRTheme.Warning;
+        public static readonly Color AccentRed = VRTheme.Danger;
+        public static readonly Color ButtonSlate = VRTheme.Surface;
 
         public static Canvas CreateWorldCanvas(string name, Transform parent, Vector2 sizePx, bool interactive = true)
         {
@@ -39,21 +41,7 @@ namespace FearExposure.Level2
             }
 
             Image bg = go.AddComponent<Image>();
-            bg.color = PanelBg;
-            bg.raycastTarget = false;
-
-            // Clean top accent trim for crisp spatial hierarchy
-            GameObject trimGo = new GameObject("TopAccentBar");
-            trimGo.transform.SetParent(go.transform, false);
-            Image trimImg = trimGo.AddComponent<Image>();
-            trimImg.color = AccentCyan;
-            trimImg.raycastTarget = false;
-            RectTransform trimRt = trimGo.GetComponent<RectTransform>();
-            trimRt.anchorMin = new Vector2(0f, 1f);
-            trimRt.anchorMax = new Vector2(1f, 1f);
-            trimRt.pivot = new Vector2(0.5f, 1f);
-            trimRt.anchoredPosition = Vector2.zero;
-            trimRt.sizeDelta = new Vector2(0f, 10f);
+            VRTheme.Panel(bg);
 
             return canvas;
         }
@@ -121,10 +109,11 @@ namespace FearExposure.Level2
             go.transform.SetParent(parent, false);
             TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
             tmp.text = text;
-            tmp.fontSize = fontSize;
+            tmp.fontSize = Mathf.Max(fontSize, VRTheme.MinReadableSize);
             tmp.fontStyle = style;
             tmp.alignment = align;
-            tmp.color = color ?? Color.white;
+            tmp.color = color.HasValue ? VRTheme.MapTextColor(color.Value) : VRTheme.TextHigh;
+            VRTheme.SetFont(tmp, (style & FontStyles.Bold) != 0 || fontSize >= 44f);
             tmp.raycastTarget = false;
             tmp.textWrappingMode = TextWrappingModes.Normal;
 
@@ -147,15 +136,9 @@ namespace FearExposure.Level2
             go.transform.SetParent(parent, false);
 
             Image img = go.AddComponent<Image>();
-            img.color = bgColor;
             img.raycastTarget = true;
-
             Button btn = go.AddComponent<Button>();
-            ColorBlock cb = btn.colors;
-            cb.normalColor = Color.white;
-            cb.highlightedColor = new Color(1.15f, 1.15f, 1.15f, 1f);
-            cb.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
-            btn.colors = cb;
+            btn.targetGraphic = img;
 
             RectTransform rt = go.GetComponent<RectTransform>();
             rt.anchoredPosition = anchoredPos;
@@ -163,7 +146,7 @@ namespace FearExposure.Level2
 
             TMP_Text txt = CreateLabel(go.transform, "Label", label, Vector2.zero, size - new Vector2(20, 12), fontSize, TextAlignmentOptions.Center, Color.white, FontStyles.Bold);
             txt.raycastTarget = false;
-
+            VRTheme.StyleButton(btn, VRTheme.GuessKind(bgColor, label));
             return btn;
         }
     }

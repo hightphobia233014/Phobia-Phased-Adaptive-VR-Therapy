@@ -377,10 +377,11 @@ namespace FearExposure.Level2
             {
                 GameObject c = _coins[i];
                 if (c == null || !c.activeSelf) continue;
-                if (rig.IsWithinReach(c.transform.position, 0.95f, 0.65f))
+                if (rig.TouchesBody(c.transform.position, 0.6f, 0.45f))
                 {
                     c.SetActive(false);
                     CoinsCollected++;
+                    TaskHudPanel.Instance?.ShowReward("+1 coin", CoinsCollected + " of " + _coins.Count);
                     TherapyAudioController.Instance?.PlayCoinPickup(c.transform.position);
                     rig.Pulse(0.2f, 0.06f);
                 }

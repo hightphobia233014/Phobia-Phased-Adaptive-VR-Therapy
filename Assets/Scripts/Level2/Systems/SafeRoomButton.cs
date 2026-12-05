@@ -33,9 +33,12 @@ namespace FearExposure.Level2
         private Vector3 _savedFeetPos;
         private float _savedYaw;
 
-        private Canvas _safeCanvas;
-        private TMP_Text _breatheText;
-        private GameObject _sanctuaryRoot;
+        // The calm room and its panel are real scene objects (UI > Build Panels Into Scenes); built here only if missing.
+        [SerializeField] private Canvas _safeCanvas;
+        [SerializeField] private TMP_Text _breatheText;
+        [SerializeField] private GameObject _sanctuaryRoot;
+        [SerializeField] private Button _resumeButton;
+        [SerializeField] private Button _restartButton;
         private FadeOverlay _fade;
 
         public bool IsInSafeRoom => _inSafeRoom;
@@ -69,7 +72,23 @@ namespace FearExposure.Level2
             }
             Instance = this;
             EnsureSafeRoomSanctuary();
+            if (_resumeButton != null) _resumeButton.onClick.AddListener(OnResumeClicked);
+            if (_restartButton != null) _restartButton.onClick.AddListener(OnRestartClicked);
         }
+
+#if UNITY_EDITOR
+        /// <summary>Editor only: (re)creates the calm room, its light and its panel as scene objects.</summary>
+        public void EditorBake(Material wall, Material floor)
+        {
+            if (_sanctuaryRoot != null) DestroyImmediate(_sanctuaryRoot);
+            _sanctuaryRoot = null; _safeCanvas = null; _breatheText = null;
+            safeRoomSpawnPoint = null;
+            _bakeWall = wall; _bakeFloor = floor;
+            BuildSanctuary();
+            _bakeWall = null; _bakeFloor = null;
+        }
+        private Material _bakeWall, _bakeFloor;
+#endif
 
         private void OnDestroy()
         {
@@ -84,8 +103,16 @@ namespace FearExposure.Level2
                 if (existingAnchor != null) safeRoomSpawnPoint = existingAnchor.transform;
             }
 
-            if (safeRoomSpawnPoint != null) return;
+            if (safeRoomSpawnPoint != null)
+            {
+                if (_safeCanvas == null && _sanctuaryRoot != null) BuildSafeRoomUI();
+                return;
+            }
+            BuildSanctuary();
+        }
 
+        private void BuildSanctuary()
+        {
             // Build a quiet, warmly enclosed calm room far from any cliff edge.
             _sanctuaryRoot = new GameObject("SafeRoom_Sanctuary");
             _sanctuaryRoot.transform.position = new Vector3(120f, 120f, 120f);
@@ -125,6 +152,10 @@ namespace FearExposure.Level2
             prim.transform.localPosition = localPos;
             prim.transform.localScale = scale;
             Renderer r = prim.GetComponent<Renderer>();
+#if UNITY_EDITOR
+            Material baked = partName == "Floor" ? _bakeFloor : _bakeWall;
+            if (r != null && baked != null) { r.sharedMaterial = baked; return; }
+#endif
             if (r != null)
             {
                 Shader s = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
@@ -145,26 +176,26 @@ namespace FearExposure.Level2
             _safeCanvas.transform.localRotation = Quaternion.identity;
 
             Level2WorldUIFactory.CreateLabel(
-                _safeCanvas.transform, "Title", "Safe Room — Take Your Time",
-                new Vector2(0, 210), new Vector2(920, 90), 50f, TextAlignmentOptions.Center, Level2WorldUIFactory.AccentCyan, FontStyles.Bold);
+                _safeCanvas.transform, "Title", "Safe room",
+                new Vector2(0, 210), new Vector2(920, 90), 60f, TextAlignmentOptions.Center, FearExposure.UI.VRTheme.TextHigh, FontStyles.Bold);
 
             Level2WorldUIFactory.CreateLabel(
-                _safeCanvas.transform, "Subtitle", "Your current task is paused safely.\nDrop your shoulders and breathe slowly until you feel ready.",
-                new Vector2(0, 100), new Vector2(900, 110), 34f, TextAlignmentOptions.Center, Color.white);
+                _safeCanvas.transform, "Subtitle", "Your task is paused. Take your time.\nDrop your shoulders and breathe slowly until you feel ready.",
+                new Vector2(0, 100), new Vector2(900, 110), 36f, TextAlignmentOptions.Center, FearExposure.UI.VRTheme.TextMid);
 
             _breatheText = Level2WorldUIFactory.CreateLabel(
                 _safeCanvas.transform, "BreathingGuide", "Inhale slowly...",
                 new Vector2(0, -15), new Vector2(760, 75), 40f, TextAlignmentOptions.Center, Level2WorldUIFactory.AccentEmerald, FontStyles.Bold);
 
             Button resumeBtn = Level2WorldUIFactory.CreateButton(
-                _safeCanvas.transform, "ResumeBtn", "Return to Task",
-                new Vector2(-210, -175), new Vector2(360, 120), Level2WorldUIFactory.AccentEmerald, 36f);
-            resumeBtn.onClick.AddListener(OnResumeClicked);
+                _safeCanvas.transform, "ResumeBtn", "Return to task",
+                new Vector2(-205, -175), new Vector2(360, 120), Level2WorldUIFactory.AccentEmerald, 36f);
+            _resumeButton = resumeBtn;
 
             Button restartBtn = Level2WorldUIFactory.CreateButton(
-                _safeCanvas.transform, "RestartBtn", "Restart Task",
-                new Vector2(210, -175), new Vector2(340, 120), Level2WorldUIFactory.ButtonSlate, 34f);
-            restartBtn.onClick.AddListener(OnRestartClicked);
+                _safeCanvas.transform, "RestartBtn", "Restart task",
+                new Vector2(205, -175), new Vector2(360, 120), Level2WorldUIFactory.ButtonSlate, 34f);
+            _restartButton = restartBtn;
 
             _safeCanvas.gameObject.SetActive(false);
         }

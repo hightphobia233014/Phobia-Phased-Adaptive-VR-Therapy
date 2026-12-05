@@ -175,7 +175,7 @@ namespace FearExposure.Confined
 
             bool ok = false;
             dialog.Show("Pause and safe room",
-                "Press the <b>MENU</b> button on your left controller at any time (Esc on a keyboard).\n" +
+                FearExposure.UI.InputHints.Pick("Press the <b>MENU</b> button on your left controller at any time.\n", "Press the <b>MENU</b> button on your left controller at any time (Esc in the simulator).\n") +
                 "You can resume, restart the section, or go to the <b>safe room</b>, a quiet room like this one.\n\n" +
                 "Nothing in this level can hurt you, and pausing is never a failure.",
                 new[] { "Got it" }, new Action[] { () => ok = true });
