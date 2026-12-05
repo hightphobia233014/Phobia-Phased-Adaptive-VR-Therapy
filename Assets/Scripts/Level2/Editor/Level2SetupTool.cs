@@ -441,9 +441,9 @@ namespace FearExposure.Level2.Editor
             {
                 box.center = mesh.bounds.center;
                 Vector3 sz = mesh.bounds.size;
-                sz.x = Mathf.Max(sz.x, 0.01f);
-                sz.y = Mathf.Max(sz.y, 0.01f);
-                sz.z = Mathf.Max(sz.z, 0.01f);
+                sz.x = Mathf.Max(sz.x, 0.0001f);
+                sz.y = Mathf.Max(sz.y, 0.0001f);
+                sz.z = Mathf.Max(sz.z, 0.0001f);
                 box.size = sz;
             }
         }

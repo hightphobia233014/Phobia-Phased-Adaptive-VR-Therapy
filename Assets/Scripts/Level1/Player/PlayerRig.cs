@@ -418,6 +418,11 @@ namespace FearExposure.Level1
         {
             bool cc = characterController != null && characterController.enabled;
             SetCharacterControllerEnabled(false);
+            // Markers placed a little below a deck's walkable top (e.g. 0.3 m) would put the body inside the deck,
+            // where the CharacterController cannot move. Lift the point onto the surface if it is just above.
+            if (Physics.Raycast(floorPoint + Vector3.up * 0.6f, Vector3.down, out RaycastHit top, 0.62f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                && !top.collider.transform.IsChildOf(rigRoot) && top.point.y > floorPoint.y)
+                floorPoint.y = top.point.y;
             PlaceFeetAt(floorPoint, yawDegrees);
             if (cc) SetCharacterControllerEnabled(true);
             Physics.SyncTransforms();

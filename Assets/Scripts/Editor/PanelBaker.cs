@@ -169,6 +169,14 @@ public static class PanelBaker
             Done(bf, "bird sounds: recorded calls" + (isPart2 ? " + sparrow chatter bed" : ""));
             n++;
         }
+        n += FitWalkwayBoxes(s);
+        List<CrumblingSlat> slats = Find<CrumblingSlat>(s);
+        if (slats.Count > 0)
+        {
+            foreach (CrumblingSlat sl in slats) { sl.EditorFitColliders(); EditorUtility.SetDirty(sl.gameObject); foreach (Collider c in sl.GetComponents<Collider>()) EditorUtility.SetDirty(c); }
+            _log.AppendLine("  fixed: " + slats.Count + " bridge slat colliders (fitted to each plank)");
+            n++;
+        }
         foreach (InstructionPanel ip in Find<InstructionPanel>(s))
         {
             ip.EditorBake();
@@ -252,6 +260,35 @@ public static class PanelBaker
         foreach (string sc in Scenes)
             if (File.Exists(sc)) File.Copy(sc, System.IO.Path.Combine(BackupDir, System.IO.Path.GetFileName(sc)), true);
         _log.AppendLine("Backed up the scenes to " + BackupDir);
+    }
+
+    /// <summary>
+    /// Solid box colliders that stick out above or beside their visible mesh by more than 0.2 m
+    /// (e.g. a plank whose box was left at the default 1 m) make you walk on air or block a step.
+    /// Fits them to the mesh. Triggers and slats are left alone.
+    /// </summary>
+    private static int FitWalkwayBoxes(Scene s)
+    {
+        int fixedN = 0;
+        foreach (BoxCollider box in Find<BoxCollider>(s))
+        {
+            if (box.isTrigger || box.GetComponent<CrumblingSlat>() != null) continue;
+            if (box.name.IndexOf("Plank", System.StringComparison.OrdinalIgnoreCase) < 0) continue; // railings may be tall on purpose
+            MeshFilter mf = box.GetComponent<MeshFilter>();
+            Renderer r = box.GetComponent<Renderer>();
+            if (mf == null || mf.sharedMesh == null || r == null) continue;
+            Bounds cb = box.bounds, rb = r.bounds;
+            bool tooTall = cb.max.y - rb.max.y > 0.2f;
+            bool tooWide = cb.size.x - rb.size.x > 0.2f || cb.size.z - rb.size.z > 0.2f;
+            if (!tooTall && !tooWide) continue;
+            Undo.RecordObject(box, "Fit box to mesh");
+            box.center = mf.sharedMesh.bounds.center;
+            box.size = Vector3.Max(mf.sharedMesh.bounds.size, Vector3.one * 0.0001f); // meshes can be modelled at 1/100 scale
+            EditorUtility.SetDirty(box);
+            _log.AppendLine("  fitted collider to its mesh: " + PathOf(box.transform) + " (was " + cb.size.ToString("F2") + ", now " + box.bounds.size.ToString("F2") + ")");
+            fixedN++;
+        }
+        return fixedN;
     }
 
     private const string AmbienceDir = "Assets/Audio/Ambience";
@@ -358,4 +395,3 @@ public static class PanelBaker
         return m;
     }
 }
-// rebake 1796470342

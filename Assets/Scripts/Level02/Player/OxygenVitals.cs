@@ -75,7 +75,7 @@ namespace FearExposure.Confined
         private void Update()
         {
             ConfinedDirector d = ConfinedDirector.Current;
-            if (!Active || d == null || d.Paused || d.Busy) return;
+            if (!Active || d == null || d.Paused || d.Busy || d.InSafeRoom) return;
 
             float rate = drainPerSecond * (d.Mode == IntensityMode.Calm ? 0.6f : 1f);
             Health = Mathf.Max(0f, Health - rate * Time.deltaTime);
@@ -100,7 +100,8 @@ namespace FearExposure.Confined
         public void TryUsePotion()
         {
             ConfinedInventory inv = ConfinedInventory.Instance;
-            if (inv == null || Health >= maxHealth - 1f) return;
+            if (inv == null) return;
+            if (Health >= maxHealth - 1f) { ConfinedDirector.Current?.Toast("Your health is full. Save the portion for later.", 2.5f); return; }
             if (!inv.UseMedicine())
             {
                 ConfinedDirector.Current?.Toast("No health portions left.", 2.5f);

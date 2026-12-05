@@ -260,6 +260,3 @@ namespace FearExposure.Level2.EditorTools
         }
     }
 }
-// 1796470442
-// 1796470956
-// 1796474427

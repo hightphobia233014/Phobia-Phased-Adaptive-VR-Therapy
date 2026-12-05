@@ -53,6 +53,8 @@ namespace FearExposure.Confined
         public InstructionPanel Instructions => instructions;
         public FadeOverlay Fade => fade;
         public string CurrentObjective { get; private set; } = "";
+        /// <summary>True while the player rests in the safe room: section timers, oxygen and failures are on hold.</summary>
+        public bool InSafeRoom => _inSafeRoom;
 
         public event Action<SectionId> SectionStarted;
         public event Action<SectionId> SectionRestarted;
@@ -260,7 +262,7 @@ namespace FearExposure.Confined
         /// <summary>Section failed (timer, 3 wrong codes, collapse, out of oxygen). Shows the fail panel.</summary>
         public void FailSection(string reason)
         {
-            if (!Running || Busy) return;
+            if (!Running || Busy || _inSafeRoom) return;
             StartCoroutine(FailRoutine(reason));
         }
 

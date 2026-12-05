@@ -79,41 +79,9 @@ namespace FearExposure.Level2
                 }
             }
             _solidCollider.isTrigger = false;
+            if (_topTrigger == null) _topTrigger = gameObject.AddComponent<BoxCollider>();
+            FitCollidersToPlank();
 
-            // Ensure solid slat collider is thick enough (>= 0.14m downward) to prevent fast foot tunneling across gaps,
-            // while keeping the top walkable surface flush with the visual plank under any FBX rotation or import scale.
-            Vector3 localUpDir = transform.InverseTransformDirection(Vector3.up).normalized;
-            int upAxis = DominantAxis(localUpDir);
-            float worldUpScale = Mathf.Max(0.001f, transform.TransformVector(GetAxisUnit(upAxis)).magnitude);
-            float minLocalThick = 0.14f / worldUpScale;
-            Vector3 solidSize = _solidCollider.size;
-            if (solidSize[upAxis] < minLocalThick)
-            {
-                float extra = minLocalThick - solidSize[upAxis];
-                solidSize[upAxis] = minLocalThick;
-                _solidCollider.size = solidSize;
-                float sign = localUpDir[upAxis] >= 0f ? 1f : -1f;
-                Vector3 c = _solidCollider.center;
-                c[upAxis] -= sign * (extra * 0.5f);
-                _solidCollider.center = c;
-            }
-
-            if (_topTrigger == null)
-            {
-                _topTrigger = gameObject.AddComponent<BoxCollider>();
-                Vector3 localUpOffset = transform.InverseTransformVector(Vector3.up * 0.14f);
-                Vector3 minWorldSize = new Vector3(
-                    0.42f / Mathf.Max(0.001f, transform.TransformVector(Vector3.right).magnitude),
-                    0.42f / Mathf.Max(0.001f, transform.TransformVector(Vector3.up).magnitude),
-                    0.42f / Mathf.Max(0.001f, transform.TransformVector(Vector3.forward).magnitude));
-                Vector3 tSize = Vector3.Max(_solidCollider.size, new Vector3(
-                    upAxis == 0 ? 0.26f / worldUpScale : minWorldSize.x,
-                    upAxis == 1 ? 0.26f / worldUpScale : minWorldSize.y,
-                    upAxis == 2 ? 0.26f / worldUpScale : minWorldSize.z));
-                tSize[upAxis] = Mathf.Max(_solidCollider.size[upAxis], 0.26f / worldUpScale);
-                _topTrigger.center = _solidCollider.center + localUpOffset;
-                _topTrigger.size = tSize;
-            }
             _topTrigger.isTrigger = true;
 
             if (_rb == null) _rb = GetComponent<Rigidbody>();
@@ -122,6 +90,44 @@ namespace FearExposure.Level2
             _rb.useGravity = false;
             _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
         }
+
+        /// <summary>
+        /// Sizes both colliders from the plank's own mesh, every time (they used to be derived from the import
+        /// scale, which made the solid box ~1 m tall - a wall at the bridge entry - and the trigger ~40 m wide,
+        /// so stepping near the bridge set off every slat at once).
+        ///   Solid: the plank's footprint, top flush with the plank, 0.14 m thick downward (no tunnelling).
+        ///   Trigger: the same footprint, from the plank's top up to 0.3 m above it.
+        /// </summary>
+        private void FitCollidersToPlank()
+        {
+            MeshFilter mf = GetComponent<MeshFilter>();
+            Bounds lb = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds : new Bounds(Vector3.zero, Vector3.one * 0.1f);
+
+            Vector3 localUp = transform.InverseTransformDirection(Vector3.up);
+            int up = DominantAxis(localUp);
+            float sign = localUp[up] >= 0f ? 1f : -1f;
+            float worldPerLocal = Mathf.Max(0.0001f, transform.TransformVector(GetAxisUnit(up)).magnitude);
+            float top = sign > 0f ? lb.max[up] : lb.min[up];
+
+            Vector3 size = lb.size;
+            Vector3 centre = lb.center;
+            size[up] = Mathf.Max(lb.size[up], 0.14f / worldPerLocal);
+            centre[up] = top - sign * size[up] * 0.5f;
+            _solidCollider.size = size;
+            _solidCollider.center = centre;
+
+            Vector3 tSize = lb.size;
+            Vector3 tCentre = lb.center;
+            tSize[up] = 0.3f / worldPerLocal;
+            tCentre[up] = top + sign * tSize[up] * 0.5f;
+            _topTrigger.size = tSize;
+            _topTrigger.center = tCentre;
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Editor only: fixes the colliders saved in the scene (same sizes Play mode uses).</summary>
+        public void EditorFitColliders() => EnsureComponents();
+#endif
 
         private static int DominantAxis(Vector3 v)
         {
