@@ -327,18 +327,37 @@ namespace FearExposure.Level2
             {
                 GameObject txtGo = new GameObject("ShaftFloorText");
                 txtGo.transform.SetParent(bezel, false);
-                Bounds bb = GetRendererBounds(bezel, new Bounds(bezel.position, Vector3.one * 0.2f));
-                txtGo.transform.position = bb.center + Vector3.right * 0.03f;
-                txtGo.transform.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up);
-                txtGo.transform.localScale = Vector3.one * 0.002f;
-
                 _floorDisplay = txtGo.AddComponent<TextMeshPro>();
                 _floorDisplay.fontSize = 90f;
                 _floorDisplay.alignment = TextAlignmentOptions.Center;
                 _floorDisplay.color = FearExposure.UI.VRTheme.Accent;
                 _floorDisplay.text = "G";
                 FearExposure.UI.VRTheme.SetFont(_floorDisplay, true);
+                PlaceFloorDisplay();
             }
+        }
+
+        /// <summary>
+        /// Sits the floor number on the bezel's inner face, readable from inside the cab, about 18 cm tall.
+        /// The bezel comes from an FBX scaled x100, so the scale is set in world terms, not copied locally.
+        /// </summary>
+        public void PlaceFloorDisplay()
+        {
+            if (_floorDisplay == null) return;
+            Transform t = _floorDisplay.transform, bezel = t.parent;
+            if (bezel == null) return;
+            Renderer own = bezel.GetComponent<Renderer>();
+            Bounds bb = own != null ? own.bounds : new Bounds(bezel.position, Vector3.one * 0.1f);
+            Vector3 cab = cabCarShell != null ? GetRendererBounds(cabCarShell, new Bounds(cabCarShell.position, Vector3.one)).center : bb.center + Vector3.right;
+            Vector3 inward = cab - bb.center; inward.y = 0f;
+            inward = Mathf.Abs(inward.x) >= Mathf.Abs(inward.z) ? new Vector3(Mathf.Sign(inward.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(inward.z));
+            float half = Mathf.Abs(Vector3.Dot(bb.extents, inward));
+            t.position = bb.center + inward * (half + 0.01f);
+            t.rotation = Quaternion.LookRotation(-inward, Vector3.up);   // TMP reads from behind its forward: viewer inside the cab
+            Vector3 ps = bezel.lossyScale;
+            const float worldScale = 0.025f;
+            t.localScale = new Vector3(worldScale / Mathf.Abs(ps.x), worldScale / Mathf.Abs(ps.y), worldScale / Mathf.Abs(ps.z));
+            if (_floorDisplay is TextMeshPro tmp) { tmp.rectTransform.sizeDelta = new Vector2(20f, 12f); tmp.enableWordWrapping = false; }
         }
 
         private static void SetupRayInteractableButton(Transform buttonNode, string hitboxName, Action onClicked)

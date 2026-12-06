@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
+using FearExposure.Level1;
 
 public class GameStartMenu : MonoBehaviour
 {
@@ -12,6 +14,8 @@ public class GameStartMenu : MonoBehaviour
 
     [Header("Main Menu Buttons")]
     public Button startButton;
+    [Tooltip("Resumes the last level reached (Level02: the last section reached). Greyed out when there is no save.")]
+    public Button continueButton;
     public Button optionButton;
     public Button aboutButton;
     public Button quitButton;
@@ -25,6 +29,14 @@ public class GameStartMenu : MonoBehaviour
 
         //Hook events
         startButton.onClick.AddListener(StartGame);
+        if (continueButton != null)
+        {
+            continueButton.onClick.AddListener(ContinueGame);
+            bool has = LevelProgress.HasSave;
+            continueButton.interactable = has;
+            TMP_Text label = continueButton.GetComponentInChildren<TMP_Text>(true);
+            if (label != null) label.text = has ? "Continue\n<size=60%>" + LevelProgress.SavedLevelName + "</size>" : "Continue\n<size=60%>no saved session yet</size>";
+        }
         optionButton.onClick.AddListener(EnableOption);
         aboutButton.onClick.AddListener(EnableAbout);
         quitButton.onClick.AddListener(QuitGame);
@@ -44,6 +56,13 @@ public class GameStartMenu : MonoBehaviour
     {
         HideAll();
         SceneTransitionManager.singleton.GoToSceneAsync(1);
+    }
+
+    public void ContinueGame()
+    {
+        if (!LevelProgress.HasSave) { StartGame(); return; }
+        HideAll();
+        SceneTransitionManager.singleton.GoToSceneAsync(LevelProgress.LastSceneIndex);
     }
 
     public void HideAll()

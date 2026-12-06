@@ -21,7 +21,7 @@ namespace FearExposure.Confined
     {
         [SerializeField] private float stickCrouchEyeHeight = 1.05f;
         [SerializeField] private float minEyeHeight = 0.38f;
-        [SerializeField] private float lowerSpeed = 1.6f;
+        [SerializeField] private float lowerSpeed = 3f;
         [SerializeField] private float crawlPullGain = 1.15f;
         [SerializeField] private float maxCrawlSpeed = 1.2f;
         [Tooltip("Body (CharacterController) radius inside Squeeze zones: the 0.6 m cracks are too narrow for the normal 0.2 m radius plus skin.")]

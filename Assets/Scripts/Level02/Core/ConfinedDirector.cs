@@ -147,8 +147,25 @@ namespace FearExposure.Confined
             if (tutorial != null && tutorial.SpawnPoint != null && !Running) { StartCoroutine(LeaveBriefingRoutine()); return; }
             _sessionStart = Time.time;
             Running = true;
+            SectionId first = ResumeSection();
+            if (first != SectionId.NarrowingCorridor) TeleportToCheckpoint(first);
             PlayerRig.Instance?.SetMovementEnabled(true, true);
-            StartSection(SectionId.NarrowingCorridor);
+            StartSection(first);
+        }
+
+        /// <summary>The section saved by the last session (Continue), or Section 1.</summary>
+        private SectionId ResumeSection()
+        {
+            int saved = LevelProgress.SavedConfinedSection;
+            if (saved <= 0 || saved >= sections.Length || GetSection((SectionId)saved) == null) return SectionId.NarrowingCorridor;
+            return (SectionId)saved;
+        }
+
+        private void TeleportToCheckpoint(SectionId id)
+        {
+            UpdateCulling(id);
+            ConfinedSection s = GetSection(id);
+            if (s != null && s.Checkpoint != null) PlayerRig.Instance?.TeleportFeetTo(s.Checkpoint.position, s.Checkpoint.eulerAngles.y);
         }
 
         /// <summary>Mode chosen in the briefing room: the door opens, the player walks out, and Section 1 begins.</summary>
@@ -157,18 +174,18 @@ namespace FearExposure.Confined
             Busy = true;
             // After the practice the player stands by the door and walks out; after "Skip" they are still at the
             // spawn behind the beam and the tunnel, so they go straight through.
-            if (tutorial.Practised) yield return tutorial.OpenExitAndWait();
-            else if (instructions != null) instructions.Show("Heading to Section 1...", 2f);
+            SectionId first = ResumeSection();
+            if (tutorial.Practised && first == SectionId.NarrowingCorridor) yield return tutorial.OpenExitAndWait();
+            else if (instructions != null)
+                instructions.Show(first == SectionId.NarrowingCorridor ? "Heading to Section 1..." : "Continuing at Section " + ((int)first + 1) + "...", 2.5f);
             PlayerRig.Instance?.SetMovementEnabled(false, true);
             if (fade != null) yield return fade.StartFade(1f, fadeSeconds);
-            UpdateCulling(SectionId.NarrowingCorridor);   // section colliders on before the player arrives
-            ConfinedSection s1 = GetSection(SectionId.NarrowingCorridor);
-            if (s1 != null && s1.Checkpoint != null) PlayerRig.Instance?.TeleportFeetTo(s1.Checkpoint.position, s1.Checkpoint.eulerAngles.y);
+            TeleportToCheckpoint(first);   // section colliders on before the player arrives
             tutorial.ResetRoom();
             _sessionStart = Time.time;
             Running = true;
             Busy = false;
-            StartSection(SectionId.NarrowingCorridor);
+            StartSection(first);
             PlayerRig.Instance?.SetMovementEnabled(true, true);
             if (fade != null) yield return fade.StartFade(0f, 1f);
         }
@@ -194,6 +211,7 @@ namespace FearExposure.Confined
                 Stats.sectionSeconds[(int)CurrentSection] = Time.time - _sectionStart;
 
             CurrentSection = id;
+            LevelProgress.SavedConfinedSection = (int)id;   // Continue on the start menu resumes here
             ConfinedSection s = GetSection(id);
             _sectionStart = Time.time;
             MarkProgress();
@@ -346,7 +364,7 @@ namespace FearExposure.Confined
             {
                 _hintShown = true;
                 GetSection(CurrentSection)?.ShowLostHint(true);
-                Toast("A light flickers on somewhere ahead...", 5f);
+                Toast("Stuck? A light has come on where you need to go next. Walk toward it.", 6f);
             }
         }
 
@@ -439,6 +457,7 @@ namespace FearExposure.Confined
             Stats.ComputeTitle();
             string log = Stats.Save();
             LevelProgress.UnlockLevel(3);
+            LevelProgress.SavedConfinedSection = 0;   // finished: Continue starts the level from the top
 
             PlayerRig.Instance?.SetMovementEnabled(false, true);
             if (instructions != null) instructions.Hide();

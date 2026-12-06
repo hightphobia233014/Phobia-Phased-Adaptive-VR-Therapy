@@ -51,7 +51,7 @@ namespace FearExposure.Confined.EditorTools
             Transform cp = Make("Checkpoint", sec.transform, U(0f, 2.2f, 0f), Face(0f, 1f)).transform;
             GameObject hint = HintLight(ctx, S1, "LostHint", U(0f, 44.4f, 0.7f));
 
-            Crouch(gp, "Crouch_CrawlDuct", TightSpaceKind.Crawl, -0.55f, 43.5f, 0f, 0.55f, 47.8f, 1.3f, 0f, 0.55f, 0.5f, 0.9f);
+            Crouch(gp, "Crouch_CrawlDuct", TightSpaceKind.Crawl, -0.55f, 42.6f, 0f, 0.55f, 47.8f, 1.3f, 0f, 0.55f, 0.5f, 0.9f);
             Crouch(gp, "Tight_CorridorEnd", TightSpaceKind.Crouch, -1.2f, 32f, 0f, 1.2f, 44.7f, 2.8f, 0f, 1.5f, 0.85f, 0.45f);
 
             Light pop = NearestLight(ctx, S1, 0f, 20f, 2.4f);
@@ -60,7 +60,8 @@ namespace FearExposure.Confined.EditorTools
             Scare(ctx, S1, "Scare_ScrapeBehindWall", -1.3f, 30f, 0f, 1.3f, 32f, 3f, ScareEvent.Kind.OnEnter, null, 0.5f, "scrape",
                 U(1.8f, 33.5f, 1f), 0.9f, false, 0f, null, null, null, null, Vector3.zero, null);
             Scare(ctx, S1, "Scare_KnockInDuct", -1.3f, 40f, 0f, 1.3f, 42f, 3f, ScareEvent.Kind.OnEnter, null, 0.3f, "metalKnock",
-                U(0f, 47.2f, 0.4f), 0.8f, false, 0f, null, null, null, null, Vector3.zero, null);
+                U(0f, 47.2f, 0.4f), 0.8f, false, 0f, null, null, null, null, Vector3.zero,
+                "Crawl hatch ahead: walk straight into it. Your view drops to crawl height by itself.");
 
             Flicker(ctx, S1, NearestLight(ctx, S1, 0f, 27f, 2.4f));
 
@@ -70,7 +71,8 @@ namespace FearExposure.Confined.EditorTools
             Src3D(env, "Amb_Buzz_Entry", U(0f, 2.5f, 2.6f), ctx.bank.fluorescentBuzz, 0.2f, true, true, 1f, 6f);
 
             sec.EditorConfigure(SectionId.NarrowingCorridor, "Narrowing Corridor",
-                "Follow the amber strip down the corridor. It gets narrower: take your time. At the end, get down and crawl through the open grate.",
+                "Walk along the amber strip on the floor to the end of the corridor. At the end there is a small hatch at floor level: " +
+                "walk straight into it. Your view drops to crawl height by itself, keep pushing forward through the short duct.",
                 cp, null, 0f, ctx.bank.musicCorridor, ctx.env[S1], ctx.eventLights[S1].ToArray(), hint, "the amber strip on the floor");
         }
 

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace FearExposure.Level1
 {
@@ -16,6 +17,52 @@ namespace FearExposure.Level1
         private const string PendingConfinedIntroKey = "FE_PendingConfinedIntro";
         private const string ConfinedTutorialKey = "FE_ConfinedTutorialDone";
         private const string SkylineSummaryKey = "FE_SkylineSummary";
+        private const string LastSceneKey = "FE_LastScene";
+        private const string ConfinedSectionKey = "FE_ConfinedSection";
+
+        // ---- continue: the last level scene the player was in (build index), and the Level02 section reached
+
+        /// <summary>Build index of the last level scene entered (0 = none yet).</summary>
+        public static int LastSceneIndex { get { return PlayerPrefs.GetInt(LastSceneKey, 0); } }
+        public static bool HasSave { get { return LastSceneIndex > 0 && LastSceneIndex < SceneManager.sceneCountInBuildSettings; } }
+
+        /// <summary>Level02 section to resume at (0 = Section 1).</summary>
+        public static int SavedConfinedSection
+        {
+            get { return PlayerPrefs.GetInt(ConfinedSectionKey, 0); }
+            set { PlayerPrefs.SetInt(ConfinedSectionKey, value); PlayerPrefs.Save(); }
+        }
+
+        public static string SavedLevelName
+        {
+            get
+            {
+                switch (LastSceneIndex)
+                {
+                    case 1: return "Heights";
+                    case 2: return "Heights, part 2";
+                    case 3: return "Confined spaces" + (SavedConfinedSection > 0 ? ", section " + (SavedConfinedSection + 1) : "");
+                    default: return "";
+                }
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void HookSceneSave()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode != LoadSceneMode.Single || scene.buildIndex <= 0) return;   // 0 = start menu
+            if (scene.buildIndex == LastSceneIndex) return;                       // same level again: keep its section
+            PlayerPrefs.SetInt(LastSceneKey, scene.buildIndex);
+            PlayerPrefs.DeleteKey(ConfinedSectionKey);
+            PlayerPrefs.Save();
+        }
 
         public static bool TherapistApproved
         {

@@ -134,8 +134,18 @@ public static class StartMenuStyler
             "Level 1: Heights   ·   Level 2: Confined spaces\nGo at your own pace. You can pause or stop at any time.",
             36f, TextLo, FontStyles.Normal, -250f, 110f, 0f);
 
-        // Start: the one primary action, big and accented.
-        Btn(m.startButton, "Start session", 60f, true, false, new Vector2(0f, 70f), new Vector2(980f, 160f));
+        // Continue (primary, resumes the last level / section) and Start (a fresh session from Level 1), side by side.
+        if (m.continueButton == null && m.startButton != null)
+        {
+            GameObject c = Object.Instantiate(m.startButton.gameObject, m.startButton.transform.parent);
+            c.name = "Continue Button";
+            Undo.RegisterCreatedObjectUndo(c, "Continue button");
+            m.continueButton = c.GetComponent<Button>();
+            EditorUtility.SetDirty(m);
+            _log.AppendLine("Added the Continue button (copy of Start, its own listener is added by GameStartMenu).");
+        }
+        Btn(m.continueButton, "Continue", 52f, true, false, new Vector2(-250f, 70f), new Vector2(480f, 160f));
+        Btn(m.startButton, "New session", 52f, false, false, new Vector2(250f, 70f), new Vector2(480f, 160f));
         // Options + About: secondary, side by side.
         Btn(m.optionButton, "Options", 48f, false, false, new Vector2(-250f, -100f), new Vector2(480f, 124f));
         Btn(m.aboutButton, "About", 48f, false, false, new Vector2(250f, -100f), new Vector2(480f, 124f));

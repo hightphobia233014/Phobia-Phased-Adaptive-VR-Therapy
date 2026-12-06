@@ -94,6 +94,8 @@ public static class PanelBaker
                 _log.AppendLine("  Saved (" + n + " panels).");
                 VRThemeTools.PreviewScene(s, Path.GetFileNameWithoutExtension(path));
             }
+            StartMenuStyler.Run();   // start menu: Continue + New session buttons
+            _log.AppendLine("\n--- start menu restyled (Continue button): see Logs/StartMenuStyle.log");
         }
         catch (System.Exception e) { _log.AppendLine("FAILED: " + e); Debug.LogException(e); }
         finally
@@ -392,7 +394,9 @@ public static class PanelBaker
         // squeeze zone there (view stays up), and the painted handprints there stop having colliders
         n += AddBunkSqueeze(s);
         for (int h = 0; h < 3; h++) n += DisableCollider(s, "Bunk_Handprint" + h, "handprint decal no longer collides");
+        n += HatchHelp(s);
         n += BoxDuct(s);
+        n += HatchWallBoxes(s);
         n += DisableCollider(s, "Duct_Baffle", "crawl duct baffle is a thin hanging flap: it no longer stops a crawling body");
         n += DisableCollider(s, "CrawlDuct_Arrival", "crawl duct: duplicate shell at the far end no longer collides (the duct itself still does)");
         n += RemovePlug(s, "TunnelNetwork_Shell", -91.4f, 5.9f, 9.1f, 3.1f, "at the end of the tunnel, behind the bunker door");
@@ -450,6 +454,52 @@ public static class PanelBaker
         Box(new Vector3(b.extents.x + t * 0.5f, 0f, 0f), new Vector3(t, b.size.y, b.size.z));
         Undo.RecordObject(mc, "Duct boxes"); mc.enabled = false; EditorUtility.SetDirty(mc);
         _log.AppendLine("  crawl duct now collides with four plain boxes (the mesh collider caught the body on a seam): " + PathOf(shell));
+        return 1;
+    }
+
+    /// <summary>
+    /// The corridor end wall around the crawl hatch (z -45) caught the player body on its mesh edges, so the body
+    /// stopped at the hatch. The shell keeps its look; its collider uses a copy without that end wall, and three
+    /// plain boxes stand in for the wall around the 0.9 x 0.86 m opening.
+    /// </summary>
+    private static int HatchWallBoxes(Scene s)
+    {
+        Transform shell = FindIn(s, "Corridor_Shell");
+        MeshCollider mc = shell != null ? shell.GetComponent<MeshCollider>() : null;
+        if (mc == null || mc.sharedMesh == null || FindIn(s, "Hatch_Wall_Collision") != null) return 0;
+        Mesh src = mc.sharedMesh;
+        Vector3[] v = src.vertices;
+        var keepPer = new List<List<int>>();
+        int removed = 0;
+        for (int sm = 0; sm < src.subMeshCount; sm++)
+        {
+            int[] tr = src.GetTriangles(sm);
+            var keep = new List<int>(tr.Length);
+            for (int i = 0; i < tr.Length; i += 3)
+            {
+                Vector3 a = shell.TransformPoint(v[tr[i]]), b = shell.TransformPoint(v[tr[i + 1]]), c = shell.TransformPoint(v[tr[i + 2]]);
+                if (Mathf.Abs(a.z + 45f) < 0.05f && Mathf.Abs(b.z + 45f) < 0.05f && Mathf.Abs(c.z + 45f) < 0.05f) { removed++; continue; }
+                keep.Add(tr[i]); keep.Add(tr[i + 1]); keep.Add(tr[i + 2]);
+            }
+            keepPer.Add(keep);
+        }
+        if (removed == 0) return 0;
+        Mesh m = Object.Instantiate(src);
+        m.name = "Corridor_Shell_Collider";
+        for (int sm = 0; sm < keepPer.Count; sm++) m.SetTriangles(keepPer[sm], sm);
+        m.RecalculateBounds();
+        m = SaveMesh(m, "Corridor_Shell_Collider");
+        Undo.RecordObject(mc, "Hatch wall"); mc.sharedMesh = m; EditorUtility.SetDirty(mc);
+
+        var go = new GameObject("Hatch_Wall_Collision");
+        Undo.RegisterCreatedObjectUndo(go, "Hatch wall");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, s);
+        go.isStatic = true;
+        void Box(Vector3 min, Vector3 max) { var bc = go.AddComponent<BoxCollider>(); bc.center = (min + max) * 0.5f; bc.size = max - min; }
+        Box(new Vector3(-1.3f, 0f, -45.15f), new Vector3(-0.46f, 3f, -45f));   // left of the hatch
+        Box(new Vector3(0.46f, 0f, -45.15f), new Vector3(1.3f, 3f, -45f));     // right of the hatch
+        Box(new Vector3(-0.46f, 0.87f, -45.15f), new Vector3(0.46f, 3f, -45f)); // above the hatch
+        _log.AppendLine("  hatch end wall: collider without " + removed + " wall triangles, three plain boxes around the opening instead");
         return 1;
     }
 
@@ -537,6 +587,43 @@ public static class PanelBaker
     private static void ResyncCollider(Transform t)
     {
         foreach (Collider c in t.GetComponentsInChildren<Collider>(true)) { c.enabled = !c.enabled; c.enabled = !c.enabled; }
+    }
+
+    private const string S1Objective =
+        "Walk along the amber strip on the floor to the end of the corridor. At the end there is a small hatch at floor level: " +
+        "walk straight into it. Your view drops to crawl height by itself, keep pushing forward through the short duct.";
+    private const string HatchToast = "Crawl hatch ahead: walk straight into it. Your view drops to crawl height by itself.";
+
+    /// <summary>
+    /// Section 1's hatch: the crawl zone starts 2 m before the hatch (was 1.2 m) and the view drops twice as fast, so the
+    /// body is already low when it reaches the 0.9 m opening; the section text and a prompt at the corridor end say plainly
+    /// what to do.
+    /// </summary>
+    private static int HatchHelp(Scene s)
+    {
+        int n = SetZoneWorld(s, "Crouch_CrawlDuct", new Vector3(-0.55f, 0f, -47.8f), new Vector3(0.55f, 1.3f, -42.6f));
+        foreach (FearExposure.Confined.CrouchController cc in Find<FearExposure.Confined.CrouchController>(s))
+        {
+            SerializedObject so = new SerializedObject(cc);
+            SerializedProperty sp = so.FindProperty("lowerSpeed");
+            if (sp != null && sp.floatValue < 3f) { sp.floatValue = 3f; so.ApplyModifiedProperties(); _log.AppendLine("  crouch: view now drops at 3 m/s (was 1.6)"); n++; }
+        }
+        foreach (FearExposure.Confined.ConfinedSection sec in Find<FearExposure.Confined.ConfinedSection>(s))
+        {
+            SerializedObject so = new SerializedObject(sec);
+            if (so.FindProperty("id").enumValueIndex != 0) continue;
+            SerializedProperty obj = so.FindProperty("startObjective");
+            if (obj.stringValue != S1Objective) { obj.stringValue = S1Objective; so.ApplyModifiedProperties(); _log.AppendLine("  Section 1 instructions rewritten (hatch spelled out)"); n++; }
+        }
+        Transform knock = FindIn(s, "Scare_KnockInDuct");
+        var se = knock != null ? knock.GetComponent<FearExposure.Confined.ScareEvent>() : null;
+        if (se != null)
+        {
+            SerializedObject so = new SerializedObject(se);
+            SerializedProperty t = so.FindProperty("toast");
+            if (t.stringValue != HatchToast) { t.stringValue = HatchToast; so.ApplyModifiedProperties(); _log.AppendLine("  prompt at the corridor end: how to take the hatch"); n++; }
+        }
+        return n;
     }
 
     private static int AddBunkSqueeze(Scene s)
