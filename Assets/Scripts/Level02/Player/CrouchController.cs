@@ -95,8 +95,11 @@ namespace FearExposure.Confined
             float target = naturalEye;
             if (StickCrouch) target = Mathf.Min(target, stickCrouchEyeHeight);
             if (CurrentZone != null) target = Mathf.Min(target, CurrentZone.MaxEyeWorldY - floorY);
-            target = Mathf.Max(minEyeHeight, target);
-            float wantLowered = Mathf.Clamp(naturalEye - target, 0f, Mathf.Max(0f, naturalEye - minEyeHeight));
+            // XRI sizes the body to the eye height; a capsule shorter than its own width cannot move at all
+            // (the crawlspace froze the player at 0.38 m), so never go below the body's width plus a margin.
+            float minEye = Mathf.Max(minEyeHeight, rig.Controller != null ? rig.Controller.radius * 2f + 0.05f : 0.45f);
+            target = Mathf.Max(minEye, target);
+            float wantLowered = Mathf.Clamp(naturalEye - target, 0f, Mathf.Max(0f, naturalEye - minEye));
             _lowered = Mathf.MoveTowards(_lowered, wantLowered, lowerSpeed * Time.deltaTime);
 
             Vector3 lp = _offset.localPosition;
@@ -106,7 +109,10 @@ namespace FearExposure.Confined
 
             ApplySpeed(rig);
             ApplyBodyRadius(rig);
+            ApplyStepOffset(rig);
+            SyncBodyHeight(rig);
             UpdateCrawlPull(rig);
+            LogBody(rig);
 
             if (ConfinedAudio.Instance != null)
                 ConfinedAudio.Instance.Tightness = Mathf.MoveTowards(ConfinedAudio.Instance.Tightness,
@@ -143,6 +149,47 @@ namespace FearExposure.Confined
             else if (StickCrouch) scale = 0.65f;
             for (int i = 0; i < _movers.Count; i++)
                 if (_movers[i] != null) _movers[i].moveSpeed = _baseSpeeds[i] * scale;
+        }
+
+        /// <summary>
+        /// Keeps the body capsule as tall as the view, every frame. XRI only resizes it while a move is applied,
+        /// so a lowered view could still carry a full-height body into a hatch or pipe and stop dead.
+        /// </summary>
+        private void SyncBodyHeight(PlayerRig rig)
+        {
+            CharacterController cc = rig.Controller;
+            if (cc == null || !cc.enabled || rig.Head == null) return;
+            Vector3 cam = rig.RigRoot.InverseTransformPoint(rig.Head.position);
+            float h = Mathf.Max(cam.y, cc.radius * 2f + 0.05f);
+            if (Mathf.Abs(cc.height - h) < 0.02f) return;
+            cc.height = h;
+            cc.center = new Vector3(cam.x, h * 0.5f + cc.skinWidth, cam.z);
+        }
+
+        private float _baseStep = -1f;
+        /// <summary>
+        /// A 0.35 m step lets the body climb kerbs, but under a low opening PhysX first lifts the body by the step
+        /// height, hits the ceiling and stops: the player froze at the crawlspace and hatch entrances.
+        /// With the view lowered, the step drops to 0.1 m (sills and small rubble still work).
+        /// </summary>
+        private void ApplyStepOffset(PlayerRig rig)
+        {
+            CharacterController cc = rig.Controller;
+            if (cc == null) return;
+            if (_baseStep < 0f) _baseStep = cc.stepOffset;
+            float want = _lowered > 0.25f ? Mathf.Min(_baseStep, 0.1f) : _baseStep;
+            if (!Mathf.Approximately(cc.stepOffset, want)) cc.stepOffset = want;
+        }
+
+        private float _nextLog;
+        /// <summary>Development builds only: one line a second inside a tight space, readable over USB (adb logcat -s Unity).</summary>
+        private void LogBody(PlayerRig rig)
+        {
+            if (!Debug.isDebugBuild || CurrentZone == null || Time.unscaledTime < _nextLog) return;
+            _nextLog = Time.unscaledTime + 1f;
+            CharacterController cc = rig.Controller;
+            Debug.Log("[Crouch] zone " + CurrentZone.name + " feet " + rig.RigRoot.position.ToString("F2") + " head " + rig.Head.position.ToString("F2")
+                + " lowered " + _lowered.ToString("F2") + (cc != null ? " body h " + cc.height.ToString("F2") + " c " + cc.center.ToString("F2") + " r " + cc.radius.ToString("F2") + " step " + cc.stepOffset.ToString("F2") + " skin " + cc.skinWidth.ToString("F2") + " on " + cc.enabled : " no body"));
         }
 
         private void ApplyBodyRadius(PlayerRig rig)

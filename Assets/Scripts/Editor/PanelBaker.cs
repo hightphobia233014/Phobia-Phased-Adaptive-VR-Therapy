@@ -397,6 +397,7 @@ public static class PanelBaker
         n += HatchHelp(s);
         n += BoxDuct(s);
         n += HatchWallBoxes(s);
+        n += HatchTallClearance(s);
         n += DisableCollider(s, "Duct_Baffle", "crawl duct baffle is a thin hanging flap: it no longer stops a crawling body");
         n += DisableCollider(s, "CrawlDuct_Arrival", "crawl duct: duplicate shell at the far end no longer collides (the duct itself still does)");
         n += RemovePlug(s, "TunnelNetwork_Shell", -91.4f, 5.9f, 9.1f, 3.1f, "at the end of the tunnel, behind the bunker door");
@@ -405,6 +406,8 @@ public static class PanelBaker
         n += RingFlange(s, "Pipe_Flange_R1");
         // a 0.44 m beam is above the body's step height: the player steps over it for real, so the body must not stop on it
         n += DisableCollider(s, "Obst_Beam_StepOver", "step-over beam: you step over it, the body no longer stops on it");
+        n += DisableCollider(s, "Obst_BentPipe", "bent pipe after the duck beam: it closed the tunnel (body pushed into the wall rubble), now looks only");
+        n += DisableCollider(s, "Obst_FallenPanel", "fallen panel after the bent pipe: left a 44 cm gap, now looks only");
         n += MoveBattery2(s);
 
         n += SetZoneWorld(s, "Crawl_Pipe0", new Vector3(1.3f, -0.2f, -153.2f), new Vector3(10f, 1.2f, -151.6f));
@@ -454,6 +457,70 @@ public static class PanelBaker
         Box(new Vector3(b.extents.x + t * 0.5f, 0f, 0f), new Vector3(t, b.size.y, b.size.z));
         Undo.RecordObject(mc, "Duct boxes"); mc.enabled = false; EditorUtility.SetDirty(mc);
         _log.AppendLine("  crawl duct now collides with four plain boxes (the mesh collider caught the body on a seam): " + PathOf(shell));
+        return 1;
+    }
+
+    /// <summary>
+    /// The hatch and the crawl duct block a standing body only visually: their colliders now start at 1.95 m and
+    /// leave the full corridor width, so the player can never wedge there even if the view has not dropped yet.
+    /// The view still drops to crawl height inside the duct (CrouchZone), so it looks the same.
+    /// </summary>
+    private static int HatchTallClearance(Scene s)
+    {
+        if (FindIn(s, "Hatch_TallClearance") != null) return 0;
+        Transform wall = FindIn(s, "Hatch_Wall_Collision"), duct = FindIn(s, "CrawlDuct_Collision"), exitShell = FindIn(s, "TunnelNetwork_Shell");
+        if (wall == null || duct == null || exitShell == null) return 0;   // not Level02
+        const float top = 1.95f;
+        var go = new GameObject("Hatch_TallClearance");
+        Undo.RegisterCreatedObjectUndo(go, "Hatch clearance");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, s);
+        go.isStatic = true;
+        void Box(Vector3 min, Vector3 max) { var bc = go.AddComponent<BoxCollider>(); bc.center = (min + max) * 0.5f; bc.size = max - min; }
+        // corridor end wall (z -45) around the hatch, opening as wide as the corridor
+        Box(new Vector3(-1.3f, 0f, -45.15f), new Vector3(-0.5f, 3f, -45f));
+        Box(new Vector3(0.5f, 0f, -45.15f), new Vector3(1.3f, 3f, -45f));
+        Box(new Vector3(-0.5f, top, -45.15f), new Vector3(0.5f, 3f, -45f));
+        // duct: walls flush with the corridor walls, ceiling high
+        Box(new Vector3(-0.6f, -0.1f, -47.4f), new Vector3(-0.5f, top, -45f));
+        Box(new Vector3(0.5f, -0.1f, -47.4f), new Vector3(0.6f, top, -45f));
+        Box(new Vector3(-0.6f, top, -47.4f), new Vector3(0.6f, top + 0.1f, -45f));
+        Box(new Vector3(-0.6f, -0.1f, -47.4f), new Vector3(0.6f, 0f, -45f));
+        // tunnel side of the duct exit (z -47.4)
+        Box(new Vector3(-0.5f, top, -47.55f), new Vector3(0.5f, 3f, -47.4f));
+        Undo.RecordObject(wall.gameObject, "Hatch clearance"); wall.gameObject.SetActive(false);
+        Undo.RecordObject(duct.gameObject, "Hatch clearance"); duct.gameObject.SetActive(false);
+        foreach (string n in new[] { "CrawlFrame_L", "CrawlFrame_R", "CrawlFrame_Top", "CrawlFrame_Sill" }) DisableCollider(s, n, "hatch frame: collision handled by the clearance boxes");
+
+        MeshCollider mc = exitShell.GetComponent<MeshCollider>();
+        if (mc != null && mc.sharedMesh != null)
+        {
+            Mesh src = mc.sharedMesh; Vector3[] v = src.vertices;
+            var keepPer = new List<List<int>>(); int removed = 0;
+            for (int sm = 0; sm < src.subMeshCount; sm++)
+            {
+                int[] tr = src.GetTriangles(sm); var keep = new List<int>(tr.Length);
+                for (int i = 0; i < tr.Length; i += 3)
+                {
+                    Vector3 a = exitShell.TransformPoint(v[tr[i]]), b = exitShell.TransformPoint(v[tr[i + 1]]), c = exitShell.TransformPoint(v[tr[i + 2]]);
+                    bool lintel = Mathf.Abs(a.z + 47.4f) < 0.03f && Mathf.Abs(b.z + 47.4f) < 0.03f && Mathf.Abs(c.z + 47.4f) < 0.03f
+                                  && Mathf.Min(a.x, Mathf.Min(b.x, c.x)) > -0.52f && Mathf.Max(a.x, Mathf.Max(b.x, c.x)) < 0.52f
+                                  && Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > 0.85f;
+                    if (lintel) { removed++; continue; }
+                    keep.Add(tr[i]); keep.Add(tr[i + 1]); keep.Add(tr[i + 2]);
+                }
+                keepPer.Add(keep);
+            }
+            if (removed > 0 && removed <= 4)
+            {
+                Mesh m = Object.Instantiate(src); m.name = "TunnelNetwork_Shell_Collider";
+                for (int sm = 0; sm < keepPer.Count; sm++) m.SetTriangles(keepPer[sm], sm);
+                m.RecalculateBounds();
+                m = SaveMesh(m, "TunnelNetwork_Shell_Collider");
+                Undo.RecordObject(mc, "Hatch clearance"); mc.sharedMesh = m; EditorUtility.SetDirty(mc);
+            }
+            else _log.AppendLine("  WARNING hatch clearance: " + removed + " lintel triangles at the duct exit, collider not changed");
+        }
+        _log.AppendLine("  hatch + crawl duct: collision now 1.0 m wide and 1.95 m high (view still drops inside), frame colliders off");
         return 1;
     }
 

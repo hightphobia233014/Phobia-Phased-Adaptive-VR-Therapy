@@ -149,6 +149,7 @@ namespace FearExposure.Confined
             Running = true;
             SectionId first = ResumeSection();
             if (first != SectionId.NarrowingCorridor) TeleportToCheckpoint(first);
+            RestoreResumeInventory(first);
             PlayerRig.Instance?.SetMovementEnabled(true, true);
             StartSection(first);
         }
@@ -159,6 +160,14 @@ namespace FearExposure.Confined
             int saved = LevelProgress.SavedConfinedSection;
             if (saved <= 0 || saved >= sections.Length || GetSection((SectionId)saved) == null) return SectionId.NarrowingCorridor;
             return (SectionId)saved;
+        }
+
+        /// <summary>Continue: items carried into the saved section come back; from the bunker on, enough batteries.</summary>
+        private void RestoreResumeInventory(SectionId first)
+        {
+            if (inventory == null || first == SectionId.NarrowingCorridor) return;
+            inventory.LoadSaved();
+            if ((int)first >= (int)SectionId.Bunker) inventory.TopUpBatteries();
         }
 
         private void TeleportToCheckpoint(SectionId id)
@@ -182,6 +191,7 @@ namespace FearExposure.Confined
             if (fade != null) yield return fade.StartFade(1f, fadeSeconds);
             TeleportToCheckpoint(first);   // section colliders on before the player arrives
             tutorial.ResetRoom();
+            RestoreResumeInventory(first);
             _sessionStart = Time.time;
             Running = true;
             Busy = false;

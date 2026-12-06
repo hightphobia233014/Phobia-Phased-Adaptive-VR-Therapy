@@ -57,6 +57,33 @@ namespace FearExposure.Confined
         public void Snapshot()
         {
             _snapBatteries = Batteries; _snapInstalled = BatteriesInstalled; _snapMeds = Medicines; _snapUsed = MedicinesUsed;
+            // the section start is also the Continue point, so the items carried into it are saved with it
+            PlayerPrefs.SetString(SaveKey, Batteries + "," + BatteriesInstalled + "," + Medicines + "," + MedicinesUsed);
+            PlayerPrefs.Save();
+        }
+
+        private const string SaveKey = "FE_ConfinedInventory";
+
+        /// <summary>Continue: puts back the items carried into the saved section. False if nothing was saved.</summary>
+        public bool LoadSaved()
+        {
+            string[] v = PlayerPrefs.GetString(SaveKey, "").Split(',');
+            if (v.Length != 4) return false;
+            int.TryParse(v[0], out int b); int.TryParse(v[1], out int bi); int.TryParse(v[2], out int m); int.TryParse(v[3], out int mu);
+            Batteries = b; BatteriesInstalled = bi; Medicines = m; MedicinesUsed = mu;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>
+        /// Continue at the bunker or later: the battery tunnels are behind the player and cannot be searched again,
+        /// so the player always carries enough batteries for the generator.
+        /// </summary>
+        public void TopUpBatteries()
+        {
+            if (Batteries + BatteriesInstalled >= batteriesNeeded) return;
+            Batteries = batteriesNeeded - BatteriesInstalled;
+            Changed?.Invoke();
         }
 
         public void RestoreSnapshot()
