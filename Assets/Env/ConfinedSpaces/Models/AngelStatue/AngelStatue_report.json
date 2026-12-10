@@ -1,0 +1,25 @@
+{
+ "kind": "angel",
+ "source_eval_tris": 170712,
+ "kept_eval_tris": 169168,
+ "lod0_tris": 7900,
+ "metallic_max": 0.0,
+ "metallic_mean": 0.0,
+ "use_metallic_map": false,
+ "smoothness_mean": 0.5296742916107178,
+ "lod_tris": [
+  7900,
+  3160,
+  1185
+ ],
+ "bounds_min": [
+  -0.914,
+  -0.8943,
+  -0.0001
+ ],
+ "bounds_max": [
+  0.944,
+  0.525,
+  2.6782
+ ]
+}
