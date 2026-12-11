@@ -21,6 +21,8 @@ namespace FearExposure.Level2
         [SerializeField] private float holdCaughtSeconds = 0.45f;
         [SerializeField] private float fadeInSeconds = 0.45f;
         [SerializeField] private Color ropeColor = new Color(0.95f, 0.65f, 0.15f, 1f);
+        [Tooltip("Fall cinematic (camera drops with the player, Doppler scream) used by TriggerFallDeath, e.g. letting go of the zipline.")]
+        [SerializeField] private FallCinematic fallCinematic;
 
         [Header("Between-task guard")]
         [Tooltip("Also catch falls while no task is running (fear ratings, results, walking between tasks). " +
@@ -84,6 +86,10 @@ namespace FearExposure.Level2
         {
             config = cfg;
         }
+
+#if UNITY_EDITOR
+        public void EditorSetFallCinematic(FallCinematic cinematic) { fallCinematic = cinematic; }
+#endif
 
         private void DisableLegacyFallDeath()
         {
@@ -222,6 +228,53 @@ namespace FearExposure.Level2
         {
             if (_isRecovering) return;
             StartCoroutine(CatchRoutine(reason));
+        }
+
+        /// <summary>
+        /// A real fall with no rope catch (letting go of the zipline over open air): the fall cinematic plays,
+        /// then the player is put back at the active checkpoint like a harness catch.
+        /// </summary>
+        public void TriggerFallDeath(string reason = "Fell")
+        {
+            if (_isRecovering) return;
+            StartCoroutine(FallDeathRoutine(reason));
+        }
+
+        private IEnumerator FallDeathRoutine(string reason)
+        {
+            _isRecovering = true;
+            TaskFallCount++;
+            TotalFallCount++;
+            Debug.Log($"[SafetyHarness] FALL: {reason} (Task falls: {TaskFallCount}, Total: {TotalFallCount})");
+
+            PlayerRig rig = PlayerRig.Instance;
+            FadeOverlay fade = EnsureFade();
+            if (rig != null)
+            {
+                rig.SuppressHeightCalibration = false;
+                rig.SetLocomotionEnabled(false);
+                if (fallCinematic != null) yield return fallCinematic.Play(rig, fade);
+                else
+                {
+                    if (rig.IsAttached) rig.Detach();
+                    rig.SetCharacterControllerEnabled(false);
+                    if (fade != null) yield return fade.StartFade(1f, fadeOutSeconds);
+                }
+            }
+
+            yield return new WaitForSeconds(0.35f);
+            _onBeforeRespawn?.Invoke();
+
+            if (rig != null)
+            {
+                rig.PlaceFeetAt(_respawnPosition, _respawnYaw);
+                rig.SetCharacterControllerEnabled(true);
+                rig.SetLocomotionEnabled(true);
+            }
+
+            FallCaught?.Invoke(TaskFallCount);
+            if (fade != null) yield return fade.StartFade(0f, 0.8f);
+            _isRecovering = false;
         }
 
         private IEnumerator CatchRoutine(string reason)

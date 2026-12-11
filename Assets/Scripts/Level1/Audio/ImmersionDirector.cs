@@ -31,6 +31,8 @@ namespace FearExposure.Level1
         [Tooltip("Optional recorded wind loop mixed under the generated wind (e.g. Assets/Audio/wind*.mp3).")]
         [SerializeField] private AudioClip extraWindClip;
         [Range(0f, 1f)] [SerializeField] private float extraWindVolume = 0.50f;
+        [Tooltip("Recorded city traffic loop (Assets/Audio/City). Empty = built-in generated traffic.")]
+        [SerializeField] private AudioClip cityClip;
 
         [Header("Gusts")]
         [SerializeField] private Vector2 gustEverySeconds = new Vector2(8f, 20f);
@@ -86,7 +88,7 @@ namespace FearExposure.Level1
             _windLowLp = _windLow.gameObject.AddComponent<AudioLowPassFilter>();
             _windHigh = MakeSource("Wind_Whistle", ProceduralAudio.WindHigh, true);
             if (extraWindClip != null) _windExtra = MakeSource("Wind_Recorded", extraWindClip, true);
-            _city = MakeSource("City_Traffic", ProceduralAudio.City, true);
+            _city = MakeSource("City_Traffic", cityClip != null ? cityClip : ProceduralAudio.City, true);
             _cityLp = _city.gameObject.AddComponent<AudioLowPassFilter>();
             _room = MakeSource("Room_Tone", ProceduralAudio.RoomTone, true);
             _oneShots = MakeSource("OneShots", null, false);
@@ -225,6 +227,15 @@ namespace FearExposure.Level1
         }
 
         // ------------------------------------------------------------------ gusts + mix
+
+        /// <summary>Starts a scripted gust right now (e.g. the floor-50 wind blast).</summary>
+        public void ForceGust(float peak, float seconds)
+        {
+            _gustStart = Time.time;
+            _gustLength = Mathf.Max(0.5f, seconds);
+            _gustPeak = Mathf.Clamp01(peak);
+            _nextGust = Time.time + _gustLength + Random.Range(gustEverySeconds.x, gustEverySeconds.y);
+        }
 
         private void UpdateGust(PlayerRig rig)
         {
@@ -375,6 +386,8 @@ namespace FearExposure.Level1
         }
 
 #if UNITY_EDITOR
+        public void EditorSetCityClip(AudioClip clip) { cityClip = clip; }
+
         public void EditorConfigure(AudioSource rumble, AudioSource ding, AudioClip extraWind, Transform sky)
         {
             elevatorRumble = rumble;

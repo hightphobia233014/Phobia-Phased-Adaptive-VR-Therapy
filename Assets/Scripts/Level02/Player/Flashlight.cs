@@ -59,8 +59,19 @@ namespace FearExposure.Confined
             _flicker = null;
         }
 
+        /// <summary>Blackout: the torch dies with the lights (true) and comes back (false).</summary>
+        public bool ForcedOff { get; private set; }
+
+        public void SetForcedOff(bool off)
+        {
+            ForcedOff = off;
+            if (_flicker != null) { StopCoroutine(_flicker); _flicker = null; }
+            Set(off ? 0f : 1f);
+        }
+
         private void Set(float k)
         {
+            if (ForcedOff) k = 0f;
             if (spot != null) spot.intensity = baseIntensity * k;
             if (_lens != null && _lens.HasProperty(Emission)) _lens.SetColor(Emission, _lensOn * k);
         }

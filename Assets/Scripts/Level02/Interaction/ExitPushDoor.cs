@@ -18,6 +18,8 @@ namespace FearExposure.Confined
         [SerializeField] private AudioSource[] outsideAmbience;
         [SerializeField] private GameObject[] hideOnOpen;
         [SerializeField] private float daylightSeconds = 3f;
+        [Tooltip("Extra ways to open: a door-sized grip/ray target. Hidden once the door opens.")]
+        [SerializeField] private WorldButton[] extraTriggers;
 
         public SectionId Section => SectionId.Exit;
 
@@ -37,13 +39,28 @@ namespace FearExposure.Confined
             SetAmbience(false);
         }
 
-        private void OnEnable() { if (pushBar != null) pushBar.Pressed += OnPush; }
-        private void OnDisable() { if (pushBar != null) pushBar.Pressed -= OnPush; }
+        private void OnEnable()
+        {
+            if (pushBar != null) pushBar.Pressed += OnPush;
+            if (extraTriggers != null) foreach (WorldButton b in extraTriggers) if (b != null) b.Pressed += OnPush;
+        }
+
+        private void OnDisable()
+        {
+            if (pushBar != null) pushBar.Pressed -= OnPush;
+            if (extraTriggers != null) foreach (WorldButton b in extraTriggers) if (b != null) b.Pressed -= OnPush;
+        }
+
+        private void SetTriggers(bool on)
+        {
+            if (extraTriggers != null) foreach (WorldButton b in extraTriggers) if (b != null) b.gameObject.SetActive(on);
+        }
 
         private void OnPush()
         {
             if (_open) return;
             _open = true;
+            SetTriggers(false);
             StartCoroutine(OpenRoutine());
         }
 
@@ -93,6 +110,7 @@ namespace FearExposure.Confined
         {
             StopAllCoroutines();
             _open = false;
+            SetTriggers(true);
             if (door != null) door.SetImmediate(false);
             if (barVisual != null) barVisual.localPosition = _barHome;
             if (daylight != null) for (int i = 0; i < daylight.Length; i++) if (daylight[i] != null) { daylight[i].intensity = 0f; daylight[i].enabled = false; }
@@ -105,6 +123,7 @@ namespace FearExposure.Confined
         {
             pushBar = bar; barVisual = barVis; door = d; daylight = day; outsideAmbience = amb; hideOnOpen = hide;
         }
+        public void EditorSetExtraTriggers(WorldButton[] t) { extraTriggers = t; }
 #endif
     }
 }

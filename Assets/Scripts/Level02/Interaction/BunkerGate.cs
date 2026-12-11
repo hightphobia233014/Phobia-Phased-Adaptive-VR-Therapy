@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.XR.Content.Interaction;
 using FearExposure.Level1;
 
 namespace FearExposure.Confined
@@ -12,6 +13,8 @@ namespace FearExposure.Confined
     public class BunkerGate : MonoBehaviour, ISectionResettable
     {
         [SerializeField] private WorldButton leverButton;
+        [Tooltip("Pull lever (grab and pull down). When set, the old press button is not used.")]
+        [SerializeField] private XRLever pullLever;
         [SerializeField] private Transform leverHandle;
         [SerializeField] private HingedDoor door;
         [SerializeField] private Light beacon;
@@ -32,20 +35,47 @@ namespace FearExposure.Confined
             SetBeacon(new Color(1f, 0.1f, 0.05f));
         }
 
-        private void OnEnable() { if (leverButton != null) leverButton.Pressed += OnLever; }
-        private void OnDisable() { if (leverButton != null) leverButton.Pressed -= OnLever; }
+        private void OnEnable()
+        {
+            if (pullLever != null) pullLever.onLeverActivate.AddListener(OnPulled);
+            else if (leverButton != null) leverButton.Pressed += OnLever;
+        }
+
+        private void OnDisable()
+        {
+            if (pullLever != null) pullLever.onLeverActivate.RemoveListener(OnPulled);
+            else if (leverButton != null) leverButton.Pressed -= OnLever;
+        }
+
+        private void OnPulled()
+        {
+            if (_open) return;
+            HorrorFX fx = HorrorFX.Instance;
+            if (fx != null && fx.Bank != null) fx.At(fx.Bank.leverPull, transform.position, 1f, 2f);
+            ConfinedInventory inv = ConfinedInventory.Instance;
+            bool full = inv != null && inv.Batteries >= inv.BatteriesNeeded;
+            if (!full)
+            {
+                // not enough power: the lever slams back up
+                pullLever.value = false;
+                if (fx != null && fx.Bank != null) fx.At(fx.Bank.leverClank, transform.position, 1f, 2f);
+            }
+            else if (fx != null && fx.Bank != null) fx.At(fx.Bank.powerUp, transform.position, 0.8f, 3f);
+            FearExposure.Level1.PlayerRig.Instance?.Pulse(full ? 0.6f : 0.4f, 0.2f);
+            OnLever();
+        }
 
         private void OnLever()
         {
             if (_open) return;
             ConfinedInventory inv = ConfinedInventory.Instance;
             ConfinedAudio a = ConfinedAudio.Instance;
-            StartCoroutine(LeverWiggle(inv != null && inv.Batteries >= inv.BatteriesNeeded));
+            if (pullLever == null) StartCoroutine(LeverWiggle(inv != null && inv.Batteries >= inv.BatteriesNeeded));
             if (inv == null || inv.Batteries < inv.BatteriesNeeded)
             {
                 if (a != null && a.Bank != null) a.PlayAt(a.Bank.buzzerWrong, transform.position, 0.8f, 2f);
                 int have = inv != null ? inv.Batteries : 0;
-                ConfinedDirector.Current?.Toast("The gate is dead. It needs all 5 batteries - you have " + have + ".", 4f);
+                ConfinedDirector.Current?.Toast("The lever snaps back. The gate needs all 5 batteries - you have " + have + ".", 4f);
                 return;
             }
             _open = true;
@@ -83,11 +113,14 @@ namespace FearExposure.Confined
             StopAllCoroutines();
             _open = false;
             if (door != null) door.SetImmediate(false);
-            if (leverHandle != null) leverHandle.localRotation = _leverRest;
+            if (leverHandle != null && pullLever == null) leverHandle.localRotation = _leverRest;
+            if (pullLever != null) pullLever.value = false;
             SetBeacon(new Color(1f, 0.1f, 0.05f));
         }
 
 #if UNITY_EDITOR
+        public void EditorSetPullLever(XRLever l) { pullLever = l; }
+
         public void EditorConfigure(WorldButton b, Transform lever, HingedDoor d, Light l, Renderer r)
         {
             leverButton = b; leverHandle = lever; door = d; beacon = l; beaconRenderer = r;

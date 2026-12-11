@@ -50,6 +50,8 @@ namespace FearExposure.Level1
         [Tooltip("Where the player waits while choosing (usually the Floor 50 point). Empty = first option.")]
         [SerializeField] private Transform waitingPoint;
         [SerializeField] private FadeOverlay fade;
+        [Tooltip("Optional: plays the fall (camera keeps dropping, Doppler scream, wind roar) before the menu. Empty = quick fade.")]
+        [SerializeField] private FallCinematic fallCinematic;
         [Range(0.5f, 1f)]
         [Tooltip("How dark the world gets behind the panel. 1 = black (the controller ray is then hard to see).")]
         [SerializeField] private float menuDim = 0.82f;
@@ -195,7 +197,8 @@ namespace FearExposure.Level1
             rig.SetMovementEnabled(false, true);
             rig.SetCharacterControllerEnabled(false);
 
-            if (f != null) yield return f.StartFade(1f, 0.35f);
+            if (fallCinematic != null) yield return fallCinematic.Play(rig, f);
+            else if (f != null) yield return f.StartFade(1f, 0.35f);
 
             // Park the player somewhere solid while they choose.
             Transform wait = waitingPoint != null ? waitingPoint : (options.Count > 0 ? options[0].point : null);
@@ -406,6 +409,8 @@ namespace FearExposure.Level1
 
 #if UNITY_EDITOR
         /// <summary>Used by the Skyline Fixes editor tool.</summary>
+        public void EditorSetFallCinematic(FallCinematic cinematic) { fallCinematic = cinematic; }
+
         public void EditorConfigure(List<RespawnOption> newOptions, Transform wait, FadeOverlay newFade)
         {
             options = newOptions;

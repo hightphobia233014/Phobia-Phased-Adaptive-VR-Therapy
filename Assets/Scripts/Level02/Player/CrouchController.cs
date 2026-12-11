@@ -31,6 +31,11 @@ namespace FearExposure.Confined
         [SerializeField] private InputAction rightGrip = new InputAction("RightGrip", InputActionType.Button);
 
         public bool StickCrouch { get; private set; }
+
+        /// <summary>Section pacing (SectionPacing): Section 1 walks slowly so the corridor feels heavy. 1 = normal.</summary>
+        public static float GlobalSpeedScale = 1f;
+        /// <summary>Set by WallShimmy / ParkourVault while they drive the body themselves.</summary>
+        public static bool ExternalControl;
         public CrouchZone CurrentZone { get; private set; }
 
         private Transform _offset;
@@ -147,6 +152,7 @@ namespace FearExposure.Confined
                 }
             }
             else if (StickCrouch) scale = 0.65f;
+            scale *= Mathf.Clamp(GlobalSpeedScale, 0.1f, 2f);
             for (int i = 0; i < _movers.Count; i++)
                 if (_movers[i] != null) _movers[i].moveSpeed = _baseSpeeds[i] * scale;
         }

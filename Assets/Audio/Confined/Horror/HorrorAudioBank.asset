@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b1eba4015b37fb4d8fad27c0c41ffe2, type: 3}
+  m_Name: HorrorAudioBank
+  m_EditorClassIdentifier: Assembly-CSharp::FearExposure.Confined.HorrorAudioBank
+  laughs:
+  - {fileID: 8300000, guid: c929a70fb03156a4198baea7d7317221, type: 3}
+  - {fileID: 8300000, guid: 08f44def2e817474d9654a3b64f533e3, type: 3}
+  - {fileID: 8300000, guid: 15f7558924a6462458bfe88ccb94da17, type: 3}
+  - {fileID: 8300000, guid: bc237932ea20c7746a1c701dc9cc5ea7, type: 3}
+  - {fileID: 8300000, guid: 60d1139c3ad395a44a960c5e444cad8e, type: 3}
+  whispers:
+  - {fileID: 8300000, guid: 323ab3c972960914b916d72f43fb564f, type: 3}
+  runSteps: {fileID: 8300000, guid: 5baeca89bba334e42a6b37bb5dc210aa, type: 3}
+  blackoutMusic: {fileID: 8300000, guid: a6690e654b2c8794e80676db4dc05216, type: 3}
+  stingers:
+  - {fileID: 8300000, guid: f2087f743d204a643a192c51d6ba2917, type: 3}
+  - {fileID: 8300000, guid: 985f4539836c4dc418a0784aaf671bd5, type: 3}
+  - {fileID: 8300000, guid: 824f1fedd745be340a7748a7a21a5346, type: 3}
+  - {fileID: 8300000, guid: 101978fc6b5ca4c4288a345601242d84, type: 3}
+  - {fileID: 8300000, guid: 5ca19ab095e2de546ae5ef377f649868, type: 3}
+  - {fileID: 8300000, guid: beaa21666b0b37145a580d6047ee8f19, type: 3}
+  horrorDrone: {fileID: 8300000, guid: a881c704db95b624283c40215c42f3bf, type: 3}
+  anybodyHome: {fileID: 8300000, guid: 76c019ecb4e726042a9e47955dc580bb, type: 3}
+  heartbeatFast: {fileID: 8300000, guid: c0c4a574ced65ab41b4cf3fcc04b45f0, type: 3}
+  clockTick: {fileID: 8300000, guid: df4263a99e6dca441be11c92d3f4c68f, type: 3}
+  powerDown: {fileID: 8300000, guid: 42c33083d584c7449bbc06a7a5600283, type: 3}
+  powerUp: {fileID: 8300000, guid: 06ac5d021f85ba348b8871f6c38148ea, type: 3}
+  quakeShake: {fileID: 8300000, guid: 43078581b2f1625469e8dbd488585ae8, type: 3}
+  quakeRumbleLoop: {fileID: 8300000, guid: 8ecc4de708e954046b87e39901f87644, type: 3}
+  caveIn: {fileID: 8300000, guid: 65a42833ad148d641b009545101667bd, type: 3}
+  rockFalls:
+  - {fileID: 8300000, guid: 422d69583bb651b4695dc2162ff29e49, type: 3}
+  - {fileID: 8300000, guid: 7365b145025b8914085c2bdb827ad1dc, type: 3}
+  - {fileID: 8300000, guid: d67c401f8ad948e4aabd1bec1974c291, type: 3}
+  - {fileID: 8300000, guid: 305f581a72c735e4db0b8e881e9f4ae4, type: 3}
+  - {fileID: 8300000, guid: 8523c77405e1cbe42bef11fc0289db6b, type: 3}
+  ladderFall: {fileID: 8300000, guid: d0aa5541a7c6b5640b23bc9a4fdcb0ad, type: 3}
+  pipeCracks:
+  - {fileID: 8300000, guid: e3baa12c493260a4e99a8acbfbc99587, type: 3}
+  - {fileID: 8300000, guid: a28d61fae30128245aaa9a59ca9fa3ed, type: 3}
+  - {fileID: 8300000, guid: f225328d7ba92c24db31c31ed6d86472, type: 3}
+  - {fileID: 8300000, guid: 26d7fcc11d9795b4896f7a7d87b12803, type: 3}
+  - {fileID: 8300000, guid: 70c69b634c091824285d79d225cbf450, type: 3}
+  waterRushLoop: {fileID: 8300000, guid: e523313fa367b044f8de36c2b35aeabf, type: 3}
+  leverPull: {fileID: 8300000, guid: 0d357c7ff9e38af469b54fb728bc0645, type: 3}
+  leverClank: {fileID: 8300000, guid: 1bc1d0f58609c2e469d3e44a81eab46b, type: 3}

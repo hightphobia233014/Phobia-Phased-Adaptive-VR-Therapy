@@ -33,6 +33,8 @@ namespace FearExposure.Level1
         [SerializeField] private AudioClip[] birdCalls;
         [Tooltip("Cry played when the big bird flies past. Empty = built-in synth call.")]
         [SerializeField] private AudioClip flyByCall;
+        [Tooltip("Off = the big bird passes with only a whoosh (no cry). The skyline is a city: no gull/owl calls.")]
+        [SerializeField] private bool flyByCry = true;
 
         private class Bird
         {
@@ -190,6 +192,15 @@ namespace FearExposure.Level1
         }
 
 #if UNITY_EDITOR
+        /// <summary>Editor: no bird calls at all (city ambience instead).</summary>
+        public void EditorSilenceCalls()
+        {
+            ambientChirps = false;
+            birdCalls = new AudioClip[0];
+            flyByCall = null;
+            flyByCry = false;
+        }
+
         public void EditorSetCalls(AudioClip[] calls, AudioClip flyBy)
         {
             birdCalls = calls;
@@ -233,7 +244,7 @@ namespace FearExposure.Level1
             {
                 _whooshed = true;
                 ImmersionDirector.PlayAt(ProceduralAudio.Whoosh, p, 0.95f, 14f);
-                ImmersionDirector.PlayAt(flyByCall != null ? flyByCall : ProceduralAudio.BirdCall, p + Vector3.up, 0.65f, 18f);
+                if (flyByCry) ImmersionDirector.PlayAt(flyByCall != null ? flyByCall : ProceduralAudio.BirdCall, p + Vector3.up, 0.65f, 18f);
             }
         }
 

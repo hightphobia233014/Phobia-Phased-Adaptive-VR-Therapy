@@ -39,6 +39,9 @@ namespace FearExposure.Confined
         [SerializeField] private Button enterButton;
         [SerializeField] private CanvasGroup keypadGroup;
         [SerializeField] private Image staticFace;
+        [Tooltip("Extra screens (the computer monitor) that show the same text as the console.")]
+        [SerializeField] private TMP_Text[] screenMirrors = new TMP_Text[0];
+        [SerializeField] private string[] colourHex = { "#FF2A1F", "#2BE04A", "#2E7BFF", "#FFE11F", "#FF8A12", "#B23BFF" };
 
         [Header("Colour buttons")]
         [SerializeField] private WorldButton[] colourButtons = new WorldButton[6];
@@ -289,12 +292,13 @@ namespace FearExposure.Confined
             if (motorSource != null) motorSource.Play();
             if (movingWall != null) movingWall.Open();
             if (a != null && a.Bank != null) a.PlayAt(a.Bank.airRush, movingWall != null ? movingWall.transform.position : transform.position, 0.8f, 3f);
-            if (entranceShutter != null) entranceShutter.Open();
+            // the shutter behind the player stays shut: the only way is forward
             if (shutterBeacon != null) shutterBeacon.enabled = false;
+            HorrorFX.Instance?.Shake(0.3f, 0.8f);
             ConfinedDirector.Current?.MarkProgress();
             ConfinedInventory inv = ConfinedInventory.Instance;
             string meds = inv != null && inv.Medicines < inv.MedicinesRecommended
-                ? "  You only carry " + inv.Medicines + " health portions - the med bay cupboard has more."
+                ? "  You only carry " + inv.Medicines + " health portions - use them wisely."
                 : "";
             ConfinedDirector.Current?.SetObjective("The SEALED wall is open. Go through the cracked passage." + meds);
             yield return new WaitForSeconds(4f);
@@ -311,7 +315,27 @@ namespace FearExposure.Confined
             keypadGroup.alpha = on ? 1f : 0.35f;
         }
 
-        private void Screen(string s) { if (screenText != null) screenText.text = s; }
+        private void Screen(string s)
+        {
+            string shown = Colourise(s);
+            if (_stage <= Stage.CodeOk && _stage != Stage.Open)
+                shown += "\n<size=70%>CODE ATTEMPTS LEFT: " + Mathf.Max(0, maxWrongCodes - _wrongCodes) + "   BUTTON MISTAKES LEFT: " + Mathf.Max(0, maxWrongButtons - _wrongButtons) + "</size>";
+            if (screenText != null) screenText.text = shown;
+            if (screenMirrors != null) for (int i = 0; i < screenMirrors.Length; i++) if (screenMirrors[i] != null) screenMirrors[i].text = shown;
+        }
+
+        /// <summary>Colour names on the screens are drawn in their own colour with a block, so the order is obvious.</summary>
+        private string Colourise(string s)
+        {
+            if (string.IsNullOrEmpty(s) || colourNames == null) return s;
+            for (int i = 0; i < colourNames.Length && i < colourHex.Length; i++)
+            {
+                if (string.IsNullOrEmpty(colourNames[i])) continue;
+                s = System.Text.RegularExpressions.Regex.Replace(s, @"\b" + colourNames[i] + @"\b",
+                    "<color=" + colourHex[i] + "><b>" + colourNames[i] + "</b></color>");
+            }
+            return s;
+        }
 
         private void Click()
         {
@@ -357,6 +381,8 @@ namespace FearExposure.Confined
         }
 
 #if UNITY_EDITOR
+        public void EditorSetMirrors(TMP_Text[] mirrors) { screenMirrors = mirrors; }
+
         public void EditorConfigure(ZoneVolume zone, SlidingDoor shutter, Light beacon, ItemSocket socket, Renderer pwr,
             TMP_Text screen, Button[] digits, Button clear, Button enter, CanvasGroup keypad, Image face,
             WorldButton[] colours, Renderer[] lamps, XRLever lever, Renderer[] inds, SlidingDoor wall, AudioSource motor)

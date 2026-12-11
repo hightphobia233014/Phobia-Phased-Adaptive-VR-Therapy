@@ -327,10 +327,10 @@ namespace FearExposure.Level2
             {
                 string prompt = task3.State switch
                 {
-                    Task3Zipline.RideState.WaitingAtLaunch => FearExposure.UI.InputHints.Pick("Stand in the gold ring, hold BOTH grips on the bar, and step off!", "Stand in the gold ring, hold BOTH grips on the bar (or press G), and step off!"),
-                    Task3Zipline.RideState.HoldingCountdown => "Hold tight! Launching across the skyline...",
-                    Task3Zipline.RideState.Riding => $"Riding Zipline... Speed: {task3.CurrentSpeedMps:F1} m/s ({task3.CurrentSpeedMps * 3.6f:F0} km/h)",
-                    Task3Zipline.RideState.Braking => "Spring Brake engaged! Slowing down smoothly...",
+                    Task3Zipline.RideState.WaitingAtLaunch => FearExposure.UI.InputHints.Pick("Stand in the gold ring. Raise BOTH hands up to the bar above you, then squeeze and HOLD both grip buttons - your hands lock onto the bar.", "Stand in the gold ring. Raise both hands to the bar and hold both grip buttons (or press G)."),
+                    Task3Zipline.RideState.HoldingCountdown => "Keep BOTH grip buttons held! Launching across the skyline...",
+                    Task3Zipline.RideState.Riding => $"Keep BOTH grips held - letting go means falling. Only let go once you are above the landing roof.  {task3.CurrentSpeedMps * 3.6f:F0} km/h",
+                    Task3Zipline.RideState.Braking => "Spring brake! Keep holding until you stop - or let go now, you are above the roof.",
                     Task3Zipline.RideState.LandedWaitFinish => "Awesome ride! Step forward onto the green FINISH ring.",
                     _ => ""
                 };

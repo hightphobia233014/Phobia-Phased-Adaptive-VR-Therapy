@@ -49,6 +49,16 @@ namespace FearExposure.Level2
         [SerializeField] private Transform cableMid;
         [SerializeField] private Transform cableAnchorEnd;
 
+        [Header("Grip & let-go")]
+        [Tooltip("Magnetic grips on the bar (both hands must be snapped on to launch and ride).")]
+        [SerializeField] private ZiplineMagneticHands magneticHands;
+        [Tooltip("Letting go is allowed (you drop onto the roof) only when solid roof of the destination building is this close below your feet.")]
+        [SerializeField] private float dismountMaxDrop = 9f;
+        [Tooltip("...and you are within this horizontal distance of the landing deck finish point.")]
+        [SerializeField] private float dismountRadius = 40f;
+        [Tooltip("Seconds a hand may be off the bar before it counts as letting go (filters grip-button flicker).")]
+        [SerializeField] private float letGoGraceSeconds = 0.2f;
+
         private static readonly List<XRInputDevice> s_Left = new List<XRInputDevice>(2);
         private static readonly List<XRInputDevice> s_Right = new List<XRInputDevice>(2);
 
@@ -97,6 +107,7 @@ namespace FearExposure.Level2
             ResolveSceneObjects();
             ComputeCableGeometry();
             SetupHandlebarInteractable();
+            if (magneticHands == null) magneticHands = GetComponent<ZiplineMagneticHands>();
         }
 
         private static Transform FindNode(string name)
@@ -415,6 +426,8 @@ namespace FearExposure.Level2
 
             PlayerRig rig = PlayerRig.Instance;
             if (rig == null || rig.Head == null) return;
+            // While a fall / harness recovery plays out, the task waits (no re-grab mid-fall).
+            if (SafetyHarnessSystem.Instance != null && SafetyHarnessSystem.Instance.IsRecovering) return;
 
             _totalTaskSeconds += Time.deltaTime;
 
@@ -447,6 +460,17 @@ namespace FearExposure.Level2
             }
 
             bool twoControllers = HasTwoPhysicalControllers();
+            if (twoControllers && magneticHands != null)
+            {
+                // Magnetic grips: each hand snaps onto the bar when it is close and its grip is squeezed,
+                // and stays on (model glued to the bar) until that grip button is released.
+                ReadGrips(out bool leftGrip, out bool rightGrip);
+                Vector3 barCenter = handlebar != null ? GetRendererBounds(handlebar).center : EvaluateCablePoint(_currentS) + Vector3.down * 0.9f;
+                magneticHands.SetBar(barCenter, _cableRightAxis);
+                magneticHands.Tick(rig, leftGrip, rightGrip);
+                bool riding = _state == RideState.Riding || _state == RideState.Braking;
+                return magneticHands.BothSnapped || (riding && _simGrabLatched);
+            }
             if (twoControllers)
             {
                 bool grips = AreBothGripsPressed();
@@ -534,15 +558,15 @@ namespace FearExposure.Level2
 
         private void UpdateZiplinePhysics(PlayerRig rig, bool holdingBar)
         {
-            // Check early mid-ride release -> Safety harness catch & respawn at T3_Start!
+            // Letting go of the bar (even ONE hand): over the destination building = drop onto its roof,
+            // anywhere else = a real fall (camera falls with you, scream), then back to the launch platform.
             if (!holdingBar)
             {
                 _releaseGraceTimer += Time.deltaTime;
-                if (_releaseGraceTimer >= 0.25f)
+                if (_releaseGraceTimer >= letGoGraceSeconds)
                 {
                     _simGrabLatched = false;
-                    DetachRiderFromTrolley(false);
-                    SafetyHarnessSystem.Instance?.TriggerCatch("Released zipline handlebar mid-ride");
+                    OnRiderLetGo(rig);
                     return;
                 }
             }
@@ -647,7 +671,79 @@ namespace FearExposure.Level2
             }
         }
 
-        private void ArriveOnLandingDeck(PlayerRig rig)
+        private void OnRiderLetGo(PlayerRig rig)
+        {
+            bool overRoof = TryFindDismountPoint(rig, out Vector3 roofPoint);
+            if (!overRoof && _state == RideState.Braking)
+            {
+                // In the spring brake you are always over the landing deck.
+                roofPoint = GetLandingDeckFloorPosition();
+                overRoof = true;
+            }
+            if (overRoof)
+            {
+                // Early dismount over the destination roof: land right there, never back at the launch.
+                Debug.Log("[Task3Zipline] Let go above the destination building: dismounting onto the roof.");
+                ArriveOnLandingDeck(rig, roofPoint);
+                return;
+            }
+
+            Debug.Log("[Task3Zipline] Let go over open air: fall.");
+            magneticHands?.ReleaseAll();
+            TherapyAudioController.Instance?.SetZiplineIntensity(0f);
+            TherapyAudioController.Instance?.SetVignetteTarget(0f);
+            SafetyHarnessSystem harness = SafetyHarnessSystem.Instance;
+            if (harness != null)
+            {
+                // Checkpoint is still the launch platform (ConfigureLaunchHarness): its callback resets the trolley.
+                harness.TriggerFallDeath("Let go of the zipline bar mid-ride");
+                _state = RideState.WaitingAtLaunch;
+            }
+            else
+            {
+                DetachRiderFromTrolley(true);
+                ResetTrolleyToStart();
+                PlacePlayerAtLaunch();
+                _state = RideState.WaitingAtLaunch;
+            }
+        }
+
+        /// <summary>
+        /// True when the rider hangs above the DESTINATION building's roof: solid ground a short drop below the
+        /// feet, near the landing deck, and in the second half of the cable (never the launch building).
+        /// </summary>
+        private bool TryFindDismountPoint(PlayerRig rig, out Vector3 roofPoint)
+        {
+            roofPoint = Vector3.zero;
+            if (_currentS < _cableLength * 0.5f) return false;
+
+            Vector3 finish = GetLandingDeckFloorPosition();
+            Vector3 feet = rig.FeetPosition;
+            float dx = feet.x - finish.x, dz = feet.z - finish.z;
+            if (dx * dx + dz * dz > dismountRadius * dismountRadius) return false;
+
+            RaycastHit[] hits = Physics.RaycastAll(feet + Vector3.up * 0.3f, Vector3.down, dismountMaxDrop + 0.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            bool found = false;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Transform t = hits[i].collider.transform;
+                if (rig.RigRoot != null && t.IsChildOf(rig.RigRoot)) continue;
+                if (IsZiplineHardware(t)) continue;
+                if (hits[i].distance < best) { best = hits[i].distance; roofPoint = hits[i].point; found = true; }
+            }
+            return found;
+        }
+
+        private bool IsZiplineHardware(Transform t)
+        {
+            return (trolley != null && t.IsChildOf(trolley)) || (handlebar != null && t.IsChildOf(handlebar))
+                || (ziplineCable != null && t.IsChildOf(ziplineCable)) || (springBrake != null && t.IsChildOf(springBrake));
+        }
+
+        private void ArriveOnLandingDeck(PlayerRig rig) => ArriveOnLandingDeck(rig, GetLandingDeckFloorPosition());
+
+        private void ArriveOnLandingDeck(PlayerRig rig, Vector3 deckLand)
         {
             _state = RideState.LandedWaitFinish;
             _currentSpeed = 0f;
@@ -657,17 +753,17 @@ namespace FearExposure.Level2
             TherapyAudioController.Instance?.SetVignetteTarget(0f);
             TherapyAudioController.Instance?.SetExposureLevel(0.25f);
 
-            Vector3 deckLand = GetLandingDeckFloorPosition();
             DetachRiderFromTrolley(true);
             rig.TeleportFeetTo(deckLand, GetLaunchYaw());
             rig.Pulse(0.35f, 0.15f);
-            ShowGuideRingAt(deckLand, new Color(0.14f, 0.85f, 0.45f, 0.72f));
+            ShowGuideRingAt(GetLandingDeckFloorPosition(), new Color(0.14f, 0.85f, 0.45f, 0.72f));
             SafetyHarnessSystem.Instance?.ConfigureCheckpoint(deckLand, GetLaunchYaw(), 377.0f);
             SafetyHarnessSystem.Instance?.SetMonitoring(true);
         }
 
         private void DetachRiderFromTrolley(bool restoreLocomotion)
         {
+            magneticHands?.ReleaseAll();
             PlayerRig rig = PlayerRig.Instance;
             if (rig == null) return;
             if (rig.IsAttached) rig.Detach();
@@ -732,6 +828,23 @@ namespace FearExposure.Level2
             InputDevices.GetDevicesAtXRNode(XRNode.RightHand, s_Right);
             return s_Left.Count > 0 && s_Right.Count > 0;
         }
+
+        private static void ReadGrips(out bool left, out bool right)
+        {
+            s_Left.Clear();
+            s_Right.Clear();
+            InputDevices.GetDevicesAtXRNode(XRNode.LeftHand, s_Left);
+            InputDevices.GetDevicesAtXRNode(XRNode.RightHand, s_Right);
+            left = right = false;
+            for (int i = 0; i < s_Left.Count; i++)
+                if (s_Left[i].TryGetFeatureValue(UnityEngine.XR.CommonUsages.gripButton, out bool l) && l) left = true;
+            for (int i = 0; i < s_Right.Count; i++)
+                if (s_Right[i].TryGetFeatureValue(UnityEngine.XR.CommonUsages.gripButton, out bool r) && r) right = true;
+        }
+
+#if UNITY_EDITOR
+        public void EditorSetMagneticHands(ZiplineMagneticHands hands) { magneticHands = hands; }
+#endif
 
         private static bool AreBothGripsPressed()
         {

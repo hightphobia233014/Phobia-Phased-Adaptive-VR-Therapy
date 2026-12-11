@@ -19,6 +19,8 @@ namespace FearExposure.Level1
         [SerializeField] private LookTarget buildingTarget;
         [Tooltip("Beam marker above the highlighted building.")]
         [SerializeField] private MarkerVisual buildingBeacon;
+        [Tooltip("Strong gust that hits the player when they step up to spot the building (sound + rumble + small shove back).")]
+        [SerializeField] private WindGustBlast windGust;
 
         [Header("Reward and hints")]
         [SerializeField] private int courageReward = 10;
@@ -96,6 +98,20 @@ namespace FearExposure.Level1
             buildingBeacon.Show();
             buildingBeacon.SetColor(_beaconBaseColor);
             buildingTarget.Arm();
+            BlowGust();
+        }
+
+        /// <summary>The wind blows from the building side (outside) into the player: shove them back from the edge.</summary>
+        private void BlowGust()
+        {
+            PlayerRig rig = PlayerRig.Instance;
+            if (windGust == null || rig == null || rig.Head == null) return;
+            Vector3 from = buildingTarget != null ? buildingTarget.transform.position
+                         : (buildingBeacon != null ? buildingBeacon.transform.position : rig.Head.position + rig.Head.forward);
+            Vector3 wind = rig.Head.position - from;
+            wind.y = 0f;
+            if (wind.sqrMagnitude < 0.01f) wind = -rig.Head.forward;
+            windGust.Play(wind.normalized);
         }
 
         private void Update()
@@ -149,6 +165,10 @@ namespace FearExposure.Level1
             if (windowMarker != null) windowMarker.Hide();
             if (buildingBeacon != null) buildingBeacon.Hide();
         }
+
+#if UNITY_EDITOR
+        public void EditorSetWindGust(WindGustBlast gust) { windGust = gust; }
+#endif
 
         public override void Validate(ValidationReport report)
         {
