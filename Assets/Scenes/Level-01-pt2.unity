@@ -18006,6 +18006,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4303195239996603943, guid: e91fa7d94e63a534bb5617345fd07c8e, type: 3}
+--- !u!4 &636219737 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7159799877326351278, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+  m_PrefabInstance: {fileID: 816391528}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &636219738 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7159799877326351256, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+  m_PrefabInstance: {fileID: 816391528}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &636219739 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 422857108824978135, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+  m_PrefabInstance: {fileID: 816391528}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &636219740 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 422857108824978145, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+  m_PrefabInstance: {fileID: 816391528}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &636260273
 GameObject:
   m_ObjectHideFlags: 0
@@ -22191,6 +22211,10 @@ MonoBehaviour:
   t2BridgeEntry: {fileID: 763922642}
   t2Respawn: {fileID: 131163292}
   t2Finish: {fileID: 7365392}
+  fallToGroundAndRestart: 1
+  lethalDropBelowBridge: 1.6
+  fellHeadline: You fell!
+  fellDetail: Bridge restarted from the start
 --- !u!4 &834752409
 Transform:
   m_ObjectHideFlags: 0
@@ -25018,11 +25042,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 352f6c335b21a8e4a8a8cac5d3a645de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FearExposure.Level2.ZiplineMagneticHands
-  leftModel: {fileID: 0}
-  rightModel: {fileID: 0}
+  leftModel: {fileID: 636219739}
+  rightModel: {fileID: 636219737}
+  leftGripBone: {fileID: 636219740}
+  rightGripBone: {fileID: 636219738}
   snapRadius: 0.45
   gripHalfWidth: 0.22
   snapSeconds: 0.08
+  closeFingersOnBar: 1
+  gripParam: Grip
+  triggerParam: Trigger
 --- !u!1 &963150683
 GameObject:
   m_ObjectHideFlags: 0
@@ -62658,6 +62687,8 @@ MonoBehaviour:
   lurchSeconds: 0.4
   fallSeconds: 2.4
   blackHoldSeconds: 0.7
+  groundFallSeconds: 4.5
+  groundSearchSkip: 6
   gravity: 9.81
   startSpeed: 5
   tumblePitch: 38

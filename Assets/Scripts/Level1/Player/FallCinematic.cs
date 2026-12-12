@@ -43,6 +43,10 @@ namespace FearExposure.Level1
         [SerializeField] private float fallSeconds = 2.8f;
         [Tooltip("Black hold after the impact, before the respawn starts.")]
         [SerializeField] private float blackHoldSeconds = 0.7f;
+        [Tooltip("Play(rig, fade, true): seconds for the whole drop to the street, however high the player was.")]
+        [SerializeField] private float groundFallSeconds = 4.5f;
+        [Tooltip("Play(rig, fade, true): hits closer than this below the feet (bridge cables, hangers) are ignored.")]
+        [SerializeField] private float groundSearchSkip = 6f;
 
         [Header("Motion")]
         [SerializeField] private float gravity = 9.81f;
@@ -97,7 +101,13 @@ namespace FearExposure.Level1
         /// Plays the whole fall and returns when the screen is black. The caller then parks/respawns the
         /// player and fades back in. Movement must already be locked by the caller.
         /// </summary>
-        public IEnumerator Play(PlayerRig rig, FadeOverlay fade)
+        public IEnumerator Play(PlayerRig rig, FadeOverlay fade) => Play(rig, fade, false);
+
+        /// <summary>
+        /// toGround = true: the player falls all the way down to the solid ground under them (the street 400 m
+        /// below the Task 2 bridge) in groundFallSeconds, and the impact happens on that ground.
+        /// </summary>
+        public IEnumerator Play(PlayerRig rig, FadeOverlay fade, bool toGround)
         {
             if (rig == null || rig.RigRoot == null) yield break;
             IsPlaying = true;
@@ -124,10 +134,15 @@ namespace FearExposure.Level1
             if (streaks != null) streaks.Play(true);
             rig.Pulse(0.9f, 0.25f);
 
+            // Ground mode: how far down the real ground is (skipping the bridge's own cables right below the feet).
+            float groundDrop = toGround ? FindGroundDrop(rig) : -1f;
+            float dropPhase = groundDrop > 0f ? Mathf.Max(1f, groundFallSeconds) : fallSeconds;
+            float lurchDrop = 0f, fallen = 0f;
+
             float speed = startSpeed;
             float pitchApplied = 0f;
             Vector3 shakeApplied = Vector3.zero;
-            float total = lurchSeconds + fallSeconds;
+            float total = lurchSeconds + dropPhase;
             float e = 0f, nextBuzz = 0f, beatClock = 0f;
             bool hitGround = false;
 
@@ -149,14 +164,26 @@ namespace FearExposure.Level1
                     float lk = e / lurchSeconds;
                     speed = Mathf.Lerp(startSpeed * 0.5f, startSpeed, lk);
                     drop = speed * dt;
+                    lurchDrop += drop;
+                }
+                else if (groundDrop > 0f)
+                {
+                    // Accelerating (s^2) drop that lands exactly on the ground at the end of groundFallSeconds.
+                    float s01 = Mathf.Clamp01((e - lurchSeconds) / dropPhase);
+                    float target = lurchDrop + Mathf.Max(0f, groundDrop - lurchDrop) * s01 * s01;
+                    drop = Mathf.Max(0f, target - fallen);
+                    speed = dt > 0f ? drop / dt : speed;
+                    if (s01 >= 1f) hitGround = true;
                 }
                 else
                 {
                     speed += gravity * dt;
                     drop = speed * dt;
                 }
+                fallen += drop;
 
-                if (rig.RaycastGround(rig.FeetPosition + Vector3.up * 0.3f, drop + 0.35f, out RaycastHit hit))
+                if (groundDrop > 0f) root.position += Vector3.down * drop;
+                else if (rig.RaycastGround(rig.FeetPosition + Vector3.up * 0.3f, drop + 0.35f, out RaycastHit hit))
                 {
                     root.position += Vector3.down * Mathf.Max(0f, hit.distance - 0.3f);
                     hitGround = true;
@@ -164,7 +191,7 @@ namespace FearExposure.Level1
                 else root.position += Vector3.down * drop;
 
                 // ---- forward tumble towards the street (pivot at the head: no swinging)
-                float targetPitch = tumblePitch * (lurching ? 0.3f * (e / lurchSeconds) : Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0f, 1f, (e - lurchSeconds) / fallSeconds)));
+                float targetPitch = tumblePitch * (lurching ? 0.3f * (e / lurchSeconds) : Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0f, 1f, (e - lurchSeconds) / dropPhase)));
                 float dp = targetPitch - pitchApplied;
                 if (Mathf.Abs(dp) > 0.001f && head != null)
                 {
@@ -241,6 +268,25 @@ namespace FearExposure.Level1
             }
             if (heartbeat != null) heartbeat.Stop();
             IsPlaying = false;
+        }
+
+        private static readonly RaycastHit[] s_GroundHits = new RaycastHit[32];
+
+        /// <summary>Distance from the feet down to the nearest solid ground further than groundSearchSkip away; -1 if none.</summary>
+        private float FindGroundDrop(PlayerRig rig)
+        {
+            Vector3 feet = rig.FeetPosition;
+            int n = Physics.RaycastNonAlloc(feet + Vector3.up * 0.3f, Vector3.down, s_GroundHits, 2000f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = s_GroundHits[i].collider;
+                if (c == null || (rig.RigRoot != null && c.transform.IsChildOf(rig.RigRoot))) continue;
+                float d = s_GroundHits[i].distance - 0.3f;
+                if (d < groundSearchSkip) continue;
+                if (d < best) best = d;
+            }
+            return best < float.MaxValue ? best : -1f;
         }
 
         private static void StartSource(AudioSource s, float volume, float pitch, Vector3? at)

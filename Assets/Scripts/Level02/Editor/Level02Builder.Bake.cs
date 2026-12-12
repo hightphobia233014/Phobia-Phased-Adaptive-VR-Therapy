@@ -9,18 +9,18 @@ using FearExposure.Level1;
 namespace FearExposure.Confined.EditorTools
 {
     /// <summary>
-    /// Level 02 > Bake Lighting (Quest).
+    /// Phobia VR > Level02: Bake Lighting (Quest).
     /// The builder leaves every light realtime so the scene works straight away. For Quest, the steady lamps in
     /// S1–S4 should be baked: this tool switches them to Baked, keeps every light a script drives (flicker, scares,
     /// figure dimming, beacons, daylight, the flashlight) and all S5 lights realtime, adds light probes so moving
     /// objects (doors, lever, pickups, hands) pick up the baked light, then starts an async bake.
-    /// Re-runnable. Re-running "Build Scene" replaces the scene and undoes the bake.
+    /// Re-runnable.
     /// </summary>
     public static partial class Level02Builder
     {
         private const string ProbeRootName = "LightProbes";
 
-        [MenuItem("Level 02/Bake Lighting (Quest)", priority = 2)]
+        [MenuItem("Phobia VR/Level02: Bake Lighting (Quest)", priority = 20)]
         public static void BakeLightingMenu()
         {
             if (Lightmapping.isRunning)

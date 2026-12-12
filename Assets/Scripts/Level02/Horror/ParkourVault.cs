@@ -22,28 +22,47 @@ namespace FearExposure.Confined
         [SerializeField] private Transform handPlant;
         [SerializeField] private float seconds = 1.1f;
         [SerializeField] private float arcHeight = 0.55f;
+#pragma warning disable 0414
+        [Tooltip("No longer used: the slide keeps the feet on the floor (kept so the saved scene value still loads).")]
         [SerializeField] private float slideDrop = 0.75f;
+#pragma warning restore 0414
 
         private bool _busy;
+        private float _cooldown;
+        /// <summary>True while any ParkourVault is moving the body (one move at a time).</summary>
+        public static bool AnyBusy { get; private set; }
 
         private void OnEnable() { if (zone != null) zone.Entered += OnZone; }
-        private void OnDisable() { if (zone != null) zone.Entered -= OnZone; }
+        private void OnDisable()
+        {
+            if (zone != null) zone.Entered -= OnZone;
+            if (_busy) { AnyBusy = false; _busy = false; CrouchController.ExternalControl = false; }
+        }
+
+        private void Update()
+        {
+            if (zone != null && zone.PlayerInside) OnZone();
+        }
 
         private void OnZone()
         {
             ConfinedDirector d = ConfinedDirector.Current;
             PlayerRig rig = PlayerRig.Instance;
-            if (_busy || d == null || !d.Running || d.Busy || d.CurrentSection != SectionId.DamagedTunnel || rig == null || rig.Head == null) return;
-            if (path == null || path.Length < 2) return;
+            if (_busy || AnyBusy || Time.time < _cooldown || PassageAssist.Gliding || CrouchController.ExternalControl) return;
+            if (d == null || !d.Running || d.Busy || d.Paused || d.CurrentSection != SectionId.DamagedTunnel || rig == null || rig.Head == null) return;
+            if (path == null || path.Length < 2 || path[0] == null || path[path.Length - 1] == null) return;
             Vector3 travel = path[path.Length - 1].position - path[0].position; travel.y = 0f;
             Vector3 look = rig.Head.forward; look.y = 0f;
             if (Vector3.Dot(travel.normalized, look.normalized) < 0.2f) return;   // only when heading over it
+            Vector3 from = rig.FeetPosition - path[0].position; from.y = 0f;
+            if (Vector3.Dot(from, travel.normalized) > 0.3f) return;               // already past the start: no move backwards
             StartCoroutine(Run(rig));
         }
 
         private IEnumerator Run(PlayerRig rig)
         {
             _busy = true;
+            AnyBusy = true;
             CrouchController.ExternalControl = true;
             rig.SetMovementEnabled(false, true);
             rig.SetCharacterControllerEnabled(false);
@@ -63,7 +82,8 @@ namespace FearExposure.Confined
                 Vector3 p = Along(start, e);
                 float lift = 0f;
                 if (move == Move.Vault || move == Move.Climb) lift = Mathf.Sin(e * Mathf.PI) * arcHeight;
-                else lift = -Mathf.Sin(Mathf.Clamp01(e * 1.2f) * Mathf.PI) * slideDrop;   // duck low under the beams
+                // Slide: feet stay on the floor; the Duck_Beam crouch zone lowers the view under the beams.
+                // (Sinking the rig here pushed the already-lowered view through the floor.)
                 Vector3 feet = p + Vector3.up * lift;
                 Vector3 cur = rig.FeetPosition;
                 rig.RigRoot.position += feet - cur;
@@ -82,6 +102,11 @@ namespace FearExposure.Confined
             }
             Vector3 final = rig.FeetPosition;
             rig.RigRoot.position += end - final;
+            Physics.SyncTransforms();
+            // never hand the body back inside debris: step forward (or slightly back) to the nearest clear spot
+            Vector3 safe = PassageAssist.FindClearFeet(rig, rig.FeetPosition, end - start, 1.2f);
+            rig.RigRoot.position += safe - rig.FeetPosition;
+            Physics.SyncTransforms();
             if (fx != null) fx.Shake(0.15f, 0.25f);
             rig.Pulse(0.4f, 0.12f);
             if (a != null && a.Bank != null && a.Bank.footsteps != null && a.Bank.footsteps.Length > 1) a.Play2D(a.Bank.footsteps[1], 0.8f);
@@ -89,8 +114,10 @@ namespace FearExposure.Confined
             if (body != null) { body.ClearHandTargets(); body.SetFloorOverride(null); body.SetPose(false, false); body.ForceShow = false; }
             CrouchController.ExternalControl = false;
             rig.SetMovementEnabled(true, true);
-            yield return new WaitForSeconds(0.5f);
+            AnyBusy = false;
+            _cooldown = Time.time + 1.5f;
             _busy = false;
+            yield break;
         }
 
         /// <summary>Point along the path (first point replaced by where the player actually stands).</summary>

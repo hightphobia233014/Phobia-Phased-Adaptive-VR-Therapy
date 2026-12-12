@@ -13,11 +13,11 @@ using FearExposure.Confined;
 namespace FearExposure.Level2.EditorTools
 {
     /// <summary>
-    /// Tools > Game Flow > Check Level-01 -> Part 2 -> Level02.
+    /// Phobia VR > Check Game Flow (Level-01 -> Part 2 -> Level02).
     /// Read-only check of the whole run: Build Profiles order, each scene's director wiring, and solid ground
     /// (a collider in the same scene) under every place the player can be put: the start, spawn / respawn /
     /// checkpoint points, the safe room and the Level02 briefing room. Writes Logs/GameFlowCheck.log.
-    /// Also runs the one-shot "Temp/FlowPass.request" (celebration pass on Part 2, Level02 rebuild, then this check).
+    /// Also runs the one-shot "Temp/FlowPass.request" (check only).
     /// </summary>
     public static class GameFlowCheck
     {
@@ -26,7 +26,7 @@ namespace FearExposure.Level2.EditorTools
 
         private static int _errors, _warnings;
 
-        [MenuItem("Tools/Game Flow/Check Level-01 -> Part 2 -> Level02", priority = 20)]
+        [MenuItem("Phobia VR/Check Game Flow (Level-01 -> Part 2 -> Level02)", priority = 10)]
         public static void RunFromMenu()
         {
             string log = Run();
@@ -248,9 +248,6 @@ namespace FearExposure.Level2.EditorTools
                 log.AppendLine("=== Flow pass " + DateTime.Now + " (" + what.Trim() + ") ===");
                 try
                 {
-                    if (what.Contains("celebration")) { SkylineFlowTools.ApplyFromMenu(); log.AppendLine("celebration pass: see Logs/SkylinePart2Flow.log"); }
-                    if (what.Contains("briefing")) { FearExposure.Confined.EditorTools.Level02Builder.AddBriefingAndSky(); log.AppendLine("Level02 briefing room + sky: see Logs/Level02Briefing.log"); }
-                    if (what.Contains("rebuild-level02")) { FearExposure.Confined.EditorTools.Level02Builder.Build(); log.AppendLine("Level02 rebuilt: see Logs/Level02Build.log"); }
                     if (what.Contains("check")) log.AppendLine(Run());
                 }
                 catch (Exception e) { log.AppendLine("FAILED: " + e); Debug.LogException(e); }

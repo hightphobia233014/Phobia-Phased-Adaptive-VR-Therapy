@@ -35,6 +35,7 @@ namespace FearExposure.Level2
         private float _respawnYaw;
         private float _fallThresholdY = 396.5f;
         private Action _onBeforeRespawn;
+        private bool _lethalFall;
         private FadeOverlay _fade;
         private LineRenderer _ropeLine;
         private Material _ropeMat;
@@ -48,6 +49,8 @@ namespace FearExposure.Level2
         public bool IsMonitoring => _monitoring;
 
         public event Action<int> FallCaught;
+        /// <summary>Raised (with the reason) when a lethal checkpoint fall drops the player to the ground.</summary>
+        public event Action<string> FellToDeath;
 
         public static SafetyHarnessSystem EnsureInScene(HeightExposureConfig cfg = null)
         {
@@ -140,12 +143,19 @@ namespace FearExposure.Level2
             TaskFallCount = 0;
         }
 
-        public void ConfigureCheckpoint(Vector3 respawnPos, float yawDegrees, float fallCatchY, Action beforeRespawn = null)
+        /// <param name="lethal">
+        /// false (default): rope catch a few metres down, then back to the checkpoint.
+        /// true: no rope. Falling below fallCatchY plays the fall cinematic all the way down to the ground
+        /// (the player "dies"), then beforeRespawn runs while the screen is black (restart the task there)
+        /// and the player is put back at respawnPos. Used by the Task 2 wooden bridge.
+        /// </param>
+        public void ConfigureCheckpoint(Vector3 respawnPos, float yawDegrees, float fallCatchY, Action beforeRespawn = null, bool lethal = false)
         {
             _respawnPosition = respawnPos;
             _respawnYaw = yawDegrees;
             _fallThresholdY = fallCatchY;
             _onBeforeRespawn = beforeRespawn;
+            _lethalFall = lethal;
         }
 
         public void SetMonitoring(bool active)
@@ -164,7 +174,8 @@ namespace FearExposure.Level2
                 _guardHasGround = false;
                 if (rig.FeetPosition.y < _fallThresholdY)
                 {
-                    TriggerCatch("Fell below safety altitude");
+                    if (_lethalFall) TriggerFallDeath("Fell off the bridge to the ground", true);
+                    else TriggerCatch("Fell below safety altitude");
                 }
                 return;
             }
@@ -218,6 +229,7 @@ namespace FearExposure.Level2
                 _respawnPosition = _guardSpots[oldest];
                 _respawnYaw = _guardYaws[oldest];
                 _onBeforeRespawn = null;
+                _lethalFall = false;
                 _guardHasGround = false;
                 _guardCount = 0;
                 TriggerCatch("Fell between tasks");
@@ -234,13 +246,16 @@ namespace FearExposure.Level2
         /// A real fall with no rope catch (letting go of the zipline over open air): the fall cinematic plays,
         /// then the player is put back at the active checkpoint like a harness catch.
         /// </summary>
-        public void TriggerFallDeath(string reason = "Fell")
+        public void TriggerFallDeath(string reason = "Fell") => TriggerFallDeath(reason, false);
+
+        /// <param name="toGround">true: the cinematic drops the player all the way to the ground below.</param>
+        public void TriggerFallDeath(string reason, bool toGround)
         {
             if (_isRecovering) return;
-            StartCoroutine(FallDeathRoutine(reason));
+            StartCoroutine(FallDeathRoutine(reason, toGround));
         }
 
-        private IEnumerator FallDeathRoutine(string reason)
+        private IEnumerator FallDeathRoutine(string reason, bool toGround)
         {
             _isRecovering = true;
             TaskFallCount++;
@@ -253,7 +268,7 @@ namespace FearExposure.Level2
             {
                 rig.SuppressHeightCalibration = false;
                 rig.SetLocomotionEnabled(false);
-                if (fallCinematic != null) yield return fallCinematic.Play(rig, fade);
+                if (fallCinematic != null) yield return fallCinematic.Play(rig, fade, toGround);
                 else
                 {
                     if (rig.IsAttached) rig.Detach();
@@ -273,6 +288,7 @@ namespace FearExposure.Level2
             }
 
             FallCaught?.Invoke(TaskFallCount);
+            if (toGround) FellToDeath?.Invoke(reason);
             if (fade != null) yield return fade.StartFade(0f, 0.8f);
             _isRecovering = false;
         }

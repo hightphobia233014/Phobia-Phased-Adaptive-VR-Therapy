@@ -9,7 +9,9 @@ namespace FearExposure.Level2
     /// Task 2: Crumbling Bridge across T2_Slat_001 .. T2_Slat_199 (65m, 400m high).
     /// Supports Easy (4s, 0 gaps), Medium (2.5s, a few gaps), Hard (1.5s, more gaps).
     /// Slats shake ~1s with cracking wood SFX, turn on Rigidbody gravity, fall, and deactivate.
-    /// Safety harness catch respawns player at T2_Respawn and rebuilds every slat.
+    /// Falling off the bridge (a slat drops away under you, or you step off the side) is lethal: no rope catch,
+    /// the player falls all the way down to the street (FallCinematic), "dies", and Task 2 restarts from
+    /// T2_Respawn with every slat and coin rebuilt and the timer back at zero.
     /// Reaching T2_Finish completes the task and lets the player walk seamlessly onto Task 3.
     /// </summary>
     public class Task2CrumblingBridge : MonoBehaviour
@@ -20,6 +22,14 @@ namespace FearExposure.Level2
         [SerializeField] private Transform t2BridgeEntry;
         [SerializeField] private Transform t2Respawn;
         [SerializeField] private Transform t2Finish;
+
+        [Header("Falling off the bridge")]
+        [Tooltip("On: a fall drops the player all the way to the street and restarts Task 2 from the start. Off: old rope catch.")]
+        [SerializeField] private bool fallToGroundAndRestart = true;
+        [Tooltip("Metres below the lowest slat (the bridge sags ~1 m in the middle) at which a fall becomes lethal.")]
+        [SerializeField] private float lethalDropBelowBridge = 1.6f;
+        [SerializeField] private string fellHeadline = "You fell!";
+        [SerializeField] private string fellDetail = "Bridge restarted from the start";
 
         private readonly List<CrumblingSlat> _slats = new List<CrumblingSlat>(200);
         private readonly HashSet<int> _gapIndices = new HashSet<int>();
@@ -255,6 +265,15 @@ namespace FearExposure.Level2
         private void ConfigureHarness()
         {
             Vector3 rp = GetRespawnPosition();
+            if (fallToGroundAndRestart)
+            {
+                float lowest = rp.y;
+                for (int i = 0; i < _slats.Count; i++)
+                    if (_slats[i] != null) lowest = Mathf.Min(lowest, _slats[i].RestWorldCenter.y);
+                SafetyHarnessSystem.Instance?.ConfigureCheckpoint(rp, GetRespawnYaw(), lowest - lethalDropBelowBridge, RestartAfterLethalFall, true);
+                return;
+            }
+
             float catchY = rp.y - (config != null ? config.fallCatchDropDistance : 3.2f);
             SafetyHarnessSystem.Instance?.ConfigureCheckpoint(rp, GetRespawnYaw(), catchY, () =>
             {
@@ -263,6 +282,27 @@ namespace FearExposure.Level2
                 ResetAllSlats();
                 UpdateGuideRing();
             });
+        }
+
+        /// <summary>
+        /// Runs while the screen is black after the fall to the street: the whole task starts over
+        /// (same difficulty), and the player is then put back at T2_Respawn by the harness.
+        /// </summary>
+        private void RestartAfterLethalFall()
+        {
+            if (!_taskRunning || _finished) return;
+            _bridgeArmed = false;
+            _furthestSlatIndex = 0;
+            _elapsedSeconds = 0f;
+            _ropeCreakTimer = 2.0f;
+            RebuildGapPattern();
+            ResetAllSlats();
+            SpawnBridgeCoins();
+            SetTeleportBlocked(false);
+            UpdateGuideRing();
+            TherapyAudioController.Instance?.SetExposureLevel(0.25f);
+            TherapyAudioController.Instance?.SetVignetteTarget(0f);
+            TaskHudPanel.Instance?.ShowReward(fellHeadline, fellDetail);
         }
 
         private void UpdateGuideRing()

@@ -11,7 +11,7 @@ using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
 /// <summary>
-/// UI > Apply VR Theme (all levels).
+/// Phobia VR > Apply VR Theme (all levels).
 /// 1. Makes the shared theme assets once: Inter Regular / SemiBold dynamic SDF fonts and a 9-sliced rounded
 ///    rectangle sprite, referenced by Assets/UI/Theme/Resources/VRThemeAssets.asset (read by <see cref="VRTheme"/>).
 /// 2. Restyles every UI canvas in the Start scene, Level-01, Level-01-pt2 and Level02 in place (objects, layout,
@@ -49,7 +49,7 @@ public static class VRThemeTools
 
     // ------------------------------------------------------------------ menu + request file
 
-    [MenuItem("UI/Apply VR Theme (all levels)", priority = 1)]
+    [MenuItem("Phobia VR/Apply VR Theme (all levels)", priority = 1)]
     public static void ApplyAllFromMenu()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -57,7 +57,7 @@ public static class VRThemeTools
         EditorUtility.DisplayDialog("VR Theme", "Done. Details: Logs/VRTheme.log, previews in Logs/UIPreview.", "OK");
     }
 
-    [MenuItem("UI/Theme Open Scene Only", priority = 2)]
+    [MenuItem("Phobia VR/Apply VR Theme (open scene only)", priority = 2)]
     public static void ApplyOpenSceneFromMenu()
     {
         EnsureAssets();

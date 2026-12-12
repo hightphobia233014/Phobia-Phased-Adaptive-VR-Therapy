@@ -24,7 +24,6 @@ namespace FearExposure.Confined.EditorTools
         // Beam and tunnel roof have no colliders, like the crawl ceilings in the level: the CrouchZones lower the view,
         // so nobody can get stuck. Floor, walls, partition sides, table and the closed door all collide.
 
-        [MenuItem("Level 02/Add Briefing Room + Morning Sky (keeps lighting)", priority = 3)]
         public static void AddBriefingFromMenu()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

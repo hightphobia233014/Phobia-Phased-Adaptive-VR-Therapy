@@ -331,6 +331,7 @@ namespace FearExposure.Level2
                     _state = RideState.WaitingAtLaunch;
                     SafeRoomButton.Instance?.SetReturnPose(GetLaunchPosition(), GetLaunchYaw());
                 }
+                magneticHands?.ReleaseAll();
                 SafetyHarnessSystem.Instance?.SetMonitoring(false);
                 TherapyAudioController.Instance?.SetZiplineIntensity(0f);
                 TherapyAudioController.Instance?.SetVignetteTarget(0f);
@@ -453,6 +454,22 @@ namespace FearExposure.Level2
 
         private bool CheckHoldingHandlebar(PlayerRig rig)
         {
+            bool holding = ReadHoldingHandlebar(rig);
+
+            // Visible grip: while riding, both hand models are shown closed round the bar whatever the input path
+            // (magnetic grips already pin each snapped hand; this also covers the simulator latch and XR grab).
+            if (magneticHands != null)
+            {
+                bool riding = _state == RideState.Riding || _state == RideState.Braking || _state == RideState.HoldingCountdown;
+                Vector3 barCenter = handlebar != null ? GetRendererBounds(handlebar).center : EvaluateCablePoint(_currentS) + Vector3.down * 0.9f;
+                magneticHands.SetBar(barCenter, _cableRightAxis, handlebar);
+                magneticHands.SetForcedHold(rig, riding && holding);
+            }
+            return holding;
+        }
+
+        private bool ReadHoldingHandlebar(PlayerRig rig)
+        {
             if (Keyboard.current != null && (Keyboard.current.eKey.wasPressedThisFrame || Keyboard.current.gKey.wasPressedThisFrame))
             {
                 // Clean simulator toggle so developer can ride ~40s hands-free OR tap again to test mid-ride release!
@@ -466,7 +483,7 @@ namespace FearExposure.Level2
                 // and stays on (model glued to the bar) until that grip button is released.
                 ReadGrips(out bool leftGrip, out bool rightGrip);
                 Vector3 barCenter = handlebar != null ? GetRendererBounds(handlebar).center : EvaluateCablePoint(_currentS) + Vector3.down * 0.9f;
-                magneticHands.SetBar(barCenter, _cableRightAxis);
+                magneticHands.SetBar(barCenter, _cableRightAxis, handlebar);
                 magneticHands.Tick(rig, leftGrip, rightGrip);
                 bool riding = _state == RideState.Riding || _state == RideState.Braking;
                 return magneticHands.BothSnapped || (riding && _simGrabLatched);

@@ -180,6 +180,7 @@ namespace FearExposure.Level2
                 }
                 _rb.isKinematic = true;
                 _rb.useGravity = false;
+                _rb.interpolation = RigidbodyInterpolation.None;
             }
 
             transform.localPosition = _initialLocalPos;
@@ -229,13 +230,22 @@ namespace FearExposure.Level2
                 yield return null;
             }
 
-            // Drop away physically toward street far below
+            // Drop away physically toward street far below.
+            // Both colliders go off BEFORE the body turns dynamic: a falling slat that still had its solid box
+            // spun into its neighbours / the hand ropes / support cables, got wedged on its edge and was left
+            // standing upright in the gap ("plank got fallen and then stand"). With no collider it can only
+            // fall clear; it comes back only through ResetSlat (task start / restart).
             _fallen = true;
+            transform.localPosition = _initialLocalPos;
+            transform.localRotation = _initialLocalRot;
             if (_topTrigger != null) _topTrigger.enabled = false;
+            if (_solidCollider != null) _solidCollider.enabled = false;
             if (_rb != null)
             {
+                _rb.interpolation = RigidbodyInterpolation.Interpolate;
                 _rb.isKinematic = false;
                 _rb.useGravity = true;
+                _rb.linearVelocity = Vector3.down * 0.6f;
                 _rb.AddTorque(new Vector3(Random.Range(-1.4f, 1.4f), Random.Range(-0.8f, 0.8f), Random.Range(-1.4f, 1.4f)), ForceMode.Impulse);
             }
 

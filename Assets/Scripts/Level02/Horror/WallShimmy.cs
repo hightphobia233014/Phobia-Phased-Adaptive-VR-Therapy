@@ -10,6 +10,9 @@ namespace FearExposure.Confined
     /// wall, puts both hands flat on it, and shuffles sideways with the left stick (left / right, or A / D on
     /// the keyboard). The body tilts into each step and the arms/hands of the player's body stay pressed to
     /// the wall. Leaving either end of the gap gives normal walking back.
+    /// Stuck fixes (2026-12-13): on entry the body is centred in the gap (it used to start wherever it stood,
+    /// often rubbing one wall) and is kept on the gap's centre line; if debris or a wall seam stops the capsule
+    /// while the stick is pushed, the body slides on along the centre line instead of freezing.
     /// </summary>
     public class WallShimmy : MonoBehaviour
     {
@@ -25,6 +28,7 @@ namespace FearExposure.Confined
 
         private float _lean, _phase;
         private float _cooldown;
+        private float _snag;
 
         private void Awake()
         {
@@ -54,7 +58,25 @@ namespace FearExposure.Confined
             float x = Mathf.Clamp(move.ReadValue<Vector2>().x, -1f, 1f);
             if (Mathf.Abs(x) < 0.15f) x = 0f;
             if (rig.Controller != null && rig.Controller.enabled && x != 0f)
-                rig.Controller.Move(right * x * speed * Time.deltaTime + Vector3.down * 0.5f * Time.deltaTime);
+            {
+                Vector3 before = rig.FeetPosition;
+                float want = x * speed * Time.deltaTime;
+                rig.Controller.Move(right * want + Vector3.down * 0.5f * Time.deltaTime);
+                float got = Vector3.Dot(rig.FeetPosition - before, right);
+                // Snagged on a seam or a bit of rubble: after a short moment, carry on along the centre line.
+                _snag = Mathf.Abs(got) < Mathf.Abs(want) * 0.4f ? _snag + Time.deltaTime : 0f;
+                if (_snag > 0.2f)
+                {
+                    Vector3 next = rig.FeetPosition + right * (want - got);
+                    if (zone.Contains(next + Vector3.up * 0.5f))
+                    {
+                        rig.RigRoot.position += right * (want - got);
+                        Physics.SyncTransforms();
+                    }
+                }
+            }
+            else _snag = 0f;
+            KeepOnCentreLine(rig, wall);
             _phase += Mathf.Abs(x) * Time.deltaTime * 5f;
             _lean = Mathf.MoveTowards(_lean, -x * leanDegrees + Mathf.Sin(_phase) * 1.2f * Mathf.Abs(x), Time.deltaTime * 20f);
             HorrorFX.Instance?.SetLean(_lean);
@@ -76,11 +98,28 @@ namespace FearExposure.Confined
             HorrorFX fx = HorrorFX.Instance;
             fx?.Veil(1f, 0.15f);
             yield return new WaitForSeconds(0.16f);
-            rig.TeleportFeetTo(rig.FeetPosition, yaw);
+            // start in the middle of the gap, facing the wall
+            Vector3 c = zone.transform.TransformPoint(zone.Center);
+            Vector3 feet = rig.FeetPosition;
+            Vector3 w = wall.normalized;
+            Vector3 centred = feet - w * Vector3.Dot(feet - c, w);
+            rig.TeleportFeetTo(new Vector3(centred.x, feet.y, centred.z), yaw);
+            _snag = 0f;
             fx?.Veil(0f, 0.25f);
             if (PlayerBody.Instance != null) PlayerBody.Instance.ForceShow = true;
             ConfinedDirector.Current?.Toast(prompt, 6f);
             rig.Pulse(0.3f, 0.1f);
+        }
+
+        /// <summary>Gently pulls the body back to the middle of the gap so it never ends up pressed into a wall.</summary>
+        private void KeepOnCentreLine(PlayerRig rig, Vector3 wall)
+        {
+            Vector3 c = zone.transform.TransformPoint(zone.Center);
+            float off = Vector3.Dot(rig.FeetPosition - c, wall);
+            if (Mathf.Abs(off) < 0.02f) return;
+            Vector3 fix = -wall * off * Mathf.Clamp01(Time.deltaTime * 6f);
+            if (rig.Controller != null && rig.Controller.enabled) rig.Controller.Move(fix);
+            else rig.RigRoot.position += fix;
         }
 
         private void End()

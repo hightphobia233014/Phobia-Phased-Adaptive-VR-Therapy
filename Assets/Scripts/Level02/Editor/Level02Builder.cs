@@ -70,7 +70,6 @@ namespace FearExposure.Confined.EditorTools
 
         // ------------------------------------------------------------------ menu
 
-        [MenuItem("Level 02/Build Scene (Fear Of Confined Spaces)", priority = 1)]
         public static void BuildFromMenu()
         {
             if (!EditorUtility.DisplayDialog("Build Level02",

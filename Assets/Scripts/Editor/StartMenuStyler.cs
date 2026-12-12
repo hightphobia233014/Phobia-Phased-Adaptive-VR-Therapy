@@ -11,7 +11,7 @@ using UnityEngine.UI;
 using FearExposure.UI;
 
 /// <summary>
-/// Start Menu > Restyle Start Menu (Quest).
+/// Start menu restyle pass, run by VRThemeTools.ApplyAll (Phobia VR > Apply VR Theme).
 /// Restyles the existing "Game Menu UI" in 1 Start Scene in place: every existing object, button, listener and
 /// GameStartMenu / SetOptionFromUI reference is kept; only layout, sizes, colours and a few added labels change.
 /// Follows the Quest UI rules: world-space canvas at 0.001 scale (1 unit = 1 mm), 2 m in front of the player at
@@ -32,7 +32,6 @@ public static class StartMenuStyler
 
     private static StringBuilder _log;
 
-    [MenuItem("Start Menu/Restyle Start Menu (Quest)", priority = 1)]
     public static void RunFromMenu()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
