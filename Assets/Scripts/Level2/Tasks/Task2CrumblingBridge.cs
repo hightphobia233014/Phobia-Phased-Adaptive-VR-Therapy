@@ -28,6 +28,11 @@ namespace FearExposure.Level2
         [SerializeField] private bool fallToGroundAndRestart = true;
         [Tooltip("Metres below the lowest slat (the bridge sags ~1 m in the middle) at which a fall becomes lethal.")]
         [SerializeField] private float lethalDropBelowBridge = 1.6f;
+        [Tooltip("Not standing on a slat and this far below the last slat stood on = fell. Starts the death fall at once, " +
+                 "even if the player lands on the support cables or hangers under the deck.")]
+        [SerializeField] private float lethalDropBelowLastSlat = 0.6f;
+        [Tooltip("Seconds the player may be off the slats (on cables, ropes or hangers) in the middle of the bridge before it counts as a fall.")]
+        [SerializeField] private float offWalkwayGraceSeconds = 0.6f;
         [SerializeField] private string fellHeadline = "You fell!";
         [SerializeField] private string fellDetail = "Bridge restarted from the start";
 
@@ -46,6 +51,8 @@ namespace FearExposure.Level2
         private float _ropeCreakTimer;
         private int _furthestSlatIndex;
         private MarkerVisual _guideRing;
+        private float _lastSlatTopY = float.NaN;
+        private float _offWalkwayTimer;
 
         public bool IsRunning => _taskRunning;
         public bool IsFinished => _finished;
@@ -256,6 +263,7 @@ namespace FearExposure.Level2
         public void PlacePlayerAtRespawn()
         {
             _bridgeArmed = false;
+            ResetFallWatch();
             for (int i = 0; i < _slats.Count; i++)
                 _slats[i]?.SetArmingEnabled(false);
 
@@ -292,6 +300,7 @@ namespace FearExposure.Level2
         {
             if (!_taskRunning || _finished) return;
             _bridgeArmed = false;
+            ResetFallWatch();
             _furthestSlatIndex = 0;
             _elapsedSeconds = 0f;
             _ropeCreakTimer = 2.0f;
@@ -393,6 +402,9 @@ namespace FearExposure.Level2
 
             SetTeleportBlocked(onBridge);
 
+            // Every way off the bridge ends in the death fall, not only a long drop under the deck.
+            if (CheckLethalFall(rig, feet, onBridge)) return;
+
             if (onBridge)
             {
                 TherapyAudioController.Instance?.SetExposureLevel(0.85f);
@@ -433,6 +445,73 @@ namespace FearExposure.Level2
             {
                 CompleteBridge();
             }
+        }
+
+        private void ResetFallWatch()
+        {
+            _lastSlatTopY = float.NaN;
+            _offWalkwayTimer = 0f;
+        }
+
+        /// <summary>
+        /// The harness only fires once the feet are lethalDropBelowBridge under the LOWEST slat. A player who
+        /// slips through a gap or steps off the side can land on T2_SupportCables / T2_Hangers / T2_HandRopes
+        /// (they have mesh colliders) and stand there, never reaching that height, so no death fall played.
+        /// Here: in the middle span of the bridge, being off the slats and clearly below the last slat stood on,
+        /// or off the slats for more than offWalkwayGraceSeconds, starts the lethal fall straight away
+        /// (FallCinematic to the street, then Task 2 restarts from T2_Respawn).
+        /// </summary>
+        private bool CheckLethalFall(PlayerRig rig, Vector3 feet, bool onBridge)
+        {
+            if (!fallToGroundAndRestart || !_bridgeArmed || _slats.Count < 2) return false;
+            SafetyHarnessSystem harness = SafetyHarnessSystem.Instance;
+            if (harness == null || harness.IsRecovering || !harness.IsMonitoring) return false;
+            if (rig.IsAttached) return false;
+
+            // Only the span between the first and last slat; the start and landing decks are safe ground.
+            Vector3 a = _slats[0].RestWorldCenter;
+            Vector3 b = _slats[_slats.Count - 1].RestWorldCenter;
+            Vector3 axis = b - a;
+            axis.y = 0f;
+            float length = axis.magnitude;
+            if (length < 1f) return false;
+            Vector3 rel = feet - a;
+            rel.y = 0f;
+            float along = Vector3.Dot(rel, axis / length);
+            if (along < 0.4f || along > length - 0.4f) return false;
+
+            // What is right under the feet?
+            bool onSlat = false;
+            if (rig.RaycastGround(feet + Vector3.up * 0.3f, 0.75f, out RaycastHit hit))
+            {
+                CrumblingSlat slat = hit.collider.GetComponentInParent<CrumblingSlat>();
+                if (slat != null)
+                {
+                    onSlat = true;
+                    _lastSlatTopY = hit.point.y;
+                }
+            }
+
+            if (onSlat || onBridge)
+            {
+                // onBridge also covers standing across a single missing slat (feet over the gap, body on its neighbours).
+                _offWalkwayTimer = 0f;
+                if (!onSlat && float.IsNaN(_lastSlatTopY)) _lastSlatTopY = feet.y;
+                if (onSlat || feet.y > _lastSlatTopY - lethalDropBelowLastSlat)
+                    return false;
+            }
+            else
+            {
+                _offWalkwayTimer += Time.deltaTime;
+            }
+
+            bool dropped = !onSlat && !float.IsNaN(_lastSlatTopY) && feet.y < _lastSlatTopY - lethalDropBelowLastSlat;
+            bool stranded = !onSlat && !onBridge && _offWalkwayTimer >= offWalkwayGraceSeconds;
+            if (!dropped && !stranded) return false;
+
+            ResetFallWatch();
+            harness.TriggerFallDeath(dropped ? "Fell through the bridge" : "Stepped off the bridge", true);
+            return true;
         }
 
         private Vector3 GetFinishPosition()

@@ -141,7 +141,7 @@ namespace FearExposure.Level1
             _timerText.alignment = TextAlignmentOptions.Center;
             _timerText.color = Color.white;
             _timerText.raycastTarget = false;
-            _timerText.text = "";
+            SetTimer("");
             RectTransform textRt = textGo.GetComponent<RectTransform>();
             textRt.anchoredPosition = new Vector2(0, -32);
             textRt.sizeDelta = new Vector2(200, 40);
@@ -171,7 +171,8 @@ namespace FearExposure.Level1
                     _centerDot.rectTransform.sizeDelta = new Vector2(14f * pulse, 14f * pulse);
                     _progressRing.color = activeGazeColor;
                     _progressRing.rectTransform.sizeDelta = new Vector2(46f, 46f);
-                    _timerText.text = $"{currentSec:F1}s / {dwellSec:F1}s";
+                    if (_activeTarget.IsReadyToConfirm) SetTimer("Press TRIGGER to identify");
+                    else SetTimerSeconds(currentSec, dwellSec);
                     _timerText.color = activeGazeColor;
                 }
                 else if (progress > 0.01f)
@@ -180,7 +181,7 @@ namespace FearExposure.Level1
                     _centerDot.rectTransform.sizeDelta = new Vector2(11f, 11f);
                     _progressRing.color = warmupColor;
                     _progressRing.rectTransform.sizeDelta = new Vector2(44f, 44f);
-                    _timerText.text = $"{currentSec:F1}s / {dwellSec:F1}s";
+                    SetTimerSeconds(currentSec, dwellSec);
                     _timerText.color = warmupColor;
                 }
                 else if (!_activeTarget.IsInGateZone && _activeTarget.CurrentAngle <= _activeTarget.ConeAngle * 1.6f)
@@ -189,7 +190,7 @@ namespace FearExposure.Level1
                     _centerDot.rectTransform.sizeDelta = new Vector2(10f, 10f);
                     _progressRing.fillAmount = 0f;
                     _progressRing.color = warmupColor;
-                    _timerText.text = "Move to viewing zone";
+                    SetTimer("Move to viewing zone");
                     _timerText.color = warmupColor;
                 }
                 else
@@ -197,7 +198,7 @@ namespace FearExposure.Level1
                     _centerDot.color = idleColor;
                     _centerDot.rectTransform.sizeDelta = new Vector2(8f, 8f);
                     _progressRing.fillAmount = 0f;
-                    _timerText.text = "";
+                    SetTimer("");
                 }
             }
             else if (_activeTarget != null && _activeTarget.IsCompleted)
@@ -207,7 +208,7 @@ namespace FearExposure.Level1
                 _centerDot.rectTransform.sizeDelta = new Vector2(12f, 12f);
                 _progressRing.fillAmount = 1f;
                 _progressRing.color = completedColor;
-                _timerText.text = "Target Identified!";
+                SetTimer("Target Identified!");
                 _timerText.color = completedColor;
             }
             else
@@ -216,8 +217,30 @@ namespace FearExposure.Level1
                 _centerDot.color = idleColor;
                 _centerDot.rectTransform.sizeDelta = new Vector2(8f, 8f);
                 _progressRing.fillAmount = 0f;
-                _timerText.text = "";
+                SetTimer("");
             }
+        }
+
+        // Only touch the TMP text when it actually changes: setting it every frame re-allocates a string
+        // and rebuilds the text mesh 72-90 times a second.
+        private string _lastTimer;
+        private int _lastTenths = -1, _lastDwellTenths = -1;
+
+        private void SetTimer(string value)
+        {
+            if (_timerText == null || ReferenceEquals(_lastTimer, value)) return;
+            _lastTimer = value;
+            _lastTenths = -1;
+            _timerText.text = value;
+        }
+
+        private void SetTimerSeconds(float current, float dwell)
+        {
+            if (_timerText == null) return;
+            int t = Mathf.RoundToInt(current * 10f), d = Mathf.RoundToInt(dwell * 10f);
+            if (t == _lastTenths && d == _lastDwellTenths && _lastTimer == null) return;
+            _lastTenths = t; _lastDwellTenths = d; _lastTimer = null;
+            _timerText.text = (t / 10f).ToString("F1") + "s / " + (d / 10f).ToString("F1") + "s";
         }
 
         private void FindCurrentLookTarget()
@@ -285,6 +308,7 @@ namespace FearExposure.Level1
             return tex;
         }
 
+#if UNITY_EDITOR
         private void OnGUI()
         {
             if (!showOnGuiDebug || !Application.isPlaying) return;
@@ -327,5 +351,6 @@ namespace FearExposure.Level1
 
             GUILayout.EndArea();
         }
+#endif
     }
 }

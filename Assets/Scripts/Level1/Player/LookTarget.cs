@@ -28,6 +28,8 @@ namespace FearExposure.Level1
         [SerializeField] private ZoneVolume gateZone;
         [Tooltip("Off = progress drains slowly when looking away (forgiving). On = progress resets.")]
         [SerializeField] private bool resetWhenLookingAway;
+        [Tooltip("On = looking only gets the target READY; it is identified only when Confirm() is called (e.g. trigger press) while still looking at it.")]
+        [SerializeField] private bool requireConfirm;
 
         public UnityEvent onCompleted;
 
@@ -48,12 +50,31 @@ namespace FearExposure.Level1
         public Vector3 ClosestAimPoint { get; private set; }
         public bool IsCurrentlyGazed { get; private set; }
         public bool IsInGateZone => gateZone == null || gateZone.PlayerInside;
+        public bool RequireConfirm => requireConfirm;
+        /// <summary>True while a confirm-mode target has been looked at long enough and is still in view.</summary>
+        public bool IsReadyToConfirm => requireConfirm && IsArmed && !IsCompleted && IsCurrentlyGazed && Progress >= 1f;
 
         private float _seconds;
 
         public void SetVerticalSpan(float span)
         {
             verticalSpan = Mathf.Max(0f, span);
+        }
+
+        public void SetRequireConfirm(bool on)
+        {
+            requireConfirm = on;
+        }
+
+        /// <summary>
+        /// Identifies a confirm-mode target. Only succeeds while the player is looking at it and the
+        /// look has been held long enough. Returns false otherwise (nothing changes).
+        /// </summary>
+        public bool Confirm()
+        {
+            if (!IsReadyToConfirm) return false;
+            CompleteNow();
+            return true;
         }
 
         public void SetGateZone(ZoneVolume zone)
@@ -166,13 +187,24 @@ namespace FearExposure.Level1
 
             if (p >= 1f)
             {
-                IsCompleted = true;
-                IsArmed = false;
-                RegisterActive(false);
-                SetGazed(false);
-                Completed?.Invoke(this);
-                onCompleted?.Invoke();
+                // Confirm mode: never completes on its own. Hold at "ready" until Confirm() is called.
+                if (requireConfirm)
+                {
+                    _seconds = Mathf.Min(_seconds, dwellSeconds);
+                    return;
+                }
+                CompleteNow();
             }
+        }
+
+        private void CompleteNow()
+        {
+            IsCompleted = true;
+            IsArmed = false;
+            RegisterActive(false);
+            SetGazed(false);
+            Completed?.Invoke(this);
+            onCompleted?.Invoke();
         }
 
         private Vector3 ComputeClosestPoint(Vector3 eyePos, Vector3 gazeDir, Vector3 basePos)

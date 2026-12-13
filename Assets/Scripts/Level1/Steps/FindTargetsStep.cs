@@ -1,14 +1,20 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace FearExposure.Level1
 {
     /// <summary>
     /// STEP 6 - Main Task: Find the Target (6-8 min).
     /// A mission marker floats over a distant building. The player collects the bonus pickup on the way,
-    /// then looks out from the observation area to find three colored rooftop objects. Each object
-    /// found ticks one objective. The step ends when all three are found.
+    /// then looks out from the observation area to find three colored rooftop objects.
+    /// Looking at an object only gets it ready; the player must press the trigger (or A/X) while
+    /// looking at it to identify it. Nothing is identified by time alone or by a glance, and a
+    /// press that is not on a target is rejected. The step ends only when all three are identified.
     /// </summary>
     public class FindTargetsStep : LevelStep
     {
@@ -46,6 +52,16 @@ namespace FearExposure.Level1
         [Header("Messages")]
         [SerializeField, TextArea] private string missionMessage = "Mission: find three colored objects on the rooftops across the city. The floating marker shows the area to search. Use the observation area to look out.";
         [SerializeField, TextArea] private string allFoundMessage = "All three found. Excellent work.";
+        [SerializeField, TextArea] private string howToIdentifyMessage = "Look at an object until the ring fills, then press the TRIGGER to identify it.";
+        [SerializeField, TextArea] private string wrongPickMessage = "That is not one of the colored objects. Keep scanning the rooftops.";
+        [SerializeField, TextArea] private string notReadyMessage = "Keep looking at it until the ring fills, then press the trigger.";
+        [SerializeField, TextArea] private string outsideZoneMessage = "Step onto the observation area first, then look out and press the trigger on an object.";
+
+        [Header("Identify input")]
+        [Tooltip("Ignore further presses for this long after one, so one press counts once.")]
+        [SerializeField] private float pressCooldown = 0.35f;
+        [Tooltip("Minimum time between repeated 'wrong pick' messages.")]
+        [SerializeField] private float wrongMessageCooldown = 2.5f;
 
         private bool[] _done;
         private bool[] _hinted;
@@ -57,12 +73,21 @@ namespace FearExposure.Level1
         private Color[] _beamBaseColors;
         private Color[] _beamGazedColors;
         private bool[] _beamGazedState;
+        private bool[] _readyAnnounced;
+        private bool _confirmHeld;
+        private float _nextPressTime;
+        private float _nextWrongMessageTime;
+        private static readonly List<UnityEngine.XR.InputDevice> s_Controllers = new List<UnityEngine.XR.InputDevice>(4);
 
         protected override void OnBegin()
         {
             _found = 0;
             _done = new bool[targets.Length];
             _hinted = new bool[targets.Length];
+            _readyAnnounced = new bool[targets.Length];
+            _confirmHeld = true; // ignore a button that is already held when the step starts
+            _nextPressTime = 0f;
+            _nextWrongMessageTime = 0f;
             _lastProgressTime = Time.time;
 
             ConfigureObservationZone();
@@ -93,6 +118,7 @@ namespace FearExposure.Level1
                 t.look.ConfigureGaze(13.5f, 1.35f, 75f);
 
                 t.look.ResetTarget();
+                t.look.SetRequireConfirm(true);
                 t.look.Completed -= OnTargetFound;
                 t.look.Completed += OnTargetFound;
                 t.look.Arm();
@@ -103,7 +129,7 @@ namespace FearExposure.Level1
             EnsureSkydeckGuide();
 
             if (bonusCollectible != null) bonusCollectible.ResetCollectible();
-            Say(missionMessage);
+            Say(missionMessage + " " + howToIdentifyMessage);
         }
 
         private void OnTargetFound(LookTarget look)
@@ -141,6 +167,8 @@ namespace FearExposure.Level1
 
             UpdateSkydeckGuide();
             UpdateTargetBeams();
+            UpdateReadyPrompts();
+            HandleIdentifyInput();
 
             if (Time.time - _lastProgressTime < hintAfterSeconds) return;
 
@@ -160,6 +188,85 @@ namespace FearExposure.Level1
                 }
                 return;
             }
+        }
+
+        // ---------------------------------------------------------------- identify by press
+
+        private void UpdateReadyPrompts()
+        {
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (_done[i] || targets[i].look == null) continue;
+                bool ready = targets[i].look.IsReadyToConfirm;
+                if (ready && !_readyAnnounced[i])
+                {
+                    _readyAnnounced[i] = true;
+                    if (PlayerRig.Instance != null) PlayerRig.Instance.Pulse(0.15f, 0.05f);
+                    Say("That looks like the " + targets[i].label + ". Press the trigger to identify it.", 4f);
+                }
+                else if (!ready && _readyAnnounced[i] && !targets[i].look.IsCurrentlyGazed)
+                {
+                    _readyAnnounced[i] = false;
+                }
+            }
+        }
+
+        private void HandleIdentifyInput()
+        {
+            bool held = IsConfirmHeld();
+            bool pressed = held && !_confirmHeld;
+            _confirmHeld = held;
+            if (!pressed || Time.time < _nextPressTime) return;
+            _nextPressTime = Time.time + pressCooldown;
+
+            // 1. A ready target under the gaze: identify it.
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (_done[i] || targets[i].look == null) continue;
+                if (targets[i].look.Confirm()) return; // OnTargetFound runs from the Completed event
+            }
+
+            if (Time.time < _nextWrongMessageTime) return;
+            _nextWrongMessageTime = Time.time + wrongMessageCooldown;
+
+            // 2. Looking at a target but not long enough yet.
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (_done[i] || targets[i].look == null) continue;
+                if (targets[i].look.IsCurrentlyGazed)
+                {
+                    Say(notReadyMessage, 3f);
+                    return;
+                }
+            }
+
+            // 3. Not in the observation area, or pressing on nothing: no progress.
+            if (_obsZone != null && !_obsZone.PlayerInside)
+            {
+                Say(outsideZoneMessage, 4f);
+                return;
+            }
+            Say(wrongPickMessage, 3f);
+        }
+
+        /// <summary>True while the trigger or the A/X button is held on either controller (Space / left mouse in the editor).</summary>
+        private static bool IsConfirmHeld()
+        {
+            s_Controllers.Clear();
+            UnityEngine.XR.InputDevices.GetDevicesWithCharacteristics(UnityEngine.XR.InputDeviceCharacteristics.Controller, s_Controllers);
+            for (int i = 0; i < s_Controllers.Count; i++)
+            {
+                UnityEngine.XR.InputDevice d = s_Controllers[i];
+                if (d.TryGetFeatureValue(UnityEngine.XR.CommonUsages.triggerButton, out bool trig) && trig) return true;
+                if (d.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton, out bool prim) && prim) return true;
+            }
+#if ENABLE_INPUT_SYSTEM
+            Keyboard kb = Keyboard.current;
+            if (kb != null && kb.spaceKey.isPressed) return true;
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.isPressed) return true;
+#endif
+            return false;
         }
 
         private IEnumerator FinishAfter(float seconds)
