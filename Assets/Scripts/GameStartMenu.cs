@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
 using FearExposure.Level1;
 
@@ -20,6 +21,14 @@ public class GameStartMenu : MonoBehaviour
     public Button aboutButton;
     public Button quitButton;
 
+    [Header("Level Select (always open, no Level-01 completion needed)")]
+    public Button acrophobiaButton;
+    [Tooltip("Scene loaded by the Acrophobia button (must be in Build Settings).")]
+    public string acrophobiaScene = "Level-01";
+    public Button claustrophobiaButton;
+    [Tooltip("Scene loaded by the Claustrophobia button (must be in Build Settings).")]
+    public string claustrophobiaScene = "Level02";
+
     public List<Button> returnButtons;
 
     // Start is called before the first frame update
@@ -36,6 +45,16 @@ public class GameStartMenu : MonoBehaviour
             continueButton.interactable = has;
             TMP_Text label = continueButton.GetComponentInChildren<TMP_Text>(true);
             if (label != null) label.text = has ? "Continue\n<size=60%>" + LevelProgress.SavedLevelName + "</size>" : "Continue\n<size=60%>no saved session yet</size>";
+        }
+        if (acrophobiaButton != null)
+        {
+            acrophobiaButton.interactable = true;
+            acrophobiaButton.onClick.AddListener(PlayAcrophobia);
+        }
+        if (claustrophobiaButton != null)
+        {
+            claustrophobiaButton.interactable = true;
+            claustrophobiaButton.onClick.AddListener(PlayClaustrophobia);
         }
         optionButton.onClick.AddListener(EnableOption);
         aboutButton.onClick.AddListener(EnableAbout);
@@ -56,6 +75,32 @@ public class GameStartMenu : MonoBehaviour
     {
         HideAll();
         SceneTransitionManager.singleton.GoToSceneAsync(1);
+    }
+
+    /// <summary>Acrophobia (heights): Level-01 from the start.</summary>
+    public void PlayAcrophobia()
+    {
+        LoadLevel(acrophobiaScene);
+    }
+
+    /// <summary>Claustrophobia (confined spaces): Level02 from Section 1, open whether or not Level-01 was finished.</summary>
+    public void PlayClaustrophobia()
+    {
+        LevelProgress.SavedConfinedSection = 0;          // fresh run (Continue still resumes a saved section)
+        LevelProgress.SetPendingConfinedIntro(false);    // no "you finished the skyline" intro when picked from the menu
+        LoadLevel(claustrophobiaScene);
+    }
+
+    public void LoadLevel(string sceneName)
+    {
+        if (string.IsNullOrEmpty(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError("[GameStartMenu] Scene '" + sceneName + "' is not in Build Settings.");
+            return;
+        }
+        HideAll();
+        if (SceneTransitionManager.singleton != null) SceneTransitionManager.singleton.GoToSceneAsync(sceneName);
+        else SceneManager.LoadScene(sceneName);
     }
 
     public void ContinueGame()

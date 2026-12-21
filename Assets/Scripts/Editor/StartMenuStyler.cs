@@ -143,13 +143,16 @@ public static class StartMenuStyler
             EditorUtility.SetDirty(m);
             _log.AppendLine("Added the Continue button (copy of Start, its own listener is added by GameStartMenu).");
         }
-        Btn(m.continueButton, "Continue", 52f, true, false, new Vector2(-250f, 70f), new Vector2(480f, 160f));
-        Btn(m.startButton, "New session", 52f, false, false, new Vector2(250f, 70f), new Vector2(480f, 160f));
+        // Level select (always open): Acrophobia -> Level-01, Claustrophobia -> Level02. Top row.
+        Btn(m.acrophobiaButton, "Acrophobia\n<size=60%>Fear of heights</size>", 52f, true, false, new Vector2(-250f, 150f), new Vector2(480f, 140f));
+        Btn(m.claustrophobiaButton, "Claustrophobia\n<size=60%>Fear of confined spaces</size>", 52f, true, false, new Vector2(250f, 150f), new Vector2(480f, 140f));
+        Btn(m.continueButton, "Continue", 52f, true, false, new Vector2(-250f, -5f), new Vector2(480f, 130f));
+        Btn(m.startButton, "New session", 52f, false, false, new Vector2(250f, -5f), new Vector2(480f, 130f));
         // Options + About: secondary, side by side.
-        Btn(m.optionButton, "Options", 48f, false, false, new Vector2(-250f, -100f), new Vector2(480f, 124f));
-        Btn(m.aboutButton, "About", 48f, false, false, new Vector2(250f, -100f), new Vector2(480f, 124f));
+        Btn(m.optionButton, "Options", 48f, false, false, new Vector2(-250f, -150f), new Vector2(480f, 110f));
+        Btn(m.aboutButton, "About", 48f, false, false, new Vector2(250f, -150f), new Vector2(480f, 110f));
         // Quit: quiet, away from Start.
-        Btn(m.quitButton, "Quit", 44f, false, true, new Vector2(0f, -250f), new Vector2(480f, 110f));
+        Btn(m.quitButton, "Quit", 44f, false, true, new Vector2(0f, -290f), new Vector2(480f, 100f));
 
         Label(page, "Styled_Hint", "Point at a button and pull the trigger", 30f, VRTheme.TextLow,
             FontStyles.Normal, 470f, 50f, 0f, true);

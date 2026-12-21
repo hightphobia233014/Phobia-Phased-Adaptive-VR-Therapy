@@ -36,15 +36,23 @@ public class SceneTransitionManager : MonoBehaviour
 
     public void GoToSceneAsync(int sceneIndex)
     {
-        StartCoroutine(GoToSceneAsyncRoutine(sceneIndex));
+        StartCoroutine(GoToSceneAsyncRoutine(sceneIndex, null));
     }
 
-    IEnumerator GoToSceneAsyncRoutine(int sceneIndex)
+    /// <summary>Same fade + async load, by scene name (used by the start menu level buttons).</summary>
+    public void GoToSceneAsync(string sceneName)
+    {
+        StartCoroutine(GoToSceneAsyncRoutine(-1, sceneName));
+    }
+
+    IEnumerator GoToSceneAsyncRoutine(int sceneIndex, string sceneName)
     {
         float wait = fadeScreen != null ? Mathf.Max(0.1f, fadeScreen.fadeDuration) : 0f;
         if (fadeScreen != null) fadeScreen.FadeOut();
 
-        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneIndex);
+        AsyncOperation operation = string.IsNullOrEmpty(sceneName)
+            ? SceneManager.LoadSceneAsync(sceneIndex)
+            : SceneManager.LoadSceneAsync(sceneName);
         if (operation == null) yield break;
         operation.allowSceneActivation = false;
 
